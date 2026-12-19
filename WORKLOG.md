@@ -22,12 +22,12 @@ Implemented areas include:
 
 ## Verification
 
-The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The API-surface test checks 306 public paths. All inventoried public paths are now represented, including `jStat.householder`.
+The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The API-surface test checks 307 public paths. All inventoried public paths are now represented, including `jStat.householder`.
 
 The most recent fully successful CI run before the cleanup-only commit reported:
 
 - 10 test files passed.
-- 451 tests passed.
+- 457 tests passed.
 - TypeScript typecheck passed.
 
 CI must be rerun after every subsequent code change. Do not treat queued or running workflows as successful.
