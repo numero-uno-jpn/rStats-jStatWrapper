@@ -165,6 +165,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` to record the stricter public typing behavior.
 
+## Completed audit step: row helper TypeScript return shapes
+
+- Source review showed that `jStat.row` returns a scalar for vector-plus-index, a vector for matrix-plus-index, a vector for vector-plus-index-array, and a matrix for matrix-plus-index-array.
+- Replaced the broad union declaration with four overloads and added compile-time assertions for all four cases.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the overload coverage.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
