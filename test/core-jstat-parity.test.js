@@ -48,6 +48,13 @@ describe("core helpers against jStat 1.9.6", () => {
     ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
   ];
 
+  it("returns a fresh flattened vector", () => {
+    const values = [1, 2, 3];
+    const converted = jStat.utils.toVector(values);
+    expect(converted).toEqual(reference.utils.toVector(values));
+    expect(converted).not.toBe(values);
+  });
+
   it("matches sliceAssign mutation and return semantics", () => {
     const actual = A.map(row => row.slice());
     const expected = A.map(row => row.slice());
