@@ -73,6 +73,12 @@ export interface JStatFacade {
   abs(data: NumericData): NumericData;
   variance(data: NumericData, sample?: boolean): number;
   stdev(data: NumericData, sample?: boolean): number;
+  histogram(data: NumericVector, bins?: number): NumericVector;
+  percentileOfScore(data: NumericVector, score: number, kind?: "strict" | "weak"): number;
+  normalci(mean: number, alpha: number, sd: number, n: number): [number, number];
+  normalci(mean: number, alpha: number, data: NumericVector): [number, number];
+  tci(mean: number, alpha: number, sd: number, n: number): [number, number];
+  tci(mean: number, alpha: number, data: NumericVector): [number, number];
   rows(data: NumericData): number;
   cols(data: NumericData): number;
   dimensions(data: NumericData): { rows: number; cols: number };
