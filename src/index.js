@@ -1022,7 +1022,8 @@ jStat.regresst = (x,y,sides)=>{
   const stats=fit.coefficients.map((coefficient,index)=>{
     const standardError=Math.sqrt(mse*Math.abs(covariance[index][index]));
     const t=Math.abs(coefficient/standardError);
-    const tail=R.pt(-t,n-p-1);\n    const probability=sides===1?tail:2*tail;
+    const tail=R.pt(-t,n-p-1);
+    const probability=sides===1?tail:2*tail;
     return [coefficient,standardError,t,probability];
   });
   return {
