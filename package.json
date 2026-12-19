@@ -1,0 +1,31 @@
+{
+  "name": "@numero-uno-jpn/rstats-jstat-wrapper",
+  "version": "0.1.0",
+  "description": "A jStat 1.9.6 compatibility facade powered by rStats.js.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run test/coverage.test.js"
+  },
+  "engines": { "node": ">=22" },
+  "peerDependencies": {
+    "@numero-uno-jpn/rstats": "^1.46.0"
+  },
+  "devDependencies": {
+    "@numero-uno-jpn/rstats": "^1.46.0",
+    "jstat": "1.9.6",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
