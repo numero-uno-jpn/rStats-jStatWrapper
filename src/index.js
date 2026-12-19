@@ -56,6 +56,7 @@ function jStat(value, ...args) {
   else data = [];
   const rows = isMatrix(data) ? data : [data];
   const target = { [INSTANCE]: true, data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
+  rows.forEach((row, index) => { target[index] = row; });
   if (jStat.fn) Object.setPrototypeOf(target, jStat.fn);
   return new Proxy(target, {
     get(object, key, receiver) {
