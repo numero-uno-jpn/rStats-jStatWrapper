@@ -239,7 +239,11 @@ Object.assign(jStat, {
   simpson: (f,a,b) => R.integrate(f,a,b).value,
   hermite: (x,y,dy,z) => R.hermiteInterp(x,y,dy,Array.isArray(z)?z:[z]),
   lagrange: (x,y,z) => R.barylag(x,y,Array.isArray(z)?z:[z]),
-  zscore: (v,m,s) => (v-m)/s,
+  zscore: (value, meanOrData, sdOrSample, _sides) => {
+    if (typeof meanOrData === "number") return (value - meanOrData) / sdOrSample;
+    const data = flat(meanOrData);
+    return (value - R.mean(data)) / jStat.stdev(data, Boolean(sdOrSample));
+  },
   significant: (p,alpha=0.05) => p<alpha,
 });
 
@@ -313,14 +317,38 @@ Object.assign(jStat, {
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
   randn:(m=1,n)=>{const z=R.rnorm(n===undefined?m:m*n);return n===undefined?z:Array.from({length:m},(_,i)=>z.slice(i*n,(i+1)*n));},
   randg:(m,shape,scale=1)=>R.rgamma(m,shape,{scale}),
-  ztest:(x,mu=0,sigma=1)=>R.pnorm((R.mean(flat(x))-mu)/(sigma/Math.sqrt(flat(x).length)),{lowerTail:false})*2,
-  tscore:(mu,x)=>{const a=flat(x);return (mu-R.mean(a))/(R.sd(a)/Math.sqrt(a.length));},
-  ttest:(t,n,sides=2)=>{const p=R.pt(Math.abs(t),n-1,{lowerTail:false});return sides===1?p:2*p;},
+  ztest:(...args)=>{
+    let z, sides;
+    if (Array.isArray(args[1])) { z=jStat.zscore(args[0],args[1],args[3]); sides=args[2]; }
+    else if (args.length > 2) { z=jStat.zscore(args[0],args[1],args[2]); sides=args[3]; }
+    else { z=args[0]; sides=args[1]; }
+    const p=R.pnorm(-Math.abs(z));
+    return sides===1 ? p : 2*p;
+  },
+  tscore:(...args)=>{
+    if(args.length===4) return (args[0]-args[1])/(args[2]/Math.sqrt(args[3]));
+    const a=flat(args[1]);
+    return (args[0]-R.mean(a))/(R.sd(a)/Math.sqrt(a.length));
+  },
+  ttest:(...args)=>{
+    let t, n, sides;
+    if(args.length===5) { t=jStat.tscore(...args.slice(0,4)); n=args[3]; sides=args[4]; }
+    else if(typeof args[1]==="number") { t=args[0]; n=args[1]; sides=args[2]; }
+    else { t=jStat.tscore(args[0],args[1]); n=flat(args[1]).length; sides=args[2]; }
+    const p=R.pt(-Math.abs(t),n-1);
+    return sides===1 ? p : 2*p;
+  },
   ftest:(f,df1,df2)=>R.pf(f,df1,df2,{lowerTail:false}),
   anovafscore:(...groups)=>R.aovSummary(R.aov(groups)).table[0][3],
-  anovaftest:(...groups)=>R.aovSummary(R.aov(groups)).table[0][4],
+  anovaftest:(...groups)=>typeof groups[0]==="number"
+    ? R.pf(groups[0],groups[1],groups[2],{lowerTail:false})
+    : R.aovSummary(R.aov(groups.length===1?groups[0]:groups)).table[0][4],
   tukeyhsd:groups=>R.TukeyHSD(groups),
-  normalci:(mean,alpha,sigma,n)=>{const z=R.qnorm(1-alpha/2);return [mean-z*sigma/Math.sqrt(n),mean+z*sigma/Math.sqrt(n)];},
+  normalci:(mean,alpha,sigma,n)=>{
+    if(Array.isArray(sigma)) { n=sigma.length; sigma=jStat.stdev(sigma); }
+    const z=Math.abs(R.qnorm(alpha/2));
+    return [mean-z*sigma/Math.sqrt(n),mean+z*sigma/Math.sqrt(n)];
+  },
   tci:(mean,alpha,x)=>{const a=flat(x),se=R.sd(a)/Math.sqrt(a.length),q=R.qt(1-alpha/2,a.length-1);return [mean-q*se,mean+q*se];},
   models:{ols:(y,x)=>R.lm(x,y)},
 });
