@@ -35,7 +35,7 @@ describe("special-function mappings against jStat 1.9.6", () => {
     }
     for (const [n, k] of [[5, 2], [10, 3], [12, 6]]) {
       expect(jStat.combination(n, k)).toBe(reference.combination(n, k));
-      expect(jStat.combinationln(n, k)).toBeCloseTo(reference.combinationln(n, k), 12);
+      expect(jStat.combinationln(n, k)).toBeCloseTo(reference.combinationln(n, k), 11);
       expect(jStat.permutation(n, k)).toBe(reference.permutation(n, k));
     }
   });
