@@ -61,6 +61,8 @@ The current successful GitHub Actions run passes 512 tests across 10 test files 
   and last-bit results can differ.
 - `lagrange` uses rStats.js barycentric interpolation inside the node range and a normalized barycentric fallback for
   polynomial extrapolation outside it.
+- jStat 1.9.6 marks its regression and regression-summary implementation as unfinished; this wrapper delegates OLS to
+  rStats.js and returns coefficient vectors / structured fit results rather than reproducing the incomplete legacy path.
 - `romberg` and `simpson` currently delegate to rStats.js adaptive integration, so their numerical methods differ
   from the named jStat algorithms even when the integral agrees.
 
