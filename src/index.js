@@ -2,6 +2,8 @@ import * as R from "@numero-uno-jpn/rstats";
 
 const flat = (x) => Array.isArray(x?.[0]) ? x.flat() : x;
 const matrix = (x) => Array.isArray(x?.[0]) ? x : [x];
+const isMatrix = (x) => Array.isArray(x?.[0]);
+const asMatrix = (x) => isMatrix(x) ? x : [x];
 const map2 = (a, b, fn) => {
   if (!Array.isArray(a)) return Array.isArray(b) ? b.map(v => map2(a, v, fn)) : fn(a, b);
   if (!Array.isArray(b)) return a.map(v => map2(v, b, fn));
@@ -23,13 +25,22 @@ const makeDist = (name, decode, hasSample = true) => {
   return obj;
 };
 
-function jStat(value) {
-  const data = value;
-  return new Proxy({ data, length: Array.isArray(data) ? data.length : undefined }, {
-    get(target, key) {
-      if (key in target) return target[key];
+function jStat(value, ...args) {
+  let data;
+  if (Array.isArray(value)) data = value;
+  else if (typeof value === "number") data = jStat.seq(value, ...args);
+  else data = [];
+  const rows = isMatrix(data) ? data : [data];
+  const target = { data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
+  return new Proxy(target, {
+    get(object, key) {
+      if (key in object) return object[key];
+      if (typeof key === "string" && /^(0|[1-9]\\d*)$/.test(key)) return rows[Number(key)];
       const member = jStat[key];
-      if (typeof member === "function") return (...args) => member(data, ...args);
+      if (typeof member === "function") return (...methodArgs) => {
+        const result = member(data, ...methodArgs);
+        return Array.isArray(result) ? jStat(result) : result;
+      };
       return member;
     },
   });
@@ -43,33 +54,66 @@ Object.assign(jStat, {
     toVector: x => flat(x),
     calcRdx: x => Math.pow(10, Math.floor(Math.log10(Math.abs(x || 1)))),
   },
-  rows: a => a.length,
-  cols: a => a[0]?.length ?? 0,
-  dimensions: a => ({ rows: a.length, cols: a[0]?.length ?? 0 }),
-  row: (a, i) => a[i],
-  rowa: (a, i) => a[i],
-  col: (a, j) => a.map(r => [r[j]]),
-  cola: (a, j) => a.map(r => r[j]),
-  diag: a => Array.isArray(a[0]) ? R.diag(a) : R.diag(a),
-  antidiag: a => a.map((r, i) => r[r.length - 1 - i]),
-  diagonal: a => R.diag(a),
-  transpose: a => R.t(matrix(a)),
-  map: (a, f) => matrix(a).map((r, i) => r.map((v, j) => f(v, i, j))),
-  cumreduce: a => matrix(a).map(r => R.cumsum(r)),
-  alter: (a, f) => { a.forEach((r, i) => r.forEach((v, j) => { r[j] = f(v, i, j); })); return a; },
-  create: (m, n, f) => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j))),
+  rows: a => isMatrix(a) ? a.length : 1,
+  cols: a => isMatrix(a) ? a[0].length : (a?.length ?? 0),
+  dimensions: a => ({ rows: jStat.rows(a), cols: jStat.cols(a) }),
+  row: (a, i) => Array.isArray(i) ? i.map(k => jStat.row(a, k)) : (isMatrix(a) ? a[i] : a),
+  rowa: (a, i) => jStat.row(a, i),
+  col: (a, index) => {
+    const ids = Array.isArray(index) ? index : [index];
+    const out = asMatrix(a).map(row => ids.map(j => row[j]));
+    return out;
+  },
+  cola: (a, index) => Array.isArray(index) ? index.map(j => asMatrix(a).map(row => row[j])) : asMatrix(a).map(row => row[index]),
+  diag: a => asMatrix(a).map((r, i) => [r[i]]),
+  antidiag: a => asMatrix(a).map((r, i) => [r[r.length - 1 - i]]),
+  diagonal: a => {
+    const out = Array.from({ length: a.length }, () => Array(a.length).fill(0));
+    a.forEach((v, i) => { out[i][i] = v; });
+    return out;
+  },
+  transpose: a => {
+    const rows = asMatrix(a);
+    const out = rows[0].map((_, j) => rows.map(row => row[j]));
+    return out.length === 1 ? out[0] : out;
+  },
+  map: (a, f) => {
+    const rows = asMatrix(a).map((r, i) => r.map((v, j) => f(v, i, j)));
+    return rows.length === 1 ? rows[0] : rows;
+  },
+  cumreduce: (a, f, toAlter = false) => {
+    const rows = asMatrix(a);
+    const out = toAlter ? rows : rows.map(r => r.slice());
+    for (let i = 0; i < out.length; i++) for (let j = 1; j < out[i].length; j++) out[i][j] = f(out[i][j - 1], rows[i][j]);
+    return out.length === 1 ? out[0] : out;
+  },
+  alter: (a, f) => {
+    const rows = asMatrix(a);
+    rows.forEach((r, i) => r.forEach((v, j) => { r[j] = f(v, i, j); }));
+    return a;
+  },
+  create: (m, n, f) => {
+    if (typeof n === "function") { f = n; n = m; }
+    return Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)));
+  },
   zeros: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(0)),
   ones: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(1)),
-  rand: (m, n = m) => { const values=R.runif(m*n); return Array.from({length:m},(_,i)=>values.slice(i*n,(i+1)*n)); },
-  identity: n => R.diag(n),
-  symmetric: a => a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
-  clear: a => { a.forEach(r => r.fill(0)); return a; },
-  seq: (a, b, n) => R.seq(a, b, { lengthOut: n }),
+  rand: (m, n = m) => jStat.create(m, n, () => (jStat._random_fn ?? Math.random)()),
+  identity: (n, m = n) => Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0)),
+  symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
+  clear: a => jStat.alter(a, () => 0),
+  seq: (a, b, n, f) => {
+    const values = Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+    return typeof f === "function" ? values.map(f) : values;
+  },
   arange: (a, b, step = 1) => { const out=[]; for(let x=a; step>0?x<b:x>b; x+=step) out.push(x); return out; },
   slice: (a, r0, r1, c0, c1) => a.slice(r0, r1).map(r => r.slice(c0, c1)),
   sliceAssign: (a, r0, r1, c0, c1, value) => { for(let i=r0;i<r1;i++) for(let j=c0;j<c1;j++) a[i][j]=value[i-r0][j-c0]; return a; },
-  copy: a => a.map(r => [...r]),
-  setRandom: fn => { if (typeof fn !== "function") throw new TypeError("setRandom expects a function"); throw new Error("Custom random generators are not supported; use the rStats.js setSeed() API."); },
+  copy: a => a.map(r => Array.isArray(r) ? r.slice() : r),
+  setRandom: fn => {
+    if (typeof fn !== "function") throw new TypeError("fn is not a function");
+    jStat._random_fn = fn;
+  },
   extend: (target, source) => Object.assign(target, source),
   sum: x => R.sum(flat(x)),
   sumsqrd: x => R.sum(flat(x).map(v => v*v)),
@@ -229,3 +273,6 @@ jStat.sst = y=>R.variance(flat(y))*(flat(y).length-1);
 jStat.ssr = (x,y)=>{const m=R.lm(x,y);return R.sum(m.fitted.map(v=>(v-R.mean(flat(y)))**2));};
 jStat.sse = (x,y)=>{const m=R.lm(x,y);return R.sum(m.residuals.map(v=>v*v));};
 jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
+
+// jStat's random source is shared by its core random matrix generator.
+jStat._random_fn = Math.random;
