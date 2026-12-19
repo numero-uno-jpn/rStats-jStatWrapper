@@ -16,5 +16,11 @@ const mappedInPlace = jStat.map(data, value => value + 1, true);
 const zStatistic: number = mapped.zscore(4);
 const tStatistic: number = mapped.tscore(4);
 const confidenceInterval: [number, number] = mapped.tci(4, 0.05);
+const [eigenvectors, eigenvalues] = jStat.jacobi(data);
+const [lower, upper] = jStat.lu(data);
+const inverse: NumericMatrix = jStat.inv(data);
+const determinant: number = jStat.det(data);
+const integral: number = jStat.romberg(x => x * x, 0, 1);
+const interpolation: number[] = jStat.lagrange([0, 1], [0, 1], 0.5);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation];
