@@ -12,20 +12,6 @@ const map2 = (a, b, fn) => {
 };
 const range = x => R.range(flat(x));
 const summary = (name, p, field) => R.distSummary(name, p)[field];
-const makeDist = (name, decode, hasSample = true) => {
-  const [d, p, q, r] = decode;
-  const obj = {
-    pdf: (x, ...a) => d(x, ...a),
-    cdf: (x, ...a) => p(x, ...a),
-    inv: (x, ...a) => q ? q(x, ...a) : NaN,
-  };
-  for (const field of ["mean", "median", "mode", "variance"]) {
-    obj[field] = (...a) => summary(name, d.params ? d.params(...a) : {}, field);
-  }
-  if (hasSample && r) obj.sample = (...a) => r(...a);
-  return obj;
-};
-
 function jStat(value, ...args) {
   let data;
   if (Array.isArray(value)) data = value;
