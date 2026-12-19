@@ -15,4 +15,19 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm pack --dry-run
+      - name: Smoke-test the packed package from a clean project
+        run: |
+          tarball="$(npm pack --pack-destination "$RUNNER_TEMP")"
+          smoke_dir="$RUNNER_TEMP/rstats-jstat-wrapper-smoke"
+          mkdir -p "$smoke_dir"
+          cd "$smoke_dir"
+          npm init -y
+          npm install --no-audit --no-fund "$RUNNER_TEMP/$tarball"
+          node --input-type=module -e '
+            import jStat from "@numero-uno-jpn/rstats-jstat-wrapper";
+            if (jStat.mean([1, 2, 3]) !== 2) throw new Error("package entry point returned an incorrect result");
+            if (Math.abs(jStat.normal.pdf(0, 0, 1) - 1 / Math.sqrt(2 * Math.PI)) > 1e-12) {
+              throw new Error("distribution facade failed after clean installation");
+            }
+          '
       - run: node --check bench/benchmark.js
