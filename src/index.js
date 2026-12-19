@@ -288,7 +288,10 @@ Object.assign(jStat, {
   meandev: x => R.meanAD(flat(x)),
   meddev: x => R.mad(flat(x), { constant: 1 }),
   coeffvar: x => Math.sqrt(jStat.variance(x)) / R.mean(flat(x)),
-  quartiles: x => R.quantile(flat(x), [0.25,0.5,0.75], { type: 1 }),
+  quartiles: x => {
+    const values = flat(x);
+    return values.length ? R.quantile(values, [0.25,0.5,0.75], { type: 1 }) : [undefined, undefined, undefined];
+  },
   quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
   percentile: (x, p, exclusive = false) => R.quantile(flat(x), p, { type: exclusive ? 6 : 7 }),
   percentileOfScore: (x, score, kind) => {
