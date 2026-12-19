@@ -21,7 +21,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The GitHub Actions run is the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run passes 457 tests across 10 test files and the TypeScript typecheck. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
