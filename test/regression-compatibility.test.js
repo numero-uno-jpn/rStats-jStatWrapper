@@ -34,6 +34,8 @@ describe("regression compatibility", () => {
     expect(fit.R2).toBeGreaterThan(0.99);
     expect(fit.t.t).toHaveLength(2);
     expect(jStat.regress(x, y)).toEqual(fit.coefficients);
+    expect(jStat.regress(jStat(x), jStat(y))).toEqual(fit.coefficients);
+    expect(jStat.models.ols(jStat(y), jStat(x)).coefficients).toEqual(fit.coefficients);
     expect(jStat.residuals(x, y)).toEqual(fit.residuals);
     expect(jStat.sse(x, y)).toBeCloseTo(fit.residuals.reduce((sum, v) => sum + v * v, 0), 12);
     expect(jStat.ssr(x, y) + jStat.sse(x, y)).toBeCloseTo(jStat.sst(y), 10);
