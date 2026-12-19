@@ -76,7 +76,7 @@ export interface JStatFacade {
   min(data: NumericData): number | undefined;
   max(data: NumericData): number | undefined;
   range(data: NumericData): number;
-  mode(data: NumericData): number | number[];
+  mode(data: NumericData): number | number[] | undefined;
   sum(data: NumericData): number;
   product(data: NumericData): number;
   add(a: NumericData, b: NumericData | number): NumericData;
