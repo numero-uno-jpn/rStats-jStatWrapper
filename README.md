@@ -4,7 +4,7 @@ A compatibility facade for applications migrating from **jStat 1.9.6** to **rSta
 
 The wrapper preserves jStat-style names and argument order where practical, while delegating statistical calculations to rStats.js. It is not a fork of jStat and does not copy its numerical implementation.
 
-> Status: early implementation. All 307 public API paths in the jStat 1.9.6 inventory are represented and tested for presence; full behavioral parity and edge-case coverage are still in progress. Do not assume complete drop-in compatibility yet.
+> Status: pre-release compatibility layer. All 307 inventoried public API paths are represented; 758 automated tests across 15 files, TypeScript checks, package dry-run, and clean-install smoke tests pass. Full behavioral parity is not claimed. See [COMPATIBILITY.md](./COMPATIBILITY.md) for verified scope, known differences, and release blockers. This package has not been published to npm.
 
 ## Installation
 

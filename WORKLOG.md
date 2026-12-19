@@ -194,20 +194,54 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 712 tests across 13 files, TypeScript typecheck, `npm pack --dry-run`, the clean-install smoke test, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the package-install verification.
 
-## Remaining work
+## Completed five-stage pre-release audit (2026-12-19)
 
-1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation semantics, return shapes, error behavior, and instance/prototype edge cases still need systematic coverage.
-2. Extend independent numerical references beyond the 19 closed-form cases and audit invalid distribution parameters, limiting cases, and all summary formulas. The current distribution tests are broad but do not prove every formula.
-3. Refine TypeScript signature precision and overloads. All inventoried root-level, utility, prototype-only, and distribution paths are now declared and guarded by an automated inventory test, but some generic signatures remain intentionally broad.
-4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
-5. Track a separate rStats.js core performance investigation: the one GitHub runner smoke run showed a large mean-time gap
-   and a matrix-multiply gap versus jStat, while normal CDF was faster. Do not duplicate statistical algorithms in this wrapper.
-6. Complete final release checks, including package metadata, license/notice review, version policy, and npm publication readiness. Do not publish to npm until the remaining audit and release checks are complete.
+### 1. Remaining API overloads, mutation, return values, and errors
 
-## In-progress audit step: instance API naming and overload audit
+- Rechecked the implementation against the pinned jStat 1.9.6 API inventory and upstream source rather than inferring legacy spellings from appearance.
+- Confirmed that the instance-only method is deliberately named `jStat.fn.anovaftes`; the static method remains `jStat.anovaftest`. An attempted normalization was a false positive, was reverted, and is explicitly recorded here to prevent recurrence.
+- Added behavioral contract tests for both `create` overloads, one-argument and stepped `arange`, copying versus in-place `map`/ `cumreduce`, `alter`/ `clear` identity, slice and slice-assignment shapes, scalar collapse in matrix operations, and invalid iterative-solver inputs.
+- Existing compatibility tests exercise the numeric, sample-data, and summary-statistic overloads for z/t statistics, q statistics, ANOVA, and confidence intervals. The API fixture still guards all 307 public paths.
+- Final CI at this checkpoint passed 758 tests across 15 files, TypeScript checking, package dry-run, clean-install smoke test, and benchmark syntax validation (run 50489332690; subsequent workflow-only commit also passed run 50489361947).
 
-- Compared the implementation's instance-only methods with the jStat API inventory and the reference package. Found a concrete naming defect: the implementation exposed `jStat.fn.anovaftes` (missing the final `t`) while the public API and TypeScript declaration specify `anovaftest`.
-- Corrected the method name and added a regression test that compares the instance result with jStat 1.9.6 and asserts that the misspelled name is not exposed.
-- This is a narrow verified source-level finding; the full overload, mutation, return-shape, and exception audit remains in progress. CI must pass before this correction is marked verified.
+### 2. Independent distribution numerics and invalid domains
 
-- Audit correction: an initial source-only inference treated `anovaftes` as a typo. The canonical jStat 1.9.6 API fixture explicitly inventories `jStat.fn.anovaftes`; therefore the proposed rename to `anovaftest` was incorrect and has been reverted along with its regression test. The static `jStat.anovaftest` remains distinct. Do not normalize legacy public spellings without checking the pinned 1.9.6 reference.
+- Retained the existing independent closed-form references and added independent Student-t (2 degrees of freedom) and Negative-Binomial (size 3, probability 0.4) references. These expected values are formula-derived, not taken from jStat or rStats.js.
+- Added 22 invalid-parameter cases spanning the exposed distribution families and 13 out-of-range inverse-CDF probability cases. Invalid numerical results are accepted only when the operation throws or returns NaN; a plausible finite probability is rejected.
+- The initial zero-standard-deviation Normal test was misclassified: the implementation returns a non-NaN boundary result for this degenerate limit. The invalid-parameter case was corrected to use a negative standard deviation. No production distribution algorithm was changed by this test correction.
+- The distribution checks complement, but do not prove, every possible parameter combination or every summary formula. The existing support-boundary, monotonicity, quantile round-trip, probability-invariant, and independent-reference tests remain distinct forms of evidence.
+
+### 3. TypeScript signature precision
+
+- Added missing overloads for square `create(rows, callback)`, single-argument `arange(stop)`, sample-based `qscore`/`qtest`, and data-based plus summary-based z/t statistic and test calls.
+- Refined instance return types where the runtime may return a scalar or a wrapped jStat instance, notably `multiply`, `divide`, `dot`, and `sliceAssign`.
+- Added compile-time assertions for the new overloads and return shapes. The TypeScript check passed in the full CI run.
+
+### 4. Real-machine benchmark
+
+- Ran the correctness-checked benchmark on a GitHub-hosted Linux x64 runner: Node v22.24.0, AMD EPYC 7763 64-Core Processor. Benchmark run: 50489347169.
+- Median results (microseconds per call):
+
+  | Operation | rStats.js | Wrapper | jStat 1.9.6 | Wrapper overhead vs rStats.js |
+  |---|---:|---:|---:|---:|
+  | Mean · 2,000 values | 58.787 | 58.864 | 1.882 | +0.1% |
+  | Normal CDF | 0.098 | 0.091 | 0.132 | -6.7% |
+  | Matrix multiply · 16×16 | 23.604 | 24.463 | 12.539 | +3.6% |
+
+- Correctness checks passed before timing. The benchmark workflow was restored to manual-only after the run.
+- This is one cloud-runner observation over three operations, not a multi-machine benchmark or a measurement on the user's own computer. It cannot support general performance claims. The mean and matrix-multiply gaps versus jStat are principally rStats.js core-performance questions; this wrapper must not duplicate statistical algorithms to hide them.
+
+### 5. Final pre-release audit
+
+- Reviewed package metadata, ESM entry points and type export, Node engine requirement (>=22), peer dependency (`@numero-uno-jpn/rstats ^1.46.0`), package file allow-list, README, MIT license, and scoped package naming.
+- CI successfully ran `npm pack --dry-run`, packed the package, installed it in a fresh temporary project with its peer dependency, and imported the package through its package entry point. The install audit reported zero vulnerabilities.
+- No npm publication or release tag was created.
+- **Release decision: NO-GO for npm publication at this checkpoint.** The package is a pre-release compatibility layer, not a fully proven drop-in replacement. The five audit activities in this work item are complete, but the limitations below remain real release blockers and must not be hidden by the passing test count.
+
+## Remaining release work
+
+1. Broaden behavioral coverage across all 307 public paths, especially less common callback, malformed-input, and boundary combinations. The API inventory proves path presence, not exhaustive semantics.
+2. Expand independent numerical references for the remaining distributions and summary statistics. Two additional independent references and broad invariants do not constitute a proof of every formula.
+3. Repeat benchmarks on the user's own hardware and at least one additional machine, and broaden workloads before making performance claims.
+4. Investigate the observed rStats.js core mean and matrix-multiplication performance gaps in the core repository; do not add duplicate statistical algorithms to this wrapper.
+5. Revisit the release gate only after those gaps have been addressed and the final package artifact has been revalidated. Do not publish from this audit checkpoint.

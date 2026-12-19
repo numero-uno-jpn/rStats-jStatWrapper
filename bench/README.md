@@ -28,14 +28,14 @@ The harness reports nanoseconds per call converted to microseconds, plus wrapper
 - The benchmark is intentionally excluded from CI because timing varies with host load and hardware.
 
 
-## One smoke-run observation
+## Latest cloud-runner observation (2026-12-19)
 
-The harness was executed once on a GitHub-hosted runner (Node v22.24.0, Linux x64, AMD EPYC 7763). The observed median times were:
+The correctness-checked harness ran on a GitHub-hosted runner with Node v22.24.0, Linux x64, and an AMD EPYC 7763 64-Core Processor. Median times were:
 
-| Operation | Direct rStats.js | Wrapper | jStat 1.9.6 |
-|---|---:|---:|---:|
-| Mean · 2,000 values | 59.546 µs | 58.794 µs | 1.878 µs |
-| Normal CDF | 0.088 µs | 0.094 µs | 0.131 µs |
-| Matrix multiply · 16×16 | 25.411 µs | 23.642 µs | 12.503 µs |
+| Operation | Direct rStats.js | Wrapper | jStat 1.9.6 | Wrapper overhead |
+|---|---:|---:|---:|---:|
+| Mean · 2,000 values | 58.787 µs | 58.864 µs | 1.882 µs | +0.1% |
+| Normal CDF | 0.098 µs | 0.091 µs | 0.132 µs | -6.7% |
+| Matrix multiply · 16×16 | 23.604 µs | 24.463 µs | 12.539 µs | +3.6% |
 
-This is one shared-runner observation, not a representative performance claim. It suggests that the wrapper adds little overhead in these cases, while direct rStats.js mean and matrix multiplication deserve separate performance investigation. The normal CDF was faster in rStats.js in this run. Repeat locally and on other hardware before drawing conclusions.
+This is one cloud-runner observation over three operations, not a representative performance claim or a measurement on the user's own hardware. It suggests that wrapper overhead is small for these cases, while direct rStats.js mean and matrix multiplication remain much slower than jStat and deserve separate core-performance investigation. Repeat locally and on additional machines before drawing conclusions.
