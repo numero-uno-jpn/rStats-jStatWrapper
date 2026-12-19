@@ -81,6 +81,7 @@ describe("distribution samplers and injected randomness", () => {
     jStat.setRandom(() => 0.25);
     expect(jStat.poisson.sample(4)).toBe(jStat.poisson.sampleSmall(4));
     expect(jStat.poisson.sampleSmall(4)).toBe(jStat.poisson.sampleLarge(4));
+    expect(typeof jStat.poisson.sample(4)).toBe("number");
     jStat.setRandom(Math.random);
   });
 });
