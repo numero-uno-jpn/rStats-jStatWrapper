@@ -59,6 +59,12 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - The next CI run passed 521 tests and exposed one overly strict exact-equality assertion in the new vector-bound PDF test (a one-ULP floating-point difference). The assertion now uses a 14-digit numerical tolerance; this is a test correction, not a numerical implementation change.
 - After that correction, all 522 tests passed. TypeScript then identified that `jStat(data).normal(...)` needed explicit instance-method declarations; all 23 distribution methods are now included in `JStatInstance`. The final CI run passed all 522 tests, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax check. This step is verified.
 
+## Completed audit step: distribution sampler signatures
+
+- Compared static sampler signatures against jStat 1.9.6 `distribution.js`. jStat's static `distribution.sample(...parameters)` returns one scalar observation; the wrapper incorrectly treated the first parameter as a requested sample count for most distributions.
+- Changed the shared distribution factory and custom samplers (Poisson, triangular, arcsine, Laplace, inverse-Gamma) to the scalar jStat signature. Distribution-instance `sample(array)` now generates the required number of scalar draws and mutates the supplied vector/matrix in place; no custom count argument is inserted into the distribution parameters.
+- Updated parity tests to check scalar sampling with injected randomness and to distinguish the static scalar API from the instance array-filling API. CI verification is pending.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
