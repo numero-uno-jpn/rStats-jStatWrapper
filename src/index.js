@@ -154,7 +154,7 @@ function jStat(value, ...args) {
 Object.assign(jStat, {
   utils: {
     isArray: Array.isArray,
-    isFunction: x => typeof x === "function",
+    isFunction: x => Object.prototype.toString.call(x) === "[object Function]",
     isNumber: Number.isFinite,
     toVector: x => flat(x).slice(),
     calcRdx: (n, m) => {
@@ -305,9 +305,15 @@ Object.assign(jStat, {
     jStat._random_fn = fn;
   },
   extend: (...args) => {
-    if (args.length === 1) { Object.assign(jStat, args[0]); return jStat; }
-    const [target, ...sources] = args;
-    return Object.assign(target, ...sources);
+    if (args.length === 1) {
+      for (const key in args[0]) jStat[key] = args[0][key];
+      return jStat;
+    }
+    const target = args[0];
+    for (let i = 1; i < args.length; i++) {
+      for (const key in args[i]) target[key] = args[i][key];
+    }
+    return target;
   },
   sum: x => R.sum(flat(x)),
   sumsqrd: x => R.sum(flat(x).map(v => v*v)),
