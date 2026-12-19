@@ -40,5 +40,8 @@ const vectorRanks: NumericData = vectorInstance.rank();
 const vectorQuartiles = vectorInstance.quartiles();
 const matrixHistogram: NumericData = jStat(data).histogram(4);
 const vectorProduct: number | number[] = vectorInstance.product();
+const sumOfSquares: number = jStat.sumsqerr([1, 2, 3]);
+const cumulative: number[] = jStat.cumsum([1, 2, 3]);
+const matrixProduct: NumericMatrix = jStat.matrixmult(data, data);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct];
