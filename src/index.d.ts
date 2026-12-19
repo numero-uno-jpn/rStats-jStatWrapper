@@ -94,6 +94,25 @@ export interface JStatFacade {
   readonly models: {
     ols(design: NumericMatrix, response: NumericVector): OLSResult;
   };
+  gammaln(x: number): number;
+  loggam(x: number): number;
+  gammafn(x: number): number;
+  gammap(a: number, x: number): number;
+  lowRegGamma(a: number, x: number): number;
+  gammapinv(p: number, a: number): number;
+  factorial(n: number): number;
+  factorialln(n: number): number;
+  combination(n: number, k: number): number;
+  combinationln(n: number, k: number): number;
+  permutation(n: number, k: number): number;
+  betafn(a: number, b: number): number;
+  betaln(a: number, b: number): number;
+  betacf(x: number, a: number, b: number): number;
+  ibeta(x: number, a: number, b: number): number;
+  ibetainv(p: number, a: number, b: number): number;
+  erf(x: number): number;
+  erfc(x: number): number;
+  erfcinv(x: number): number;
   mean(data: NumericData): number;
   median(data: NumericData): number;
   min(data: NumericData): number | undefined;
