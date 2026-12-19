@@ -12,6 +12,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
 - ESM default and named exports, plus compile-time checks for the core TypeScript declarations.
 - TypeScript exposes the optional `data` property on a distribution instance as its originating `JStatInstance`,
   matching the runtime behavior of data-bound distribution constructors.
+- All 177 unique root-level public names in the jStat 1.9.6 inventory now have explicit declarations; this is
+  surface coverage, while exact nested signatures and instance overloads still require review.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
