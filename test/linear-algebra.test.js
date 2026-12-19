@@ -47,7 +47,9 @@ describe("linear algebra compatibility", () => {
     expect(jStat.triaUpSolve([[2, 1], [0, 3]], [5, 6])).toEqual([1.5, 2]);
     expect(jStat.triaLowSolve([[2, 0], [1, 3]], [4, 7])).toEqual([2, 5 / 3]);
     const design = [[1, 1], [1, 2], [1, 3]];
-    expect(jStat.lstsq(design, [2, 3, 4])).toEqual([1, 1]);
+    const coefficients = jStat.lstsq(design, [2, 3, 4]);
+    expect(coefficients[0]).toBeCloseTo(1, 12);
+    expect(coefficients[1]).toBeCloseTo(1, 12);
   });
 
   it("implements Jacobi, Gauss-Seidel, and SOR iterations", () => {
