@@ -16,6 +16,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   surface coverage, while exact nested signatures and instance overloads still require review.
 - All 23 distribution facades, five `jStat.utils` members, and three instance-only `jStat.fn` methods in the
   inventory are also explicitly declared and compile-time exercised.
+- The public facade no longer has a permissive string index signature returning `any`; custom properties added
+  through one-argument `extend` retain their inferred types.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
