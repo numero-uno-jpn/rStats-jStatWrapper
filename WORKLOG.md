@@ -49,4 +49,6 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 2. Review remaining distribution parameterizations and summary formulas against independent mathematical references, not only jStat; boundary moments are now covered for Gamma, Weibull, Pareto, and inverse Gamma.
 3. Expand TypeScript declarations across the remaining public API paths.
 4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
-5. Do not publish to npm until the remaining audit and release checks are complete.
+5. Track a separate rStats.js core performance investigation: the one GitHub runner smoke run showed a large mean-time gap
+   and a matrix-multiply gap versus jStat, while normal CDF was faster. Do not duplicate statistical algorithms in this wrapper.
+6. Do not publish to npm until the remaining audit and release checks are complete.
