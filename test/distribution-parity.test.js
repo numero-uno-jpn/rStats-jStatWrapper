@@ -225,3 +225,30 @@ describe("complete distribution constructor inventory", () => {
     expect(typeof bound.cdf).toBe("function");
   });
 });
+
+describe("data-bound distribution method parity", () => {
+  const cases = [["beta",[2,3],[0.2,0.5]],["centralF",[5,10],[0.5,1.5]],["cauchy",[0,1],[0.2,0.5]],["chisquare",[5],[0.5,1.5]],["exponential",[2],[0.2,0.5]],["gamma",[3,2],[0.2,0.5]],["invgamma",[3,2],[0.2,0.5]],["kumaraswamy",[2,3],[0.2,0.5]],["laplace",[0,1],[0.2,0.5]],["lognormal",[0.2,0.5],[0.2,0.5]],["noncentralt",[5,0.5],[-0.2,0.5]],["normal",[0,1],[0.2,0.5]],["pareto",[1,3],[1.2,2]],["studentt",[5],[0.2,0.5]],["weibull",[2,3],[0.2,0.5]],["uniform",[-1,3],[0.2,0.5]],["binomial",[10,0.3],[1,2]],["negbin",[3,0.4],[1,2]],["hypgeom",[20,7,5],[1,2]],["poisson",[4],[1,2]],["triangular",[0,1,0.3],[0.2,0.5]],["tukey",[4,20],[1,2]],["arcsine",[0,1],[0.2,0.5]]];
+  const compare = (actual, expected) => {
+    expect(actual).toHaveLength(expected.length);
+    actual.forEach((value, index) => {
+      if (Number.isNaN(expected[index])) expect(Number.isNaN(value)).toBe(true);
+      else expect(value).toBeCloseTo(expected[index], 11);
+    });
+  };
+
+  it.each(cases)("%s evaluates bound data using the static parameter mapping", (name, parameters, values) => {
+    const bound = jStat(values)[name](...parameters);
+    for (const method of ["pdf", "cdf"]) {
+      if (typeof jStat[name][method] !== "function") continue;
+      const expected = values.map(value => reference[name][method](value, ...parameters));
+      compare(bound[method](), expected);
+    }
+    for (const method of ["mean", "median", "mode", "variance"]) {
+      if (typeof jStat[name][method] !== "function") continue;
+      const expected = jStat[name][method](...parameters);
+      const actual = bound[method]();
+      if (Number.isNaN(expected)) expect(Number.isNaN(actual)).toBe(true);
+      else expect(actual).toBeCloseTo(expected, 11);
+    }
+  });
+});
