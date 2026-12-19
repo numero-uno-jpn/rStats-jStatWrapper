@@ -43,6 +43,13 @@ describe("linear algebra compatibility", () => {
     expect(upper).toEqual([[1, 100], [0, -197]]);
   });
 
+  it("solves triangular systems and overdetermined least-squares systems", () => {
+    expect(jStat.triaUpSolve([[2, 1], [0, 3]], [5, 6])).toEqual([1.5, 2]);
+    expect(jStat.triaLowSolve([[2, 0], [1, 3]], [4, 7])).toEqual([2, 5 / 3]);
+    const design = [[1, 1], [1, 2], [1, 3]];
+    expect(jStat.lstsq(design, [2, 3, 4])).toEqual([1, 1]);
+  });
+
   it("implements Jacobi, Gauss-Seidel, and SOR iterations", () => {
     const a = [[4, 1], [2, 3]];
     const b = [[6], [8]];
