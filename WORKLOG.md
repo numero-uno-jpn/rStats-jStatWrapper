@@ -49,6 +49,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - The first independent API-signature review found that jStat.quantiles accepts optional Hyndman–Fan plotting-position parameters alphap and betap; the initial adapter silently ignored them. The adapter now preserves the type-9 default and evaluates the original plotting-position formula for non-default parameters. Regression tests compare both non-default parameterizations directly with jStat 1.9.6.
 - A passing API-path inventory is not evidence of full behavioral compatibility. Callable distribution constructors and their instance methods remain an explicit release-blocking audit item, as do legacy numerical helper contracts.
 
+## Completed audit step: callable distribution instances
+
+- Compared the wrapper with the jStat 1.9.6 `distribution.js` constructor generator. All 23 distribution names are now callable constructors (with or without `new`), expose per-instance PDF/CDF/quantile and moment methods, and can be bound to vector/matrix data through `jStat(data).distribution(...parameters)`.
+- Instance sampling now supports a scalar draw and in-place filling of an existing vector or matrix, using the wrapper's injected random source and existing static sampler implementations.
+- Added regression coverage for continuous and discrete constructors, bound vector/matrix evaluation, constructor identity, moment methods, and scalar/in-place sampling. Added corresponding callable TypeScript declarations.
+- Compatibility note: this step restores constructor and instance method shape. The precise per-distribution sampling algorithms and availability of every discrete sampler still require separate signature/parity review.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
