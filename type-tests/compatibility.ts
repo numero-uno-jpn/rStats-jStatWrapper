@@ -90,6 +90,7 @@ const tukeyPairs: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2], [3
 const isSignificant: boolean = jStat.significant(0.01);
 const extendedFacade = jStat.extend({ custom: () => 1 });
 const extendedMean: number = extendedFacade.mean([1, 2, 3]);
+const customExtensionValue: number = extendedFacade.custom();
 const targetObject = jStat.extend({ count: 1 }, { label: "ok" });
 const targetCount: number = targetObject.count;
 const instanceAnovaP: number = jStat([[1, 2, 3], [4, 5, 6]]).anovaftes();
