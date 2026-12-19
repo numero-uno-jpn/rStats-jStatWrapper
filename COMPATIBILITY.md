@@ -18,9 +18,9 @@ method in the facade does not yet mean that its full jStat contract has been ver
 - Regression matrix builders, least-squares fits, residuals, and instance-only test helpers.
 - `setRandom` injection for `jStat.rand`.
 
-The API inventory test checks the public paths recorded for jStat 1.9.6. It deliberately excludes two low-level helpers
-(`betacf` and `householder`) for which rStats.js has no directly equivalent public primitive. The inventory test
-checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
+The API inventory test checks the public paths recorded for jStat 1.9.6. It deliberately excludes one low-level helper
+(`householder`) for which rStats.js has no directly equivalent public primitive. The inventory test checks API presence,
+not complete semantic parity; each method still needs behavior and edge-case tests.
 
 The GitHub Actions run is the executable verification gate; a queued or running workflow is not a passing test result.
 
@@ -28,8 +28,8 @@ The GitHub Actions run is the executable verification gate; a queued or running 
 
 - Full behavioral parity for every public method, including exact overloads, mutation behavior, callback behavior, and edge cases.
 - Exact defaults, argument overloads, callback behavior, mutation behavior, and return shapes for every method.
-- jStat's custom random source is not yet wired into every random distribution method; currently it controls the
-  core `rand` matrix generator only.
+- jStat's custom random source controls `rand`, `randn`, and `randg`, but is not yet wired into every distribution
+  object's `sample` method.
 - Distribution parameter mappings and summary methods still need a complete audit. Do not rely on all distribution
   summary methods until that audit is complete.
 - Error behavior and edge cases require systematic tests.
