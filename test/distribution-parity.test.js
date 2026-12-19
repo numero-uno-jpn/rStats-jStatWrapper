@@ -309,6 +309,24 @@ describe("distribution samplers and injected randomness", () => {
     jStat.setRandom(Math.random);
   });
 
+  it("keeps inverse-transform samples finite when the random source returns zero", () => {
+    jStat.setRandom(() => 0);
+    try {
+      expect(Number.isFinite(jStat.normal.sample(0, 1))).toBe(true);
+    } finally {
+      jStat.setRandom(Math.random);
+    }
+  });
+
+  it("rejects random-source values outside the half-open unit interval", () => {
+    jStat.setRandom(() => 1);
+    try {
+      expect(() => jStat.normal.sample(0, 1)).toThrow(RangeError);
+    } finally {
+      jStat.setRandom(Math.random);
+    }
+  });
+
   it("uses the injected random source for Laplace sampling", () => {
     jStat.setRandom(() => 0.25);
     expect(jStat.laplace.sample(0, 1)).toBeCloseTo(-Math.log(2), 12);
