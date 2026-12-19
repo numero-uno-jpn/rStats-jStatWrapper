@@ -270,7 +270,7 @@ Object.assign(jStat, {
   mean: x => R.mean(flat(x)),
   meansqerr: x => jStat.sumsqerr(x) / flat(x).length,
   geomean: x => R.geometricMean(flat(x)),
-  median: x => { const values = flat(x); return values.length ? R.median(values) : undefined; },
+  median: x => R.median(flat(x)),
   cumsum: x => R.cumsum(flat(x)),
   cumprod: x => R.cumprod(flat(x)),
   diff: x => R.diff(flat(x)),
