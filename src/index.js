@@ -273,15 +273,38 @@ Object.assign(jStat, {
   kurtosis: x => R.kurtosis(flat(x), { type: 1 }),
   add: (a,b) => map2(a,b,(x,y)=>x+y),
   subtract: (a,b) => map2(a,b,(x,y)=>x-y),
-  divide: (a,b) => map2(a,b,(x,y)=>x/y),
-  multiply: (a,b) => Array.isArray(a) && Array.isArray(b) && Array.isArray(a[0]) && Array.isArray(b[0]) ? R.matMul(a,b) : map2(a,b,(x,y)=>x*y),
+  divide: (a,b) => {
+    if (Array.isArray(b)) {
+      const left = asMatrix(a), right = asMatrix(b);
+      const result = R.matMul(left, R.solve(right));
+      return result.length === 1 && result[0].length === 1 ? result[0][0] : result;
+    }
+    return map2(a,b,(x,y)=>x/y);
+  },
+  multiply: (a,b) => {
+    if (Array.isArray(a) && Array.isArray(b) && Array.isArray(a[0]) && Array.isArray(b[0])) {
+      const result = R.matMul(a,b);
+      return result.length === 1 && result[0].length === 1 ? result[0][0] : result;
+    }
+    return map2(a,b,(x,y)=>x*y);
+  },
   outer: (a,b) => R.outer(flat(a),flat(b)),
-  dot: (a,b) => R.sum(map2(flat(a),flat(b),(x,y)=>x*y)),
+  dot: (a,b) => {
+    const leftMatrix = isMatrix(a) ? a : [a];
+    const rightMatrix = isMatrix(b) ? b : [b];
+    const left = leftMatrix[0]?.length === 1 && leftMatrix.length !== 1 ? jStat.transpose(leftMatrix) : leftMatrix;
+    const right = rightMatrix[0]?.length === 1 && rightMatrix.length !== 1 ? jStat.transpose(rightMatrix) : rightMatrix;
+    const result = left.map((row, i) => R.sum(row.map((value, j) => value * right[i][j])));
+    return result.length === 1 ? result[0] : result;
+  },
   pow: (a,p) => map2(a,p,(x,y)=>x**y),
-  exp: a => matrix(a).map(r=>r.map(Math.exp)),
-  log: a => matrix(a).map(r=>r.map(Math.log)),
-  abs: a => matrix(a).map(r=>r.map(Math.abs)),
-  norm: a => Math.sqrt(R.sum(flat(a).map(v=>v*v))),
+  exp: a => jStat.map(a, Math.exp),
+  log: a => jStat.map(a, Math.log),
+  abs: a => jStat.map(a, Math.abs),
+  norm: (a, p = 2) => {
+    const values = isMatrix(a) ? a[0] : a;
+    return Math.pow(R.sum(values.map(value => Math.abs(value) ** p)), 1 / p);
+  },
   angle: (a,b) => Math.acos(jStat.dot(a,b)/(jStat.norm(a)*jStat.norm(b))),
   aug: (a,b) => a.map((r,i)=>[...r,...(Array.isArray(b[i])?b[i]:[b[i]])]),
   inv: a => R.solve(a),
