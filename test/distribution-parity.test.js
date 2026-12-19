@@ -63,23 +63,23 @@ describe("distribution samplers and injected randomness", () => {
     ["arcsine", [0, 1]],
   ];
 
-  it.each(samples)("%s.sample uses the injected random source", (name, parameters) => {
+  it.each(samples)("%s.sample uses the injected random source and returns one draw", (name, parameters) => {
     jStat.setRandom(() => 0.25);
     const distribution = jStat[name];
     const expected = distribution.inv(0.25, ...parameters);
-    expect(distribution.sample(3, ...parameters)).toEqual([expected, expected, expected]);
+    expect(distribution.sample(...parameters)).toBeCloseTo(expected, 12);
     jStat.setRandom(Math.random);
   });
 
   it("uses the injected random source for Laplace sampling", () => {
     jStat.setRandom(() => 0.25);
-    expect(jStat.laplace.sample(3, 0, 1)).toEqual(Array(3).fill(-Math.log(2)));
+    expect(jStat.laplace.sample(0, 1)).toBeCloseTo(-Math.log(2), 12);
     jStat.setRandom(Math.random);
   });
 
   it("uses the injected random source for all Poisson sampler variants", () => {
     jStat.setRandom(() => 0.25);
-    expect(jStat.poisson.sample(3, 4)).toEqual([jStat.poisson.sampleSmall(4), jStat.poisson.sampleSmall(4), jStat.poisson.sampleSmall(4)]);
+    expect(jStat.poisson.sample(4)).toBe(jStat.poisson.sampleSmall(4));
     expect(jStat.poisson.sampleSmall(4)).toBe(jStat.poisson.sampleLarge(4));
     jStat.setRandom(Math.random);
   });
