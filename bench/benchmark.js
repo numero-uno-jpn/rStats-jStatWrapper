@@ -80,7 +80,7 @@ const benchmarks = [
     iterations: 40,
     direct: () => R.lm(design, response, { intercept: false }).coefficients,
     wrapper: () => jStat.models.ols(response, design).coefficients,
-    jstat: () => legacy.regress(design, response),
+    jstat: () => legacy.regress(legacy(design), legacy(response)).toArray(),
   },
 ];
 
