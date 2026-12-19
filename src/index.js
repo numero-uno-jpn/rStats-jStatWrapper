@@ -1003,7 +1003,7 @@ jStat.residuals = (x,y)=>{
 };
 jStat.regress = (x,y)=>{
   const coefficients = fitDesign(x,y).coefficients;
-  return x?.[INSTANCE] || y?.[INSTANCE] ? jStat(coefficients) : coefficients;
+  return jStat(coefficients);
 };
 jStat.regresst = (x,y,sides)=>{
   const fit=fitDesign(x,y);
