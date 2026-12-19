@@ -563,7 +563,7 @@ jStat.negbin = {pdf:(x,n,p)=>R.dnbinom(x,n,{prob:p}),cdf:(x,n,p)=>R.pnbinom(x,n,
 jStat.hypgeom = {pdf:(x,N,m,n)=>R.dhyper(x,m,N-m,n),cdf:(x,N,m,n)=>R.phyper(x,m,N-m,n)};
 jStat.poisson = {
   pdf:(x,l)=>R.dpois(x,l),cdf:(x,l)=>R.ppois(x,l),mean:l=>l,variance:l=>l,
-  sample:(n,l)=>Array.from({length:n},()=>R.qpois((jStat._random_fn ?? Math.random)(),l)),
+  sample:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l),
   sampleSmall:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l),
   sampleLarge:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l)
 };
