@@ -92,7 +92,7 @@ export interface JStatFacade {
   readonly invgamma: DistributionFacade;
   readonly kumaraswamy: DistributionFacade;
   readonly models: {
-    ols(design: NumericMatrix, response: NumericVector): OLSResult;
+    ols(response: NumericVector, design: NumericMatrix): OLSResult;
   };
   readonly utils: {
     isNumber(value: unknown): boolean;
@@ -168,11 +168,6 @@ export interface JStatFacade {
   identity(rows: number, columns?: number): NumericMatrix;
   zeros(rows: number, columns?: number): NumericMatrix;
   ones(rows: number, columns?: number): NumericMatrix;
-  rand(): number;
-  rand(rows: number, columns?: number): NumericMatrix;
-  setRandom(generator: () => number): void;
-  randn(): number;
-  randn(rows: number, columns?: number): NumericMatrix;
   randg(shape?: number): number;
   randg(shape: number, rows: number, columns?: number): NumericMatrix;
   PCA(data: NumericMatrix): [NumericMatrix, number[], NumericMatrix, NumericMatrix];
@@ -227,7 +222,6 @@ export interface JStatFacade {
   ssr(design: NumericMatrix, response: NumericVector): number;
   sse(design: NumericMatrix, response: NumericVector): number;
   matrixsubtract(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
-  models: { ols(response: NumericVector, design: NumericMatrix): OLSResult };
   [key: string]: any;
 }
 
