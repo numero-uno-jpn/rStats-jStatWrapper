@@ -47,6 +47,12 @@ The current successful GitHub Actions run passes 488 tests across 10 test files 
   The distribution is preserved, but seeded sample sequences are not guaranteed to be bit-for-bit identical to jStat.
 - The single-array overload of `anovaftest(groups)` computes the correct residual degrees of freedom. jStat 1.9.6
   derives zero numerator degrees of freedom for this overload and returns `NaN`; the wrapper intentionally fixes it.
+- A constant-valued histogram puts all observations in the first bin. jStat's zero-width bin calculation leaves all bins
+  at zero; the wrapper returns meaningful counts instead.
+- `jacobi` uses rStats.js's symmetric eigensolver rather than jStat's approximate Jacobi rotations; eigenvalue order
+  and last-bit results can differ.
+- `lagrange` uses rStats.js barycentric interpolation inside the node range and a normalized barycentric fallback for
+  polynomial extrapolation outside it.
 - `romberg` and `simpson` currently delegate to rStats.js adaptive integration, so their numerical methods differ
   from the named jStat algorithms even when the integral agrees.
 
