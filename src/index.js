@@ -830,10 +830,7 @@ Object.assign(jStat, {
     return [mean - critical * se, mean + critical * se];
   },
   models:{
-    ols:(y,x)=>{
-      const fit=fitDesign(x,y);
-      return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
-    }
+    ols:(y,x)=>olsCompatibility(x,y)
   },
 });
 jStat.fn = Object.assign([], {
@@ -1037,39 +1034,70 @@ const fitDesign = (x,y) => {
   return R.lm(predictors,response,{intercept:hasIntercept});
 };
 jStat.regress = (x,y)=>jStat(fitDesign(x,y).coefficients);
-jStat.regresst = (x,y,sides)=>{
+const olsCompatibility = (x,y,sides=2)=>{
   const fit=fitDesign(x,y);
   const values=flat(unwrap(y));
   const fitted=fit.fittedValues;
   const residuals=fit.residuals;
-  const mean=fit.intercept?R.mean(values):0;
-  const sst=R.sum(values.map(value=>(value-mean)**2));
-  const sse=R.sum(residuals.map(value=>value*value));
-  const ssr=sst-sse;
-  const dfRegression=fit.fStatistic?.numdf ?? Math.max(0,fit.rank-1);
+  const ybar=fit.intercept?R.mean(values):0;
+  const explained=R.sum(fitted.map(value=>(value-ybar)**2));
+  const residualSum=R.sum(residuals.map(value=>value*value));
+  const total=explained+residualSum;
+  const dfModel=fit.fStatistic?.numdf??Math.max(0,fit.rank-(fit.intercept?1:0));
   const dfResidual=fit.dfResidual;
-  const msr=dfRegression>0?ssr/dfRegression:NaN;
-  const mse=fit.sigma*fit.sigma;
-  const stats=fit.coefTable.estimate.map((coefficient,index)=>{
-    const p=fit.coefTable.pValue[index];
-    return [coefficient,fit.coefTable.stdError[index],Math.abs(fit.coefTable.tValue[index]),sides===1?p/2:p];
+  const sigmaHat=Math.sqrt(residualSum/dfResidual);
+  const se=fit.coefTable.stdError;
+  const tValues=fit.coefTable.tValue;
+  const pValues=fit.coefTable.pValue.map(value=>sides===1?value/2:value);
+  const critical=R.qt(0.975,dfResidual);
+  const interval95=fit.coefficients.map((coefficient,index)=>{
+    const standardError=se[index]??NaN;
+    return [coefficient-critical*standardError,coefficient+critical*standardError];
   });
+  const R2=total===0?NaN:explained/total;
   return {
     ...fit,
+    exog:unwrap(x),
+    endog:values,
+    nobs:values.length,
+    df_model:dfModel,
+    df_resid:dfResidual,
     coef:fit.coefficients,
-    R2:fit.rSquared,
-    t:{t:fit.coefTable.tValue},
-    yBar:jStat(fitted),
-    regress:jStat(fit.coefficients),
-    stats,
-    anova:{
-      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(values.length-(fit.intercept?1:0)),
-      r2:fit.rSquared,fratio:fit.fStatistic?.value??NaN,
-      pvalue:fit.fPValue??NaN,
-      rmse:fit.sigma,
-      r2adj:fit.adjRSquared,
-    },
+    predict:fitted,
+    resid:residuals,
+    ybar,
+    SST:total,
+    SSE:explained,
+    SSR:residualSum,
+    R2,
+    t:{se,t:tValues,p:pValues,sigmaHat,interval95},
+    f:{F_statistic:fit.fStatistic?.value??NaN,pvalue:fit.fPValue??NaN},
+    adjust_R2:fit.adjRSquared,
   };
+};
+jStat.regresst = (x,y,sides)=>{
+  const result=olsCompatibility(x,y,sides);
+  const stats=result.coef.map((coefficient,index)=>[
+    coefficient,
+    result.t.se[index]??NaN,
+    Math.abs(result.t.t[index]??NaN),
+    result.t.p[index]??NaN,
+  ]);
+  const anova={
+    residuals:jStat(result.resid),
+    ssr:result.SSE,
+    msr:result.df_model>0?result.SSE/result.df_model:NaN,
+    sse:result.SSR,
+    mse:result.df_resid>0?result.SSR/result.df_resid:NaN,
+    sst:result.SST,
+    mst:result.SST/(result.nobs-1),
+    r2:result.R2,
+    fratio:result.f.F_statistic,
+    pvalue:result.f.pvalue,
+    rmse:result.t.sigmaHat,
+    r2adj:result.adjust_R2,
+  };
+  return {...result,yBar:jStat(result.predict),regress:jStat(result.coef),stats,anova};
 };
 jStat.residuals = (x,y)=>{
   const values = unwrap(x), fitted = unwrap(y);
