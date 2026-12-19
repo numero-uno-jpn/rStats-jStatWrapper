@@ -29,6 +29,15 @@ const withCallback = (instance, callback, calculate, delay = 0) => {
   setTimeout(() => callback.call(instance, calculate()), delay);
   return instance;
 };
+const differenceOfProportions = (p1, n1, p2, n2, alternative) => {
+  if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
+    throw new Error("Proportions should be greater than 0 and less than 1");
+  }
+  return R.propTest([p1 * n1, p2 * n2], [n1, n2], {
+    ...(alternative ? { alternative } : {}),
+    correct: false,
+  }).pValue;
+};
 const map2 = (a, b, fn) => {
   a=unwrap(a); b=unwrap(b);
   if (!Array.isArray(a)) return Array.isArray(b) ? b.map(v => map2(a, v, fn)) : fn(a, b);
@@ -869,17 +878,13 @@ jStat.fn = Object.assign([], {
     };
     return withCallback(this, callback, calculate);
   },
-  cols: function() { return this[0]?.length || 1; },
   zscore: function(value, sample) { return (value - this.mean()) / this.stdev(sample); },
   ztest: function(value, sides, sample) {
-    const z = Math.abs(this.zscore(value, sample));
-    const p = R.pnorm(-z);
-    return sides === 1 ? p : 2 * p;
+    return jStat.ztest(value, this.toArray(), sides, sample);
   },
   tscore: function(value) { return (value - this.mean()) / (this.stdev(true) / Math.sqrt(this.cols())); },
   ttest: function(value, sides) {
-    const p = R.pt(-Math.abs(this.tscore(value)), this.cols() - 1);
-    return sides === 1 ? p : 2 * p;
+    return jStat.ttest(value, this.toArray(), sides);
   },
   anovafscore: function() { return jStat.anovafscore(this.toArray()); },
   anovaftes: function() {
@@ -889,18 +894,10 @@ jStat.fn = Object.assign([], {
   },
   normalci: function(value, alpha) { return jStat.normalci(value, alpha, this.toArray()); },
   tci: function(value, alpha) { return jStat.tci(value, alpha, this.toArray()); },
-  oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>{
-    if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
-      throw new Error("Proportions should be greater than 0 and less than 1");
-    }
-    return R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue;
-  },
-  twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>{
-    if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
-      throw new Error("Proportions should be greater than 0 and less than 1");
-    }
-    return R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue;
-  },
+  oneSidedDifferenceOfProportions: (p1, n1, p2, n2) =>
+    differenceOfProportions(p1, n1, p2, n2, "greater"),
+  twoSidedDifferenceOfProportions: (p1, n1, p2, n2) =>
+    differenceOfProportions(p1, n1, p2, n2),
 });
 for (const name of distributionNames) {
   jStat.fn[name] = function(a, b, c) {
@@ -948,22 +945,13 @@ for (const method of ["rows", "cols", "dimensions"]) {
   jStat.fn[method] = function(callback) {
     const calculate = () => method === "rows"
       ? this.length || 1
-      : method === "cols"
-        ? this[0]?.length || 1
-        : { rows: this.length || 1, cols: this[0]?.length || 1 };
+      : jStat[method](this.toArray());
     return withCallback(this, callback, calculate);
   };
 }
 for (const method of ["row", "col"]) {
   jStat.fn[method] = function(index, callback) {
-    const calculate = () => {
-      if (method === "row") {
-        const result = Array.isArray(index) ? index.map(i => this[i]) : this[index];
-        return jStat(result);
-      }
-      const columns = Array.isArray(index) ? index : [index];
-      return jStat(Array.from({ length: this.length }, (_, i) => columns.map(column => this[i][column])));
-    };
+    const calculate = () => jStat(jStat[method](this.toArray(), index));
     return withCallback(this, callback, calculate);
   };
 }
