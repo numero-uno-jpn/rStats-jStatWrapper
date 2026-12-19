@@ -228,10 +228,29 @@ export type DistributionFacade = {
 export type TukeyFacade = Omit<DistributionFacade, "pdf"> & ((a?: number, b?: number, c?: number) => DistributionInstance);
 
 export interface OLSResult {
+  exog: NumericMatrix;
+  endog: NumericVector;
+  nobs: number;
+  df_model: number;
+  df_resid: number;
   coef: number[];
   coefficients: number[];
+  predict: NumericVector;
+  resid: NumericVector;
+  ybar: number;
+  SST: number;
+  SSE: number;
+  SSR: number;
   R2: number;
-  t: { t: number[] };
+  t: {
+    se: number[];
+    t: number[];
+    p: number[];
+    sigmaHat: number;
+    interval95: NumericMatrix;
+  };
+  f: { F_statistic: number; pvalue: number };
+  adjust_R2: number;
   residuals: number[];
   fittedValues: number[];
 }
