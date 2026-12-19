@@ -33,6 +33,14 @@ describe("regression compatibility", () => {
     expect(fit.coef[1]).toBeCloseTo(1.99, 10);
     expect(fit.R2).toBeGreaterThan(0.99);
     expect(fit.t.t).toHaveLength(2);
+    expect(fit.nobs).toBe(y.length);
+    expect(fit.df_model).toBe(1);
+    expect(fit.df_resid).toBe(y.length - 2);
+    expect(fit.predict).toHaveLength(y.length);
+    expect(fit.resid).toHaveLength(y.length);
+    expect(fit.SST).toBeCloseTo(fit.SSE + fit.SSR, 12);
+    expect(fit.f.F_statistic).toBeGreaterThan(0);
+    expect(fit.t.interval95).toHaveLength(2);
     expect(jStat.regress(x, y).toArray()).toEqual(fit.coefficients);
     expect(jStat.regress(jStat(x), jStat(y)).toArray()).toEqual(fit.coefficients);
     expect(jStat.models.ols(jStat(y), jStat(x)).coefficients).toEqual(fit.coefficients);
@@ -51,6 +59,8 @@ describe("regression compatibility", () => {
     const result = jStat.regresst(x, y);
     expect(result.anova).toBeDefined();
     expect(result.stats).toHaveLength(2);
+    expect(result.regress.toArray()).toEqual(result.coef);
+    expect(result.yBar.toArray()).toEqual(result.predict);
     const oneSided = jStat.regresst(x, y, 1);
     expect(oneSided.stats[0][3]).toBeCloseTo(result.stats[0][3] / 2, 12);
     expect(oneSided.stats[1][3]).toBeCloseTo(result.stats[1][3] / 2, 12);
