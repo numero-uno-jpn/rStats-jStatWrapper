@@ -172,7 +172,7 @@ export interface JStatFacade {
     toVector(data: NumericData): NumericVector;
   };
   setRandom(source: () => number): void;
-  extend(source: object): JStatFacade;
+  extend<T extends object>(source: T): JStatFacade & T;
   extend<T extends object>(target: T, ...sources: object[]): T;
   rand(): number;
   rand(rows: number, columns?: number): NumericMatrix;
@@ -337,7 +337,6 @@ export interface JStatFacade {
   sst(response: NumericVector | JStatInstance): number;
   ssr(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
   sse(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
-  [key: string]: any;
 }
 
 declare const jStat: JStatFacade;
