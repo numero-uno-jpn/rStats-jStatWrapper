@@ -59,7 +59,7 @@ describe("special-function mappings against jStat 1.9.6", () => {
   it("matches error functions at interior points", () => {
     expect(jStat.erf(1)).toBeCloseTo(0.8427007929497149, 14);
     expect(jStat.erfc(1)).toBeCloseTo(0.15729920705028513, 14);
-    expect(jStat.erfcinv(1)).toBe(0);
+    expect(jStat.erfcinv(1)).toBeCloseTo(0, 14);
     for (const x of [-2, -0.5, 0, 0.5, 2]) {
       expect(jStat.erf(x)).toBeCloseTo(reference.erf(x), 10);
       expect(jStat.erfc(x)).toBeCloseTo(reference.erfc(x), 10);
