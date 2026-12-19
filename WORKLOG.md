@@ -13,11 +13,12 @@ The package is an independent ESM adapter over `@numero-uno-jpn/rstats`. It does
 
 Implemented areas include:
 
-- Callable vector/matrix facade and common instance methods.
-- Descriptive statistics and matrix/vector operations.
+- Callable vector/matrix facade, constructor callbacks, instance cloning, prototype identity, and common instance methods.
+- Descriptive statistics and matrix/vector operations, including matrix division, row-wise dot products, norm semantics,
+  mutating map/slice assignment, and vector-preserving elementwise transforms.
 - Distribution PDF/CDF/quantile functions and distribution summaries.
 - Linear algebra, regression, numerical integration/interpolation, PCA, QR, and test-statistic helpers.
-- jStat-style random-source injection for `rand`, `randn`, `randg`, and supported distribution samplers.
+- jStat-style random-source injection for `rand`, `randn`, `randg`, and all exposed distribution samplers.
 - Core TypeScript declarations and a compile-time type check.
 
 ## Verification
@@ -27,7 +28,7 @@ The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The A
 The most recent fully successful CI run before the cleanup-only commit reported:
 
 - 10 test files passed.
-- 459 tests passed.
+- 479 tests passed.
 - TypeScript typecheck passed.
 
 CI must be rerun after every subsequent code change. Do not treat queued or running workflows as successful.
@@ -38,7 +39,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 
 ## Remaining work
 
-1. Continue the behavioral audit beyond API-path presence: overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
+1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
 2. Review every distribution parameterization and summary formula against independent mathematical references, not only jStat.
 3. Expand TypeScript declarations beyond the currently typed core and selected numerical/regression methods.
 4. Continue reviewing numerical edge cases and the remaining instance/prototype semantics.
