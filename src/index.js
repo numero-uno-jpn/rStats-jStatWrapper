@@ -198,7 +198,10 @@ Object.assign(jStat, {
   cumprod: x => R.cumprod(flat(x)),
   diff: x => R.diff(flat(x)),
   rank: x => R.rank(flat(x)),
-  mode: x => R.modes(flat(x)).value,
+  mode: x => {
+    const values = R.modes(flat(x)).value;
+    return values.length === 1 ? values[0] : values;
+  },
   range: x => { const r=range(x); return r[1]-r[0]; },
   variance: (x, sample = false) => { const v=R.variance(flat(x)); return sample ? v : v*(flat(x).length-1)/flat(x).length; },
   stdev: (x, sample = false) => Math.sqrt(jStat.variance(x, sample)),
