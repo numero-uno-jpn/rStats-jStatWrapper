@@ -100,6 +100,28 @@ describe("distribution support-boundary CDF behavior", () => {
   });
 });
 
+describe("continuous distribution quantile round trips", () => {
+  const cases = [
+    ["normal", [0, 1]], ["studentt", [5]], ["centralF", [5, 10]],
+    ["chisquare", [5]], ["beta", [2, 3]], ["gamma", [3, 2]],
+    ["exponential", [2]], ["uniform", [-1, 3]], ["cauchy", [0, 1]],
+    ["weibull", [2, 3]], ["lognormal", [0.2, 0.5]], ["tukey", [4, 20]],
+    ["triangular", [0, 1, 0.3]], ["arcsine", [0, 1]], ["pareto", [1, 3]],
+    ["invgamma", [3, 2]], ["kumaraswamy", [2, 3]],
+  ];
+  const probabilities = [0.1, 0.5, 0.9];
+
+  it.each(cases)("%s inverse CDF is monotone and round-trips through its CDF", (name, parameters) => {
+    const quantiles = probabilities.map(p => jStat[name].inv(p, ...parameters));
+    for (let i = 1; i < quantiles.length; i++) {
+      expect(quantiles[i]).toBeGreaterThan(quantiles[i - 1]);
+    }
+    quantiles.forEach((quantile, index) => {
+      expect(jStat[name].cdf(quantile, ...parameters)).toBeCloseTo(probabilities[index], 6);
+    });
+  });
+});
+
 describe("distribution samplers and injected randomness", () => {
   const samples = [
     ["beta", [2, 3]],
