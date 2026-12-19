@@ -203,3 +203,9 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 5. Track a separate rStats.js core performance investigation: the one GitHub runner smoke run showed a large mean-time gap
    and a matrix-multiply gap versus jStat, while normal CDF was faster. Do not duplicate statistical algorithms in this wrapper.
 6. Complete final release checks, including package metadata, license/notice review, version policy, and npm publication readiness. Do not publish to npm until the remaining audit and release checks are complete.
+
+## In-progress audit step: instance API naming and overload audit
+
+- Compared the implementation's instance-only methods with the jStat API inventory and the reference package. Found a concrete naming defect: the implementation exposed `jStat.fn.anovaftes` (missing the final `t`) while the public API and TypeScript declaration specify `anovaftest`.
+- Corrected the method name and added a regression test that compares the instance result with jStat 1.9.6 and asserts that the misspelled name is not exposed.
+- This is a narrow verified source-level finding; the full overload, mutation, return-shape, and exception audit remains in progress. CI must pass before this correction is marked verified.
