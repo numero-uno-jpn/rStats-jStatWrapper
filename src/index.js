@@ -279,7 +279,8 @@ Object.assign(jStat, {
     const data = flat(x);
     if (!data.length) return undefined;
     const values = R.modes(data).value;
-    if (values === undefined || (typeof values === "number" && Number.isNaN(values))) {
+    if (values === undefined || (typeof values === "number" && Number.isNaN(values)) ||
+        (Array.isArray(values) && (values.length === 0 || values.every(value => Number.isNaN(value))))) {
       return R.unique(data).sort((a, b) => a - b);
     }
     return Array.isArray(values) && values.length === 1 ? values[0] : values;
