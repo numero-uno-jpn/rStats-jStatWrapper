@@ -6,6 +6,8 @@ Run from the repository root:
 npm run benchmark
 ```
 
+A manual GitHub Actions run is also available under **Actions → Benchmark → Run workflow**.
+
 The harness compares three paths:
 
 1. Direct calls to `@numero-uno-jpn/rstats`.
