@@ -52,7 +52,10 @@ Object.assign(jStat, {
     isFunction: x => typeof x === "function",
     isNumber: Number.isFinite,
     toVector: x => flat(x),
-    calcRdx: x => Math.pow(10, Math.floor(Math.log10(Math.abs(x || 1)))),
+    calcRdx: (n, m) => {
+      const value = n > m ? n : m;
+      return Math.pow(10, 17 - Math.trunc(Math.log10(Math.abs(value))));
+    },
   },
   rows: a => a.length || 1,
   cols: a => a[0]?.length || 1,
@@ -110,7 +113,14 @@ Object.assign(jStat, {
     const values = n <= 0 ? [] : n === 1 ? [a] : Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
     return typeof f === "function" ? values.map(f) : values;
   },
-  arange: (a, b, step = 1) => { const out=[]; for(let x=a; step>0?x<b:x>b; x+=step) out.push(x); return out; },
+  arange: (start, end, step = 1) => {
+    if (end === undefined) { end = start; start = 0; }
+    if (start === end || step === 0 || (start < end && step < 0) || (start > end && step > 0)) return [];
+    const out = [];
+    if (step > 0) for (let x = start; x < end; x += step) out.push(x);
+    else for (let x = start; x > end; x += step) out.push(x);
+    return out;
+  },
   slice: (a, r0, r1, c0, c1) => a.slice(r0, r1).map(r => r.slice(c0, c1)),
   sliceAssign: (a, r0, r1, c0, c1, value) => { for(let i=r0;i<r1;i++) for(let j=c0;j<c1;j++) a[i][j]=value[i-r0][j-c0]; return a; },
   copy: a => a.map(r => Array.isArray(r) ? r.slice() : r),
