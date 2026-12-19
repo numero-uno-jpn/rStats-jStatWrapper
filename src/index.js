@@ -648,7 +648,7 @@ jStat.fn = {
 const vectorInstanceMethods = [
   "sum", "sumsqrd", "sumsqerr", "sumrow", "product", "min", "max", "unique", "mean",
   "meansqerr", "geomean", "median", "diff", "rank", "mode", "range", "variance",
-  "deviation", "stdev", "pooledvariance", "pooledstdev", "meandev", "meddev",
+  "deviation", "stdev", "meandev", "meddev",
   "coeffvar", "quartiles", "histogram", "skewness", "kurtosis", "quantiles",
   "percentileOfScore",
 ];
