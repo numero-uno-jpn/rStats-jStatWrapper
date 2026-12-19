@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import jStat from "../src/index.js";
 
 describe("behavioral contract audit: overloads, mutation, shapes, and errors", () => {
+  it("supports one-argument arange and explicit step directions", () => {
+    expect(jStat.arange(5)).toEqual([0, 1, 2, 3, 4]);
+    expect(jStat.arange(5, 0, -2)).toEqual([5, 3, 1]);
+    expect(jStat.arange(0, 5, -1)).toEqual([]);
+  });
+
   it("supports both rectangular and square create overloads", () => {
     expect(jStat.create(2, 3, (row, column) => row * 10 + column)).toEqual([
       [0, 1, 2],
@@ -65,6 +71,12 @@ describe("behavioral contract audit: overloads, mutation, shapes, and errors", (
     expect(() => jStat.setRandom(1)).toThrow(TypeError);
     expect(() => jStat.binomial().sample()).toThrow(TypeError);
     jStat.setRandom(Math.random);
+  });
+
+  it("rejects invalid iterative-solver matrix and initial-vector shapes", () => {
+    expect(() => jStat.gauss_jacobi([[0, 1], [1, 2]], [1, 1], [0, 0], 1e-8)).toThrow(RangeError);
+    expect(() => jStat.gauss_seidel([[1, 2, 3], [4, 5, 6]], [1, 2], [0, 0], 1e-8)).toThrow(RangeError);
+    expect(() => jStat.SOR([[1, 0], [0, 1]], [1, 1], [0], 1e-8, 1)).toThrow(TypeError);
   });
 
   it("retains the exact legacy instance-only ANOVA spelling from jStat 1.9.6", () => {
