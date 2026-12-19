@@ -17,6 +17,7 @@ export interface JStatInstance {
   readonly data: NumericData;
   readonly length: number;
   readonly [index: number]: number[] | number | undefined;
+  cols(): number;
   toArray(): NumericData;
   mean(): number | number[];
   median(): number | number[];
