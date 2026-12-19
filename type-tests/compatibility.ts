@@ -92,5 +92,13 @@ const extendedFacade = jStat.extend({ custom: () => 1 });
 const extendedMean: number = extendedFacade.mean([1, 2, 3]);
 const targetObject = jStat.extend({ count: 1 }, { label: "ok" });
 const targetCount: number = targetObject.count;
+const instanceAnovaP: number = jStat([[1, 2, 3], [4, 5, 6]]).anovaftes();
+const oneSidedProportionP: number = instance.oneSidedDifferenceOfProportions(0.5, 20, 0.3, 20);
+const twoSidedProportionP: number = instance.twoSidedDifferenceOfProportions(0.5, 20, 0.3, 20);
+const utilityIsNumber: boolean = jStat.utils.isNumber(1);
+const utilityIsFunction: boolean = jStat.utils.isFunction(() => 1);
+const utilityIsArray: boolean = jStat.utils.isArray(data);
+const utilityPrecision: number = jStat.utils.calcRdx(1, 2);
+const utilityVector: number[] = jStat.utils.toVector(data);
 
 void [distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
