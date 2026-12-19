@@ -45,7 +45,7 @@ export interface JStatInstance {
   histogram(bins?: number): NumericData;
   skewness(): number | number[];
   kurtosis(): number | number[];
-  quantiles(probabilities: NumericVector): NumericData;
+  quantiles(probabilities: NumericVector, alphap?: number, betap?: number): NumericData;
   zscore(value: number, sample?: boolean): number;
   ztest(value: number, sides: 1 | 2, sample?: boolean): number;
   tscore(value: number): number;
@@ -201,7 +201,7 @@ export interface JStatFacade {
   histogram(data: NumericVector, bins?: number): NumericVector;
   percentile(data: NumericVector, probability: number, exclusive?: boolean): number | undefined;
   quartiles(data: NumericVector): Array<number | undefined>;
-  quantiles(data: NumericVector, probabilities: NumericVector): NumericVector;
+  quantiles(data: NumericVector, probabilities: NumericVector, alphap?: number, betap?: number): NumericVector;
   percentileOfScore(data: NumericVector, score: number, kind?: "strict" | "weak"): number;
   normalci(mean: number, alpha: number, sd: number, n: number): [number, number];
   normalci(mean: number, alpha: number, data: NumericVector): [number, number];
