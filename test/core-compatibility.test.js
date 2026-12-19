@@ -93,7 +93,11 @@ describe("jStat core shape compatibility", () => {
   });
 
   it("supports instance methods and array conversion", () => {
-    expect(jStat([1, 2, 3]).mean()).toBe(2);
+    const vector = jStat([1, 2, 3]);
+    expect(vector.mean()).toBe(2);
+    expect(vector).toBeInstanceOf(jStat);
+    expect(vector.constructor).toBe(jStat);
+    expect(Object.getPrototypeOf(vector)).toBe(jStat.fn);
     expect(jStat([[1, 2], [3, 4]]).transpose().toArray()).toEqual([[1, 3], [2, 4]]);
   });
 });
