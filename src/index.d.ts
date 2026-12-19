@@ -37,6 +37,12 @@ export interface JStatInstance {
   factorial(): JStatInstance;
   factorialln(): JStatInstance;
   randn(...args: number[]): JStatInstance;
+  create(rows: number, columns: number, callback: (row: number, column: number) => number): JStatInstance;
+  create(rows: number, callback: (row: number, column: number) => number): JStatInstance;
+  zeros(rows: number, columns?: number): JStatInstance;
+  ones(rows: number, columns?: number): JStatInstance;
+  rand(rows?: number, columns?: number): JStatInstance;
+  identity(rows: number, columns?: number): JStatInstance;
   mean(): number | number[];
   median(): number | number[] | undefined;
   sum(): number | number[];
