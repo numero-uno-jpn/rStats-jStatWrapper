@@ -301,3 +301,9 @@ The source review does not make the release decision more permissive: 307 path p
 - Removed repeated unwrapping in elementwise transforms and matrix/vector dispatch, while keeping normalization at the boundary that needs it.
 - Simplified matrix detection after an input has already been unwrapped, and made augmented-matrix conversion evaluate each input only once.
 - Kept vector/matrix instance shape rules local where static facade methods do not have the same contract. No API behavior was intentionally changed.
+
+
+### Instance-method consolidation
+
+- Reused one row-snapshot helper for the custom array-compatible `push`, `sort`, `splice`, and `slice` methods.
+- Generated the parallel `cumsum` and `cumprod` instance methods from one implementation, retaining the same full-matrix option, callback behavior, and default column-wise orientation.

@@ -29,6 +29,8 @@ const withCallback = (instance, callback, calculate, delay = 0) => {
   setTimeout(() => callback.call(instance, calculate()), delay);
   return instance;
 };
+const instanceRows = instance =>
+  Array.from({ length: instance.length }, (_, index) => instance[index]);
 const differenceOfProportions = (p1, n1, p2, n2, alternative) => {
   if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
     throw new Error("Proportions should be greater than 0 and less than 1");
@@ -837,52 +839,30 @@ jStat.fn = Object.assign([], {
     return jStat(jStat.map(this.toArray(), callback, toAlter));
   },
   push: function(...items) {
-    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const rows = instanceRows(this);
     const length = rows.push(...items);
     this[SYNC_ROWS](rows);
     return length;
   },
   sort: function(compareFn) {
-    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const rows = instanceRows(this);
     rows.sort(compareFn);
     this[SYNC_ROWS](rows);
     return this;
   },
   splice: function(...args) {
-    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const rows = instanceRows(this);
     const removed = rows.splice(...args);
     this[SYNC_ROWS](rows);
     return removed;
   },
   slice: function(...args) {
-    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const rows = instanceRows(this);
     return rows.slice(...args);
   },
   alter: function(callback) {
     jStat.alter(this.toArray(), callback);
     return this;
-  },
-  cumsum: function(fullbool, callback) {
-    if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
-    const calculate = () => {
-      if (this.length > 1) {
-        const rows = fullbool === true ? this : jStat(jStat.transpose(this.toArray()));
-        return Array.from({ length: rows.length }, (_, index) => jStat.cumsum(rows[index]));
-      }
-      return jStat.cumsum(this[0], fullbool);
-    };
-    return withCallback(this, callback, calculate);
-  },
-  cumprod: function(fullbool, callback) {
-    if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
-    const calculate = () => {
-      if (this.length > 1) {
-        const rows = fullbool === true ? this : jStat(jStat.transpose(this.toArray()));
-        return Array.from({ length: rows.length }, (_, index) => jStat.cumprod(rows[index]));
-      }
-      return jStat.cumprod(this[0], fullbool);
-    };
-    return withCallback(this, callback, calculate);
   },
   zscore: function(value, sample) { return (value - this.mean()) / this.stdev(sample); },
   ztest: function(value, sides, sample) {
@@ -996,6 +976,19 @@ jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
 
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
+for (const method of ["cumsum", "cumprod"]) {
+  jStat.fn[method] = function(fullbool, callback) {
+    if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
+    const calculate = () => {
+      if (this.length > 1) {
+        const rows = fullbool === true ? this : jStat(jStat.transpose(this.toArray()));
+        return Array.from({ length: rows.length }, (_, index) => jStat[method](rows[index]));
+      }
+      return jStat[method](this[0], fullbool);
+    };
+    return withCallback(this, callback, calculate);
+  };
+}
 jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
 jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
 jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(unwrap(matrix)));
