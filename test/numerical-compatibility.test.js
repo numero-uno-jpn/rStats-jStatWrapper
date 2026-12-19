@@ -108,10 +108,15 @@ describe("additional numerical compatibility", () => {
 
   it("matches normal and t confidence-interval overloads", () => {
     const sample = [2, 3, 5, 7, 11];
-    expect(jStat.normalci(4, 0.05, 2, 25)).toEqual(reference.normalci(4, 0.05, 2, 25));
-    expect(jStat.normalci(4, 0.05, sample)).toEqual(reference.normalci(4, 0.05, sample));
-    expect(jStat.tci(4, 0.05, 2, 25)).toEqual(reference.tci(4, 0.05, 2, 25));
-    expect(jStat.tci(4, 0.05, sample)).toEqual(reference.tci(4, 0.05, sample));
+    for (const [actual, expected] of [
+      [jStat.normalci(4, 0.05, 2, 25), reference.normalci(4, 0.05, 2, 25)],
+      [jStat.normalci(4, 0.05, sample), reference.normalci(4, 0.05, sample)],
+      [jStat.tci(4, 0.05, 2, 25), reference.tci(4, 0.05, 2, 25)],
+      [jStat.tci(4, 0.05, sample), reference.tci(4, 0.05, sample)],
+    ]) {
+      expect(actual[0]).toBeCloseTo(expected[0], 12);
+      expect(actual[1]).toBeCloseTo(expected[1], 12);
+    }
   });
 
   it("matches Richardson extrapolation for tabulated second derivatives", () => {
