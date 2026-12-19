@@ -18,10 +18,11 @@ Implemented areas include:
 - Descriptive statistics and matrix/vector operations, including matrix division, row-wise dot products, norm semantics,
   mutating map/slice assignment, and vector-preserving elementwise transforms.
 - Distribution PDF/CDF/quantile functions, every inventoried distribution summary method, and deterministic sampler injection.
-- ANOVA/Tukey HSD output adaptation and inference overloads.
+- ANOVA/Tukey HSD output adaptation, inference overloads, and special-function mappings.
 - Linear algebra, regression, numerical integration/interpolation, PCA, QR, and test-statistic helpers.
 - jStat-style random-source injection for `rand`, `randn`, `randg`, and all exposed distribution samplers.
-- Core TypeScript declarations and a compile-time type check.
+- Core TypeScript declarations for distributions, inference, linear algebra, regression, utilities, random functions,
+  and special functions, with compile-time API checks.
 
 ## Verification
 
@@ -30,7 +31,7 @@ The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The A
 The most recent fully successful CI run before the cleanup-only commit reported:
 
 - 10 test files passed.
-- 506 tests passed.
+- 512 tests passed.
 - `npm pack --dry-run` passed; no npm publication was performed.
 - TypeScript typecheck passed.
 
