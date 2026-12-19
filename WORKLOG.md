@@ -68,6 +68,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Updated parity tests to check scalar sampling with injected randomness and to distinguish the static scalar API from the instance array-filling API. Instance sampling also accepts an existing `jStat` vector/matrix and mutates its backing data in place.
 - Final CI passed all 522 tests, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax check. This step is verified.
 
+## Completed audit step: full distribution constructor inventory
+
+- Expanded constructor/prototype verification from representative Normal and Binomial cases to all 23 distribution constructors, checking callable construction, `instanceof`, and all eight generated instance method slots against jStat 1.9.6.
+- Added data-bound constructor checks for every distribution name.
+- Corrected the shared static TypeScript facade so `pdf` is optional, matching Tukey's actual API (which exposes CDF and inverse CDF but no PDF).
+- CI verification is pending.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
