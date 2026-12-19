@@ -163,6 +163,19 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     expect(actual.toArray()).toEqual(expected.toArray());
   });
 
+  it("matches upstream enumerable extension and function predicates", () => {
+    const inherited = Object.create({ sourceAuditInherited: 7 });
+    inherited.own = 1;
+    jStat.extend(inherited);
+    expect(jStat.sourceAuditInherited).toBe(7);
+    delete jStat.sourceAuditInherited;
+    const target = {};
+    jStat.extend(target, inherited);
+    expect(target.sourceAuditInherited).toBe(7);
+    expect(jStat.utils.isFunction(() => 1)).toBe(reference.utils.isFunction(() => 1));
+    expect(jStat.utils.isFunction(async () => 1)).toBe(reference.utils.isFunction(async () => 1));
+  });
+
   it("preserves the upstream default significance threshold semantics", () => {
     expect(jStat.significant(0.01)).toBe(reference.significant(0.01));
     expect(jStat.significant(0.01, 0.05)).toBe(reference.significant(0.01, 0.05));
