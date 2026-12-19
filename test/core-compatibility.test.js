@@ -1,5 +1,8 @@
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
 
 describe("jStat core shape compatibility", () => {
   it("preserves vector and matrix constructor shape", () => {
