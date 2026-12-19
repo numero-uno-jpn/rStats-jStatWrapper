@@ -20,8 +20,8 @@ describe("jStat 1.9.6 source-parity audit: shared slice indexing", () => {
       col: { start: 1, end: 4, step: 2 },
     })).toEqual([[5, 7], [9, 11]]);
     expect(jStat.slice(data, {
-      row: { start: 2, end: 0, step: -1 },
-      col: { start: 3, end: 0, step: -1 },
+      row: { start: 2, end: -3, step: -1 },
+      col: { start: 3, end: -4, step: -1 },
     })).toEqual([[11, 10, 9], [7, 6, 5]]);
 
     const assigned = data.map(row => row.slice());

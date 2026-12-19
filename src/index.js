@@ -943,9 +943,7 @@ for (const method of ["transpose", "clear", "symmetric", "diag", "antidiag"]) {
 }
 for (const method of ["rows", "cols", "dimensions"]) {
   jStat.fn[method] = function(callback) {
-    const calculate = () => method === "rows"
-      ? this.length || 1
-      : jStat[method](this.toArray());
+    const calculate = () => jStat[method](this.toArray());
     return withCallback(this, callback, calculate);
   };
 }
