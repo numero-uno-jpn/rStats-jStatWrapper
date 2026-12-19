@@ -28,6 +28,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   are checked for strict monotonicity and CDF round-trip consistency.
 - For all 23 distributions, representative valid-parameter grids check that CDF values remain finite and within
   [0, 1], CDF values are nondecreasing, and every exposed PDF/PMF is finite and nonnegative.
+- Independent closed-form PDF/PMF and CDF references cover 19 representative cases across standard, bounded,
+  discrete, and heavy-tailed distributions; these checks do not use jStat as the expected-value oracle.
 - Gamma, beta, factorial/combinatoric, and error special functions, with both jStat parity checks and independent
   mathematical reference values.
 - z/t statistics and p-value overloads, Tukey q statistics, PCA orientation, QR factorization, Runge–Kutta, natural
@@ -41,7 +43,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run (HEAD `3f8d598`) passes 677 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run (HEAD `3f8d598`) passes 696 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
