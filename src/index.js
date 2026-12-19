@@ -345,6 +345,27 @@ Object.assign(jStat, {
   combination:(n,k)=>R.choose(n,k), combinationln:(n,k)=>R.lchoose(n,k), permutation:(n,k)=>R.perm(n,k),
   betafn:(a,b)=>R.beta(a,b), betaln:(a,b)=>R.lbeta(a,b),
   ibeta:(x,a,b)=>R.pbeta(x,a,b), ibetainv:(p,a,b)=>R.qbeta(p,a,b),
+  betacf:(x,a,b)=>{
+    const tiny=1e-30, qab=a+b, qap=a+1, qam=a-1;
+    let c=1, d=1-qab*x/qap, h;
+    if(Math.abs(d)<tiny) d=tiny;
+    d=1/d; h=d;
+    for(let m=1;m<=100;m++){
+      const m2=2*m;
+      let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+      d=1+aa*d; if(Math.abs(d)<tiny)d=tiny;
+      c=1+aa/c; if(Math.abs(c)<tiny)c=tiny;
+      d=1/d; h*=d*c;
+      aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+      d=1+aa*d; if(Math.abs(d)<tiny)d=tiny;
+      c=1+aa/c; if(Math.abs(c)<tiny)c=tiny;
+      d=1/d;
+      const delta=d*c;
+      h*=delta;
+      if(Math.abs(delta-1)<3e-7) break;
+    }
+    return h;
+  },
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
   randn:(m=1,n)=>{const z=R.rnorm(n===undefined?m:m*n);return n===undefined?z:Array.from({length:m},(_,i)=>z.slice(i*n,(i+1)*n));},
   randg:(m,shape,scale=1)=>R.rgamma(m,shape,{scale}),
