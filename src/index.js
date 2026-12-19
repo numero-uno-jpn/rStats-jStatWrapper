@@ -253,6 +253,21 @@ Object.assign(jStat, {
   lu: a => { const z=R.lu(a); return [z.L,z.U]; },
   cholesky: a => R.t(R.chol(a)),
   lstsq: (a,b) => R.qrSolve(a,flat(b)),
+  householder: input => {
+    const m = input.length, n = input[0]?.length ?? 0;
+    if (m !== n) throw new RangeError("householder requires a square matrix");
+    let a = input.map(row => row.slice());
+    for (let i = 0; i < m - 1; i++) {
+      const alphaMagnitude = Math.sqrt(R.sum(a.slice(i + 1).map(row => row[i] * row[i])));
+      const alpha = (a[i + 1][i] > 0 ? -1 : 1) * alphaMagnitude;
+      const r = Math.sqrt((alpha * alpha - a[i + 1][i] * alpha) / 2);
+      if (r <= Number.EPSILON) continue;
+      const w = Array.from({length:m}, (_, k) => [k === i + 1 ? (a[i + 1][i] - alpha) / (2 * r) : k > i + 1 ? a[k][i] / (2 * r) : 0]);
+      const reflector = R.sub(jStat.identity(m), R.mul(R.matMul(w, R.t(w)), 2));
+      a = R.matMul(reflector, R.matMul(a, reflector));
+    }
+    return a;
+  },
   jacobi: a => { const z=R.eigen(a,{symmetric:true}); return [z.vectors,z.values]; },
   PCA: x => {
     const observations = R.t(x);
