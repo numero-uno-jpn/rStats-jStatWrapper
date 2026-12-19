@@ -12,6 +12,12 @@ describe("additional numerical compatibility", () => {
     expect(jStat.qtest(2, 5, 10, 12, 1.4, 24, 4)).toBeCloseTo(reference.qtest(2, 5, 10, 12, 1.4, 24, 4), 7);
   });
 
+  it("augments matrices with vector and matrix right-hand sides", () => {
+    const a = [[1, 2], [3, 4]];
+    expect(jStat.aug(a, [5, 6])).toEqual(reference.aug(a, [5, 6]));
+    expect(jStat.aug(a, [[5, 7], [6, 8]])).toEqual(reference.aug(a, [[5, 7], [6, 8]]));
+  });
+
   it("preserves Gauss solver return shapes", () => {
     const a = [[4, 1], [2, 3]];
     const b = [6, 8];
