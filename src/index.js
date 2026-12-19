@@ -296,6 +296,7 @@ Object.assign(jStat, {
   percentile: (x, p, exclusive = false) => R.quantile(flat(x), p, { type: exclusive ? 6 : 7 }),
   percentileOfScore: (x, score, kind) => {
     const values = flat(x);
+    if (!values.length) return NaN;
     return kind === "strict"
       ? R.mean(values.map(value => value < score ? 1 : 0))
       : R.ecdf(values)(score);
