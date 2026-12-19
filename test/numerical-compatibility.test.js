@@ -1,0 +1,34 @@
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
+
+describe("additional numerical compatibility", () => {
+  it("matches Tukey qscore and qtest overloads", () => {
+    expect(jStat.qscore(2, 5, 10, 12, 1.4)).toBeCloseTo(reference.qscore(2, 5, 10, 12, 1.4), 12);
+    expect(jStat.qscore([1, 2, 3], [3, 4, 5], 1.2)).toBeCloseTo(reference.qscore([1, 2, 3], [3, 4, 5], 1.2), 12);
+    expect(jStat.qtest(3.2, 24, 4)).toBeCloseTo(reference.qtest(3.2, 24, 4), 7);
+    expect(jStat.qtest(2, 5, 10, 12, 1.4, 24, 4)).toBeCloseTo(reference.qtest(2, 5, 10, 12, 1.4, 24, 4), 7);
+  });
+
+  it("returns a valid QR factorization", () => {
+    const a = [[2, 1], [1, 3], [4, 2]];
+    const [q, r] = jStat.QR(a);
+    const reconstructed = jStat.multiply(q, r);
+    for (let i = 0; i < a.length; i++) {
+      for (let k = 0; k < a[0].length; k++) {
+        expect(reconstructed[i][k]).toBeCloseTo(a[i][k], 9);
+      }
+    }
+  });
+
+  it("provides natural cubic spline interpolation at knots", () => {
+    expect(jStat.cubic_spline([0, 1, 2, 3], [0, 1, 0, 1], 1)).toBeCloseTo(1, 12);
+  });
+
+  it("matches jStat's fixed-step Runge-Kutta result", () => {
+    const f = (t, y) => -0.7 * y;
+    expect(jStat.rungekutta(f, 0.1, 0.3, 0, 1, 4)).toBeCloseTo(reference.rungekutta(f, 0.1, 0.3, 0, 1, 4), 10);
+  });
+});
