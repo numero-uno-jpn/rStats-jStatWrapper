@@ -50,6 +50,9 @@ describe("regression compatibility", () => {
     expect(jStat.sse(y, fitted)).toBeCloseTo(y.reduce((sum, value, index) => sum + (value - fitted[index]) ** 2, 0), 12);
     expect(jStat.regresst(x, y).anova).toBeDefined();
     expect(jStat.regresst(x, y).stats).toHaveLength(2);
+    const oneSided = jStat.regresst(x, y, 1);
+    expect(oneSided.stats[0][3]).toBeCloseTo(result.stats[0][3] / 2, 12);
+    expect(oneSided.stats[1][3]).toBeCloseTo(result.stats[1][3] / 2, 12);
     const result = jStat.regresst(x, y);
     expect(result.coef).toEqual(fit.coefficients);
     expect(result.R2).toBeCloseTo(fit.R2, 12);
