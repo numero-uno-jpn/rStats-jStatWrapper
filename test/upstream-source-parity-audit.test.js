@@ -21,6 +21,13 @@ describe("jStat 1.9.6 source-parity audit: matrix cumulative operations", () => 
     expect(jStat([[1, 2], [3, 4]]).cumprod()).toEqual([[1, 3], [2, 8]]);
   });
 
+  it("matches cumulative operations for degenerate matrix orientations", () => {
+    for (const data of [[[1], [2], [3]], [[1, 2, 3]]]) {
+      expect(jStat(data).cumsum()).toEqual(reference(data).cumsum());
+      expect(jStat(data).cumprod()).toEqual(reference(data).cumprod());
+    }
+  });
+
   it("preserves row-wise cumulative behavior when fullbool is true", () => {
     expect(jStat([[1, 2], [3, 4]]).cumsum(true)).toEqual([[1, 3], [3, 7]]);
     expect(jStat([[1, 2], [3, 4]]).cumprod(true)).toEqual([[1, 2], [3, 12]]);
@@ -46,6 +53,16 @@ describe("jStat 1.9.6 source-parity audit: instance mutation and native array me
     expect(instance.reverse()).toBe(instance);
     expect(instance.toArray()).toEqual([[2], [1], [0]]);
     expect([...instance]).toEqual([[2], [1], [0]]);
+  });
+
+  it("preserves clear and in-place map identity and mutation semantics", () => {
+    const matrix = jStat([[1, 2], [3, 4]]);
+    expect(matrix.clear()).toBe(matrix);
+    expect(matrix.toArray()).toEqual([[0, 0], [0, 0]]);
+    const source = jStat([[1, 2], [3, 4]]);
+    const mapped = source.map(value => value + 1, true);
+    expect(mapped).not.toBe(source);
+    expect(source.toArray()).toEqual([[2, 3], [4, 5]]);
   });
 
   it("exposes native array-like slice, push, sort, and splice behavior", () => {
