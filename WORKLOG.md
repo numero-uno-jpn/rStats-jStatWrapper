@@ -283,3 +283,13 @@ for the per-module findings and compatibility decisions.
 - The wrapper retains small compatibility algorithms only where rStats.js has no equivalent public primitive: the public `betacf` helper, unpivoted LU and Householder compatibility operations, Jacobi/Gauss-Seidel/SOR iterative solvers, and the out-of-range barycentric interpolation fallback. Core distribution, inference, descriptive, OLS, and standard linear-algebra calculations remain delegated to rStats.js.
 
 The source review does not make the release decision more permissive: 307 path presence and 782 passing tests still do not prove every possible overload, malformed input, or numerical formula. The npm publication decision remains **NO-GO** pending the release gaps recorded in `COMPATIBILITY.md`.
+
+
+## Refactoring pass (2026-12-19)
+
+- Consolidated the range-index calculation shared by `slice` and `sliceAssign` into `sliceIndices`, preserving the existing start/end/step defaults and reverse-range behavior.
+- Consolidated vector and matrix right-hand-side handling for `triaUpSolve`, `triaLowSolve`, and `lstsq` into `solveWithMatrixRhs`; each solver still delegates each column to the corresponding rStats.js primitive.
+- Removed duplicate Jacobi/Gauss-Seidel iteration branches, an unused matrix helper, and a no-op `jStat.models` self-assignment.
+- Centralized the repeated asynchronous instance-callback contract in `withCallback`, retaining the 15 ms delay for linear-algebra instance methods and the default delay for other methods.
+- Added explicit regression tests for positive/reverse slice ranges, slice assignment, and multi-column right-hand sides.
+- This is a behavior-preserving cleanup; verify the full test suite and TypeScript/package checks on the resulting commit before treating the pass as complete.

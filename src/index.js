@@ -24,6 +24,11 @@ const solveWithMatrixRhs = (rhs, solve) => {
   const columns = rhs[0].map((_, index) => solve(rhs.map(row => row[index])));
   return columns[0].map((_, index) => columns.map(column => column[index]));
 };
+const withCallback = (instance, callback, calculate, delay = 0) => {
+  if (typeof callback !== "function") return calculate();
+  setTimeout(() => callback.call(instance, calculate()), delay);
+  return instance;
+};
 const map2 = (a, b, fn) => {
   a=unwrap(a); b=unwrap(b);
   if (!Array.isArray(a)) return Array.isArray(b) ? b.map(v => map2(a, v, fn)) : fn(a, b);
