@@ -13,7 +13,7 @@ describe("compatibility facade", () => {
   it("maps common distribution parameter conventions", () => {
     expect(jStat.normal.pdf(0, 0, 1)).toBeCloseTo(0.3989422804, 9);
     expect(jStat.normal.cdf(0, 0, 1)).toBeCloseTo(0.5, 10);
-    expect(jStat.gamma.pdf(2, 2, 3)).toBeCloseTo(0.0919698603, 8);
+    expect(jStat.gamma.pdf(2, 2, 3)).toBeCloseTo(0.1140926931, 8);
   });
   it("preserves jStat matrix orientation and multiplication", () => {
     expect(jStat.transpose([[1, 2], [3, 4]])).toEqual([[1, 3], [2, 4]]);
