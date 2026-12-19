@@ -263,7 +263,10 @@ export interface JStatFacade {
   arange(start: number, end: number, step?: number): NumericVector;
   symmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
-  row(data: NumericData, index: number | number[]): number | number[] | number[][];
+  row(data: NumericMatrix, index: number): NumericVector;
+  row(data: NumericMatrix, index: number[]): NumericMatrix;
+  row(data: NumericVector, index: number): number;
+  row(data: NumericVector, index: number[]): NumericVector;
   rowa(data: NumericMatrix, index: number): number[];
   rowa(data: NumericVector, index: number): number;
   col(data: NumericMatrix, index: number | number[]): number[][];
