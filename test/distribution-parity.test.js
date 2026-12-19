@@ -121,6 +121,19 @@ describe("distribution summary mappings", () => {
     expect(jStat.kumaraswamy.variance(a, b)).toBeCloseTo(secondMoment - mean * mean, 12);
   });
 
+  it("preserves distribution moment boundaries and endpoint modes", () => {
+    expect(jStat.gamma.mean(0.5, 2)).toBeCloseTo(1, 12);
+    expect(jStat.gamma.variance(0.5, 2)).toBeCloseTo(2, 12);
+    expect(jStat.gamma.mode(0.5, 2)).toBe(0);
+    expect(jStat.weibull.mean(0.5, 2)).toBeCloseTo(4, 10);
+    expect(jStat.weibull.mode(0.5, 2)).toBe(0);
+    expect(jStat.pareto.mean(1, 1)).toBe(Infinity);
+    expect(jStat.pareto.variance(1, 1)).toBe(Infinity);
+    expect(jStat.invgamma.mean(2, 3)).toBeCloseTo(3, 12);
+    expect(jStat.invgamma.variance(2, 3)).toBe(Infinity);
+    expect(jStat.invgamma.mode(2, 3)).toBeCloseTo(1, 12);
+  });
+
   it("uses the mathematical Uniform median and represents non-unique modes as NaN", () => {
     expect(jStat.uniform.median(-1, 3)).toBe(1);
     expect(Number.isNaN(jStat.uniform.mode(-1, 3))).toBe(true);
