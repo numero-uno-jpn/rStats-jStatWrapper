@@ -32,6 +32,9 @@ describe("core helpers against jStat 1.9.6", () => {
     ["identity", () => jStat.identity(2, 3), () => reference.identity(2, 3)],
     ["seq", () => jStat.seq(1, 5, 5), () => reference.seq(1, 5, 5)],
     ["arange", () => jStat.arange(5), () => reference.arange(5)],
+    ["arange descending", () => jStat.arange(5, 1, -1), () => reference.arange(5, 1, -1)],
+    ["arange invalid direction", () => jStat.arange(1, 5, -1), () => reference.arange(1, 5, -1)],
+    ["calcRdx", () => jStat.utils.calcRdx(1.2, 5.6), () => reference.utils.calcRdx(1.2, 5.6)],
     ["copy", () => jStat.copy(A), () => reference.copy(A)],
     ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
   ];
