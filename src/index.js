@@ -807,6 +807,9 @@ Object.assign(jStat, {
   },
 });
 jStat.fn = Object.assign([], {
+  map: function(callback, toAlter = false) {
+    return jStat(jStat.map(this.toArray(), callback, toAlter));
+  },
   push: function(...items) {
     const rows = Array.from({ length: this.length }, (_, index) => this[index]);
     const length = rows.push(...items);
@@ -837,8 +840,8 @@ jStat.fn = Object.assign([], {
     if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
     const calculate = () => {
       if (this.length > 1) {
-        const rows = fullbool === true ? this.toArray() : jStat.transpose(this.toArray());
-        return rows.map(row => jStat.cumsum(row));
+        const rows = fullbool === true ? this : jStat(jStat.transpose(this.toArray()));
+        return Array.from({ length: rows.length }, (_, index) => jStat.cumsum(rows[index]));
       }
       return jStat.cumsum(this[0], fullbool);
     };
@@ -849,8 +852,8 @@ jStat.fn = Object.assign([], {
     if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
     const calculate = () => {
       if (this.length > 1) {
-        const rows = fullbool === true ? this.toArray() : jStat.transpose(this.toArray());
-        return rows.map(row => jStat.cumprod(row));
+        const rows = fullbool === true ? this : jStat(jStat.transpose(this.toArray()));
+        return Array.from({ length: rows.length }, (_, index) => jStat.cumprod(rows[index]));
       }
       return jStat.cumprod(this[0], fullbool);
     };
