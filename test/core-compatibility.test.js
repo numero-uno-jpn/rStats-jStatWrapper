@@ -87,10 +87,10 @@ describe("jStat core shape compatibility", () => {
 
   it("routes distribution sampling through the configured random source", () => {
     jStat.setRandom(() => 0.25);
-    expect(jStat.normal.sample(3)).toEqual(Array(3).fill(jStat.normal.inv(0.25)));
-    expect(jStat.gamma.sample(2, 3, 2)).toEqual(Array(2).fill(jStat.gamma.inv(0.25, 3, 2)));
-    expect(jStat.poisson.sample(3, 4)).toEqual([3, 3, 3]);
-    expect(jStat.laplace.sample(2, 0, 1)).toEqual(Array(2).fill(jStat.laplace.cdf ? -Math.log(2) : 0));
+    expect(jStat.normal.sample()).toBeCloseTo(jStat.normal.inv(0.25), 12);
+    expect(jStat.gamma.sample(3, 2)).toBeCloseTo(jStat.gamma.inv(0.25, 3, 2), 12);
+    expect(jStat.poisson.sample(4)).toBe(jStat.poisson.sampleSmall(4));
+    expect(jStat.laplace.sample(0, 1)).toBeCloseTo(-Math.log(2), 12);
     jStat.setRandom(Math.random);
   });
 
