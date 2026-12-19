@@ -620,24 +620,21 @@ for (const name of distributionNames) {
       if (typeof Distribution.sample !== "function") throw new TypeError(name + ".sample is not available");
       return Distribution.sample(...parameters(this));
     }
-    if (!Array.isArray(target)) throw new TypeError("sample target must be an array");
+    const output = target?.[INSTANCE] ? target.toArray() : target;
+    if (!Array.isArray(output)) throw new TypeError("sample target must be an array or jStat instance");
     if (typeof Distribution.sample !== "function") throw new TypeError(name + ".sample is not available");
-    const count = target.reduce((total, row) => total + (Array.isArray(row) ? row.length : 1), 0);
+    const count = output.reduce((total, row) => total + (Array.isArray(row) ? row.length : 1), 0);
     const samples = Array.from({ length: count }, () => Distribution.sample(...parameters(this)));
     let index = 0;
     const fill = value => Array.isArray(value) ? value.map(fill) : samples[index++];
-    const generated = fill(target);
-    const copyInto = (destination, source) => {
-      if (Array.isArray(destination)) destination.forEach((value, i) => copyInto(value, source[i]));
-      else return source;
-    };
+    const generated = fill(output);
     const assign = (destination, source) => {
       for (let i = 0; i < destination.length; i++) {
         if (Array.isArray(destination[i])) assign(destination[i], source[i]);
         else destination[i] = source[i];
       }
     };
-    assign(target, generated);
+    assign(output, generated);
     return target;
   };
   jStat[name] = Distribution;
