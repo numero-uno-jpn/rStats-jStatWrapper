@@ -26,6 +26,20 @@ describe("linear algebra compatibility", () => {
     expect(jStat.det(reduced)).toBeCloseTo(jStat.det(a), 8);
   });
 
+  it("returns valid eigenpairs for a symmetric matrix", () => {
+    const a = [[2, 1], [1, 2]];
+    const [vectors, values] = jStat.jacobi(a);
+    expect(values).toHaveLength(2);
+    for (let column = 0; column < 2; column++) {
+      const vector = [vectors[0][column], vectors[1][column]];
+      for (let row = 0; row < 2; row++) {
+        const product = a[row][0] * vector[0] + a[row][1] * vector[1];
+        expect(product).toBeCloseTo(values[column] * vector[row], 10);
+      }
+    }
+    expect(values.reduce((sum, value) => sum + value, 0)).toBeCloseTo(4, 10);
+  });
+
   it("returns a lower-triangular Cholesky factor", () => {
     const a = [[4, 2], [2, 3]];
     const lower = jStat.cholesky(a);
