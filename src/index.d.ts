@@ -158,11 +158,8 @@ export interface DistributionInstance {
 }
 export type DistributionFacade = {
   pdf(x: number, ...parameters: number[]): number;
-  pdf(x: NumericData | JStatInstance, ...parameters: number[]): JStatInstance;
   cdf(x: number, ...parameters: number[]): number;
-  cdf(x: NumericData | JStatInstance, ...parameters: number[]): JStatInstance;
   inv?(p: number, ...parameters: number[]): number;
-  inv?(p: NumericData | JStatInstance, ...parameters: number[]): JStatInstance;
   sample?(...parameters: number[]): number;
   mean?(...parameters: number[]): number;
   median?(...parameters: number[]): number;
