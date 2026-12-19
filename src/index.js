@@ -108,7 +108,11 @@ Object.assign(jStat, {
   },
   zeros: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(0)),
   ones: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(1)),
-  rand: (m, n = m) => jStat.create(m, n, () => (jStat._random_fn ?? Math.random)()),
+  rand: (n, m) => {
+    if (!m) m = n;
+    const random = () => (jStat._random_fn ?? Math.random)();
+    return n ? jStat.create(n, m, random) : random();
+  },
   identity: (n, m = n) => Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0)),
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
   clear: a => jStat.alter(a, () => 0),
