@@ -200,7 +200,7 @@ Object.assign(jStat, {
   rank: x => R.rank(flat(x)),
   mode: x => {
     const values = R.modes(flat(x)).value;
-    return values.length === 1 ? values[0] : values;
+    return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
   },
   range: x => { const r=range(x); return r[1]-r[0]; },
   variance: (x, sample = false) => { const v=R.variance(flat(x)); return sample ? v : v*(flat(x).length-1)/flat(x).length; },
