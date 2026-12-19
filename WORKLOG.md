@@ -293,3 +293,11 @@ The source review does not make the release decision more permissive: 307 path p
 - Centralized the repeated asynchronous instance-callback contract in `withCallback`, retaining the 15 ms delay for linear-algebra instance methods and the default delay for other methods.
 - Added explicit regression tests for positive/reverse slice ranges, slice assignment, and multi-column right-hand sides.
 - This is a behavior-preserving cleanup; verify the full test suite and TypeScript/package checks on the resulting commit before treating the pass as complete.
+
+
+### Follow-up cleanup
+
+- Reused the single `unwrap` adapter for distribution-bound values and regression matrix constructors; removed the duplicate `valuesOf` converter.
+- Removed repeated unwrapping in elementwise transforms and matrix/vector dispatch, while keeping normalization at the boundary that needs it.
+- Simplified matrix detection after an input has already been unwrapped, and made augmented-matrix conversion evaluate each input only once.
+- Kept vector/matrix instance shape rules local where static facade methods do not have the same contract. No API behavior was intentionally changed.

@@ -6,7 +6,7 @@ const flat = (x) => { x=unwrap(x); return Array.isArray(x?.[0]) ? x.flat() : x; 
 const isMatrix = (x) => Array.isArray(unwrap(x)?.[0]);
 const asMatrix = x => {
   x = unwrap(x);
-  return isMatrix(x) ? x : [x];
+  return Array.isArray(x?.[0]) ? x : [x];
 };
 const sliceIndices = (length, spec = {}) => {
   let start = spec.start || 0, end = spec.end || length, step = spec.step || 1;
@@ -430,44 +430,51 @@ Object.assign(jStat, {
   kurtosis: x => R.kurtosis(flat(x), { type: 1 }),
   add: (a,b) => map2(a,b,(x,y)=>x+y),
   subtract: (a,b) => map2(a,b,(x,y)=>x-y),
-  divide: (a,b) => {
-    a=unwrap(a); b=unwrap(b);
-    if (Array.isArray(b)) {
-      const left = asMatrix(a), right = asMatrix(b);
-      const result = R.matMul(left, R.solve(right));
+  divide: (a, b) => {
+    if (Array.isArray(unwrap(b))) {
+      const result = R.matMul(asMatrix(a), R.solve(asMatrix(b)));
       return result.length === 1 && result[0].length === 1 ? result[0][0] : result;
     }
-    return map2(a,b,(x,y)=>x/y);
+    return map2(a, b, (x, y) => x / y);
   },
-  multiply: (a,b) => {
-    a=unwrap(a); b=unwrap(b);
-    if (Array.isArray(a) && Array.isArray(b) && Array.isArray(a[0]) && Array.isArray(b[0])) {
-      const result = R.matMul(a,b);
+  multiply: (a, b) => {
+    const left = unwrap(a), right = unwrap(b);
+    if (isMatrix(left) && isMatrix(right)) {
+      const result = R.matMul(left, right);
       return result.length === 1 && result[0].length === 1 ? result[0][0] : result;
     }
-    return map2(a,b,(x,y)=>x*y);
+    return map2(a, b, (x, y) => x * y);
   },
   outer: (a,b) => R.outer(flat(a),flat(b)),
   dot: (a,b) => {
-    a=unwrap(a); b=unwrap(b);
-    const leftMatrix = isMatrix(a) ? a : [a];
-    const rightMatrix = isMatrix(b) ? b : [b];
+    a = unwrap(a); b = unwrap(b);
+    const leftMatrix = Array.isArray(a?.[0]) ? a : [a];
+    const rightMatrix = Array.isArray(b?.[0]) ? b : [b];
     const left = leftMatrix[0]?.length === 1 && leftMatrix.length !== 1 ? jStat.transpose(leftMatrix) : leftMatrix;
     const right = rightMatrix[0]?.length === 1 && rightMatrix.length !== 1 ? jStat.transpose(rightMatrix) : rightMatrix;
     const result = left.map((row, i) => R.sum(row.map((value, j) => value * right[i][j])));
     return result.length === 1 ? result[0] : result;
   },
-  pow: (a,p) => map2(unwrap(a),p,(x,y)=>x**y),
-  exp: a => jStat.map(unwrap(a), Math.exp),
-  log: a => jStat.map(unwrap(a), Math.log),
-  abs: a => jStat.map(unwrap(a), Math.abs),
+  pow: (a, p) => map2(a, p, (x, y) => x ** y),
+  exp: a => jStat.map(a, Math.exp),
+  log: a => jStat.map(a, Math.log),
+  abs: a => jStat.map(a, Math.abs),
   norm: (a, p = 2) => {
-    a=unwrap(a);
-    const values = isMatrix(a) ? a[0] : a;
+    a = unwrap(a);
+    const values = Array.isArray(a?.[0]) ? a[0] : a;
     return Math.pow(R.sum(values.map(value => Math.abs(value) ** p)), 1 / p);
   },
-  angle: (a,b) => Math.acos(jStat.dot(unwrap(a),unwrap(b))/(jStat.norm(unwrap(a))*jStat.norm(unwrap(b)))),
-  aug: (a,b) => unwrap(a).map((r,i)=>[...r,...(Array.isArray(unwrap(b)[i])?unwrap(b)[i]:[unwrap(b)[i]])]),
+  angle: (a, b) => {
+    const left = unwrap(a), right = unwrap(b);
+    return Math.acos(jStat.dot(left, right) / (jStat.norm(left) * jStat.norm(right)));
+  },
+  aug: (a, b) => {
+    const left = unwrap(a), right = unwrap(b);
+    return left.map((row, index) => [
+      ...row,
+      ...(Array.isArray(right[index]) ? right[index] : [right[index]]),
+    ]);
+  },
   inv: a => R.solve(unwrap(a)),
   det: a => R.det(unwrap(a)),
   gauss_elimination: (a,b) => {
@@ -694,12 +701,11 @@ for (const name of distributionNames) {
   };
   Object.assign(Distribution, api);
   const parameters = instance => [instance._a, instance._b, instance._c];
-  const valuesOf = value => value && typeof value.toArray === "function" ? value.toArray() : value;
   for (const method of ["pdf", "cdf", "inv"]) {
     Distribution.prototype[method] = function(x) {
       const args = parameters(this);
-      if (!x && x !== 0) x = valuesOf(this.data);
-      if (x?.[INSTANCE]) x = valuesOf(x);
+      if (!x && x !== 0) x = unwrap(this.data);
+      if (x?.[INSTANCE]) x = unwrap(x);
       const evaluate = value => Array.isArray(value)
         ? value.map(evaluate)
         : Distribution[method](value, ...args);
@@ -992,9 +998,9 @@ jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
 jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
-jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix));
+jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(unwrap(matrix)));
 jStat.buildymatrix = values => jStat(values).transpose();
-jStat.buildjymatrix = matrix => jStat(matrix.toArray ? matrix.toArray() : matrix).transpose();
+jStat.buildjymatrix = matrix => jStat(unwrap(matrix)).transpose();
 jStat.matrixmult = (a,b)=>jStat(R.matMul(unwrap(a),unwrap(b)));
 jStat.xtranspx = a=>jStat(R.crossprod(unwrap(a)));
 jStat.xtranspxinv = a=>R.solve(R.crossprod(unwrap(a)));
