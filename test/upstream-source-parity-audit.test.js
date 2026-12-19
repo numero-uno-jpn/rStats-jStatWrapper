@@ -1,5 +1,8 @@
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
 
 describe("jStat 1.9.6 source-parity audit: core defaults", () => {
   it.each(["zeros", "ones", "identity", "rand"])("%s defaults non-numeric columns to rows", name => {
@@ -66,5 +69,51 @@ describe("jStat 1.9.6 source-parity audit: asynchronous instance callbacks", () 
       expect(instance.add(1, value => resolve(value.toArray()))).toBe(instance);
     });
     expect(result).toEqual([[2, 3], [4, 5]]);
+  });
+});
+
+describe("jStat 1.9.6 source-parity audit: prototype utilities and special methods", () => {
+  it("matches rows, columns, dimensions, and shallow outer-copy semantics", () => {
+    const instance = jStat([1, 2, 3]);
+    expect(instance.rows()).toBe(reference([1, 2, 3]).rows());
+    expect(instance.cols()).toBe(reference([1, 2, 3]).cols());
+    expect(instance.dimensions()).toEqual(reference([1, 2, 3]).dimensions());
+
+    const matrix = jStat([[1, 2], [3, 4]]);
+    const copy = matrix.toArray();
+    expect(copy).not.toBe(matrix.toArray());
+    copy.pop();
+    expect(matrix.length).toBe(2);
+    copy[0][0] = 99;
+    expect(matrix[0][0]).toBe(99);
+  });
+
+  it("maps special functions over instance elements", () => {
+    const values = jStat([1, 2, 3, 4]);
+    const expected = reference([1, 2, 3, 4]);
+    for (const method of ["gammaln", "gammafn", "factorial", "factorialln"]) {
+      expect(values[method]().toArray()).toEqual(expected[method]().toArray());
+    }
+  });
+
+  it("accepts a jStat instance as an explicit distribution evaluation vector", () => {
+    const values = jStat([-1, 0, 1]);
+    const actual = jStat.normal(0, 1).pdf(values);
+    const expected = reference.normal(0, 1).pdf(reference([-1, 0, 1]));
+    expect(actual).toEqual(expected);
+  });
+
+  it("preserves the upstream default significance threshold semantics", () => {
+    expect(jStat.significant(0.01)).toBe(reference.significant(0.01));
+    expect(jStat.significant(0.01, 0.05)).toBe(reference.significant(0.01, 0.05));
+  });
+
+  it("retains the upstream validation for difference-of-proportions tests", () => {
+    for (const invalid of [0, 1, -0.1, 1.1]) {
+      expect(() => jStat([1, 2]).oneSidedDifferenceOfProportions(invalid, 10, 0.5, 10))
+        .toThrow();
+      expect(() => jStat([1, 2]).twoSidedDifferenceOfProportions(0.5, 10, invalid, 10))
+        .toThrow();
+    }
   });
 });
