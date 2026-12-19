@@ -26,3 +26,16 @@ The harness reports nanoseconds per call converted to microseconds, plus wrapper
 - Do not compare timings if the correctness checks fail.
 - These microbenchmarks do not establish performance for every API or workload.
 - The benchmark is intentionally excluded from CI because timing varies with host load and hardware.
+
+
+## One smoke-run observation
+
+The harness was executed once on a GitHub-hosted runner (Node v22.24.0, Linux x64, AMD EPYC 7763). The observed median times were:
+
+| Operation | Direct rStats.js | Wrapper | jStat 1.9.6 |
+|---|---:|---:|---:|
+| Mean · 2,000 values | 59.546 µs | 58.794 µs | 1.878 µs |
+| Normal CDF | 0.088 µs | 0.094 µs | 0.131 µs |
+| Matrix multiply · 16×16 | 25.411 µs | 23.642 µs | 12.503 µs |
+
+This is one shared-runner observation, not a representative performance claim. It suggests that the wrapper adds little overhead in these cases, while direct rStats.js mean and matrix multiplication deserve separate performance investigation. The normal CDF was faster in rStats.js in this run. Repeat locally and on other hardware before drawing conclusions.
