@@ -29,5 +29,13 @@ describe("regression compatibility", () => {
     expect(jStat.regress(x, y)).toEqual(fit.coefficients);
     expect(jStat.residuals(x, y)).toEqual(fit.residuals);
     expect(jStat.sse(x, y)).toBeCloseTo(fit.residuals.reduce((sum, v) => sum + v * v, 0), 12);
+    expect(jStat.ssr(x, y) + jStat.sse(x, y)).toBeCloseTo(jStat.sst(y), 10);
+    const result = jStat.regresst(x, y);
+    expect(result.coef).toEqual(fit.coefficients);
+    expect(result.R2).toBeCloseTo(fit.R2, 12);
+    expect(jStat.matrixmult(x, [[1], [2]])).toEqual([[3], [5], [7], [9], [11]]);
+    expect(jStat.matrixsubtract([[3, 4]], [[1, 2]])).toEqual([[2, 2]]);
+    expect(jStat.xtranspx(x)).toEqual([[5, 15], [15, 55]]);
+    expect(jStat.xtranspxinv(x)).toHaveLength(2);
   });
 });
