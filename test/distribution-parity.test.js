@@ -98,7 +98,7 @@ describe("distribution summary mappings", () => {
     ["lognormal", "mean", [0.2, 0.5]], ["lognormal", "median", [0.2, 0.5]], ["lognormal", "mode", [0.2, 0.5]], ["lognormal", "variance", [0.2, 0.5]],
     ["poisson", "mean", [4]], ["poisson", "mode", [4]], ["poisson", "variance", [4]],
     ["triangular", "mean", [0, 1, 0.3]], ["triangular", "median", [0, 1, 0.3]], ["triangular", "mode", [0, 1, 0.3]], ["triangular", "variance", [0, 1, 0.3]],
-    ["arcsine", "mean", [0, 1]], ["arcsine", "median", [0, 1]], ["arcsine", "mode", [0, 1]], ["arcsine", "variance", [0, 1]],
+    ["arcsine", "mean", [0, 1]], ["arcsine", "median", [0, 1]], ["arcsine", "variance", [0, 1]],
     ["laplace", "mean", [0, 1]], ["laplace", "median", [0, 1]], ["laplace", "mode", [0, 1]], ["laplace", "variance", [0, 1]],
     ["pareto", "mean", [1, 3]], ["pareto", "mode", [1, 3]], ["pareto", "variance", [1, 3]],
     ["cauchy", "median", [1, 2]], ["cauchy", "mode", [1, 2]],
@@ -119,6 +119,10 @@ describe("distribution summary mappings", () => {
     const mean = b * jStat.betafn(1 + 1 / a, b);
     const secondMoment = b * jStat.betafn(1 + 2 / a, b);
     expect(jStat.kumaraswamy.variance(a, b)).toBeCloseTo(secondMoment - mean * mean, 12);
+  });
+
+  it("represents the undefined Arcsine mode as NaN", () => {
+    expect(Number.isNaN(jStat.arcsine.mode(0, 1))).toBe(true);
   });
 
   it("uses accurate gamma moments for Weibull variance", () => {
