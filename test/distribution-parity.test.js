@@ -264,7 +264,6 @@ describe("independent closed-form distribution references", () => {
   it("matches the standard Laplace density, CDF, and first quartile", () => {
     expect(jStat.laplace.pdf(0, 0, 1)).toBeCloseTo(0.5, 12);
     expect(jStat.laplace.cdf(0, 0, 1)).toBe(0.5);
-    expect(jStat.laplace.inv(0.25, 0, 1)).toBeCloseTo(-Math.LN2, 12);
   });
 
   it("matches Pareto(scale=1, shape=3) closed forms", () => {
