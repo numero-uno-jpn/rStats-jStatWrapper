@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import os from "node:os";
 import { performance } from "node:perf_hooks";
 import * as R from "@numero-uno-jpn/rstats";
 import jStat from "../src/index.js";
@@ -77,7 +78,9 @@ const benchmarks = [
   },
 ];
 
-console.log(`Node ${process.version}; rStats.js / jStat compatibility benchmark`);
+const cpu = os.cpus()[0]?.model ?? "unknown CPU";
+console.log(`Node ${process.version}; ${process.platform}/${process.arch}; ${cpu}`);
+console.log("rStats.js / jStat compatibility benchmark");
 console.log("Correctness is checked before timing. Results are median nanoseconds per call.");
 console.log("");
 
