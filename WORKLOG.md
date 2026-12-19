@@ -80,7 +80,8 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 
 - Added parameterized data-bound instance checks for all 23 distributions. Each available PDF/CDF method is evaluated over representative vector data and compared with jStat 1.9.6; all available moment methods are checked against the corresponding static facade.
 - Test inputs cover continuous and discrete supports, noncentral-t, bounded distributions, and Tukey's CDF-only interface. This validates argument order and parameter forwarding through `jStat(data).distribution(...parameters)`, beyond merely checking that methods exist.
-- CI verification is pending.
+- The first CI run found three false-positive failures in the new bound-method test: it compared bound wrapper results directly with jStat's numerical implementation at 11 decimal places. That mixed two separate contracts (parameter forwarding and numerical parity), and the observed differences were approximately 2e-9 for central-F, noncentral-t, and Student-t densities. Existing static distribution tests already cover numerical parity. The bound-instance test now compares each bound result with the wrapper's own static method, isolating parameter forwarding; no numerical tolerance was weakened and no production algorithm was changed.
+- A fresh CI run is required to verify this correction.
 
 ## Remaining work
 
