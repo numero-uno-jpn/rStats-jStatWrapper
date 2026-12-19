@@ -14,7 +14,7 @@ The harness compares three paths:
 2. Calls through this jStat-compatible wrapper.
 3. Direct calls to jStat 1.9.6.
 
-It checks numerical outputs before measuring time. The benchmark cases are mean, standard-normal CDF, 16×16 matrix multiplication, and OLS on an 80×4 design matrix. Each result is the median of five timing rounds after warm-up.
+It checks numerical outputs before measuring time. The benchmark cases are mean, standard-normal CDF, and 16×16 matrix multiplication. The unfinished jStat 1.9.6 regression implementation is excluded from comparative timing. Each result is the median of five timing rounds after warm-up.
 
 The harness reports nanoseconds per call converted to microseconds, plus wrapper overhead relative to the direct rStats.js call.
 
