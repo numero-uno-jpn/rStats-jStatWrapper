@@ -24,6 +24,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   exposing an unrestricted `any`-valued method record.
 - A regression test now parses the declaration file and checks it against the API inventory, including generic
   methods, prototype-only paths, utilities, all distribution methods, and Poisson's extra sampler methods.
+- CI now packs the actual tarball, installs it in a fresh temporary project with its peer dependency, and smoke-tests
+  the ESM entry point plus a distribution calculation.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
