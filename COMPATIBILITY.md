@@ -43,6 +43,9 @@ The current successful GitHub Actions run passes 457 tests across 10 test files 
 - `gauss_quadrature` remains unimplemented, as it is in jStat 1.9.6.
 - Random samples are generated through the configured random source using inverse-CDF sampling for supported distributions.
   The distribution is preserved, but seeded sample sequences are not guaranteed to be bit-for-bit identical to jStat.
+- `gauss_jacobi`, `gauss_seidel`, and `SOR` currently delegate to the direct rStats.js solver; iteration counts,
+  initial guesses, convergence traces, and relaxation parameters are not preserved.
+- `romberg` delegates to rStats.js adaptive integration, so the numerical method differs even when the integral agrees.
 
 ## Numerical policy
 
