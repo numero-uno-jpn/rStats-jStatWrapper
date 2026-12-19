@@ -120,10 +120,10 @@ export interface JStatInstance {
   diag(callback: (result: JStatInstance) => void): this;
   antidiag(): JStatInstance;
   antidiag(callback: (result: JStatInstance) => void): this;
-  row(index: number): JStatInstance;
-  row(index: number, callback: (result: JStatInstance) => void): this;
-  col(index: number): JStatInstance;
-  col(index: number, callback: (result: JStatInstance) => void): this;
+  row(index: number | number[]): JStatInstance;
+  row(index: number | number[], callback: (result: JStatInstance) => void): this;
+  col(index: number | number[]): JStatInstance;
+  col(index: number | number[], callback: (result: JStatInstance) => void): this;
   add(other: NumericData | number): JStatInstance;
   add(other: NumericData | number, callback: (result: JStatInstance) => void): this;
   subtract(other: NumericData | number): JStatInstance;
