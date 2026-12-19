@@ -1,11 +1,13 @@
 import * as R from "@numero-uno-jpn/rstats";
 import * as M from "@numero-uno-jpn/rstats/multivariate";
 
-const flat = (x) => Array.isArray(x?.[0]) ? x.flat() : x;
-const matrix = (x) => Array.isArray(x?.[0]) ? x : [x];
-const isMatrix = (x) => Array.isArray(x?.[0]);
-const asMatrix = (x) => isMatrix(x) ? x : [x];
+const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
+const flat = (x) => { x=unwrap(x); return Array.isArray(x?.[0]) ? x.flat() : x; };
+const matrix = (x) => { x=unwrap(x); return Array.isArray(x?.[0]) ? x : [x]; };
+const isMatrix = (x) => Array.isArray(unwrap(x)?.[0]);
+const asMatrix = (x) => { x=unwrap(x); return isMatrix(x) ? x : [x]; };
 const map2 = (a, b, fn) => {
+  a=unwrap(a); b=unwrap(b);
   if (!Array.isArray(a)) return Array.isArray(b) ? b.map(v => map2(a, v, fn)) : fn(a, b);
   if (!Array.isArray(b)) return a.map(v => map2(v, b, fn));
   return a.map((v, i) => map2(v, b[i % b.length], fn));
@@ -1012,7 +1014,6 @@ jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
-const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
 jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
 jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
 jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix));
