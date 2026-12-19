@@ -20,6 +20,13 @@ const asyncTranspose: JStatInstance = instance.transpose(result => { const value
 const asyncAdd: JStatInstance = instance.add(1, result => { const value: JStatInstance = result; void value; });
 const instanceLogGamma: JStatInstance = instance.gammaln();
 const instanceRandomNormal: JStatInstance = instance.randn();
+const instanceZeros: JStatInstance = instance.zeros(2, 3);
+const instanceOnes: JStatInstance = instance.ones(2, 3);
+const instanceIdentity: JStatInstance = instance.identity(2, 3);
+const instanceCreate: JStatInstance = instance.create(2, (row, column) => row + column);
+const instanceRandomMatrix: JStatInstance = instance.rand(2, 3);
+const instanceRow: JStatInstance = instance.row(0);
+const instanceColumn: JStatInstance = instance.col(0);
 const dimensions: { rows: number; cols: number } = jStat.dimensions(data);
 const density: number = jStat.normal.pdf(0, 0, 1);
 const normalInstance = jStat.normal(0, 1);
@@ -137,4 +144,4 @@ const utilityIsArray: boolean = jStat.utils.isArray(data);
 const utilityPrecision: number = jStat.utils.calcRdx(1, 2);
 const utilityVector: number[] = jStat.utils.toVector(data);
 
-void [instanceRows, instanceColumns, instanceDimensions, instanceAltered, instanceCumulative, instanceCumulativeProduct, instanceNativeSlice, instanceNativePush, instanceNativeSort, instanceNativeSplice, asyncTranspose, asyncAdd, instanceLogGamma, instanceRandomNormal, instanceDot, instanceScalarProduct, instanceCellAssignment, zeroBasedRange, qScoreFromSamples, qTestFromSamples, qTestFromSummary, dataZScore, dataZTest, summaryZTest, dataTScore, dataTTest, summaryTTest, squareConstructed, distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
+void [instanceZeros, instanceOnes, instanceIdentity, instanceCreate, instanceRandomMatrix, instanceRow, instanceColumn, instanceRows, instanceColumns, instanceDimensions, instanceAltered, instanceCumulative, instanceCumulativeProduct, instanceNativeSlice, instanceNativePush, instanceNativeSort, instanceNativeSplice, asyncTranspose, asyncAdd, instanceLogGamma, instanceRandomNormal, instanceDot, instanceScalarProduct, instanceCellAssignment, zeroBasedRange, qScoreFromSamples, qTestFromSamples, qTestFromSummary, dataZScore, dataZTest, summaryZTest, dataTScore, dataTTest, summaryTTest, squareConstructed, distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
