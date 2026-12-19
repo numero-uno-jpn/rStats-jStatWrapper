@@ -209,3 +209,5 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Compared the implementation's instance-only methods with the jStat API inventory and the reference package. Found a concrete naming defect: the implementation exposed `jStat.fn.anovaftes` (missing the final `t`) while the public API and TypeScript declaration specify `anovaftest`.
 - Corrected the method name and added a regression test that compares the instance result with jStat 1.9.6 and asserts that the misspelled name is not exposed.
 - This is a narrow verified source-level finding; the full overload, mutation, return-shape, and exception audit remains in progress. CI must pass before this correction is marked verified.
+
+- Audit correction: an initial source-only inference treated `anovaftes` as a typo. The canonical jStat 1.9.6 API fixture explicitly inventories `jStat.fn.anovaftes`; therefore the proposed rename to `anovaftest` was incorrect and has been reverted along with its regression test. The static `jStat.anovaftest` remains distinct. Do not normalize legacy public spellings without checking the pinned 1.9.6 reference.
