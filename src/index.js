@@ -245,6 +245,27 @@ Object.assign(jStat, {
     else { q=jStat.qscore(...args.slice(0,3)); n=args[3]; k=args[4]; }
     return R.ptukey(q,k,n-k,{lowerTail:false});
   },
+  richardson: (xValues, fValues, x, step) => {
+    const position = value => xValues.indexOf(value);
+    const center = position(x);
+    const minimumStep = Math.abs(x - xValues[center + 1]);
+    const estimates = [];
+    while (step >= minimumStep) {
+      const plus = position(x + step);
+      const minus = 2 * center - plus;
+      if (center < 0 || plus < 0 || minus < 0 || minus >= fValues.length) break;
+      estimates.push((fValues[plus] - 2 * fValues[center] + fValues[minus]) / (step * step));
+      step /= 2;
+    }
+    let order = 1;
+    while (estimates.length > 1) {
+      const factor = 4 ** order;
+      for (let i = 0; i < estimates.length - 1; i++) estimates[i] = (factor * estimates[i + 1] - estimates[i]) / (factor - 1);
+      estimates.pop();
+      order++;
+    }
+    return estimates;
+  },
   romberg: (f,a,b) => R.integrate(f,a,b).value,
   simpson: (f,a,b) => R.integrate(f,a,b).value,
   hermite: (x,y,dy,z) => R.hermiteInterp(x,y,dy,Array.isArray(z)?z:[z]),
