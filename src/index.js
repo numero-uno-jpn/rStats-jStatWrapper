@@ -209,16 +209,21 @@ Object.assign(jStat, {
     return a;
   },
   create: (m, n, f) => {
-    if (typeof n === "function") { f = n; n = m; }
-    return Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)));
+    if (Object.prototype.toString.call(n) === "[object Function]") { f = n; n = m; }
+    const result = new Array(m);
+    for (let i = 0; i < m; i++) {
+      result[i] = new Array(n);
+      for (let j = 0; j < n; j++) result[i][j] = f(i, j);
+    }
+    return result;
   },
   zeros: (m, n) => {
     if (!Number.isFinite(n)) n = m;
-    return Array.from({ length: m }, () => Array(n).fill(0));
+    return jStat.create(m, n, () => 0);
   },
   ones: (m, n) => {
     if (!Number.isFinite(n)) n = m;
-    return Array.from({ length: m }, () => Array(n).fill(1));
+    return jStat.create(m, n, () => 1);
   },
   rand: (n, m) => {
     if (!Number.isFinite(m)) m = n;
@@ -227,7 +232,7 @@ Object.assign(jStat, {
   },
   identity: (n, m) => {
     if (!Number.isFinite(m)) m = n;
-    return Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0));
+    return jStat.create(n, m, (i, j) => i === j ? 1 : 0);
   },
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
   clear: a => jStat.alter(a, () => 0),
