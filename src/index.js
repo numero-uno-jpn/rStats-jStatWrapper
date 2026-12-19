@@ -433,6 +433,7 @@ Object.assign(jStat, {
   },
   outer: (a,b) => R.outer(flat(a),flat(b)),
   dot: (a,b) => {
+    a=unwrap(a); b=unwrap(b);
     const leftMatrix = isMatrix(a) ? a : [a];
     const rightMatrix = isMatrix(b) ? b : [b];
     const left = leftMatrix[0]?.length === 1 && leftMatrix.length !== 1 ? jStat.transpose(leftMatrix) : leftMatrix;
@@ -440,41 +441,47 @@ Object.assign(jStat, {
     const result = left.map((row, i) => R.sum(row.map((value, j) => value * right[i][j])));
     return result.length === 1 ? result[0] : result;
   },
-  pow: (a,p) => map2(a,p,(x,y)=>x**y),
-  exp: a => jStat.map(a, Math.exp),
-  log: a => jStat.map(a, Math.log),
-  abs: a => jStat.map(a, Math.abs),
+  pow: (a,p) => map2(unwrap(a),p,(x,y)=>x**y),
+  exp: a => jStat.map(unwrap(a), Math.exp),
+  log: a => jStat.map(unwrap(a), Math.log),
+  abs: a => jStat.map(unwrap(a), Math.abs),
   norm: (a, p = 2) => {
+    a=unwrap(a);
     const values = isMatrix(a) ? a[0] : a;
     return Math.pow(R.sum(values.map(value => Math.abs(value) ** p)), 1 / p);
   },
-  angle: (a,b) => Math.acos(jStat.dot(a,b)/(jStat.norm(a)*jStat.norm(b))),
+  angle: (a,b) => Math.acos(jStat.dot(unwrap(a),unwrap(b))/(jStat.norm(unwrap(a))*jStat.norm(unwrap(b))),
   aug: (a,b) => a.map((r,i)=>[...r,...(Array.isArray(b[i])?b[i]:[b[i]])]),
-  inv: a => R.solve(a),
-  det: a => R.det(a),
+  inv: a => R.solve(unwrap(a)),
+  det: a => R.det(unwrap(a)),
   gauss_elimination: (a,b) => {
+    a=unwrap(a); b=unwrap(b);
     const rhs = Array.isArray(b[0]) ? b.map(row => row[row.length - 1]) : b;
     return R.solve(a, rhs);
   },
   gauss_jordan: (a,b) => {
+    a=unwrap(a); b=unwrap(b);
     const solution = R.solve(a,b);
     const values = Array.isArray(solution[0]) ? solution : solution.map(value => [value]);
     const n = a.length;
     return a.map((_, i) => [...Array.from({length:n}, (_, j) => i === j ? 1 : 0), ...values[i]]);
   },
   triaUpSolve: (a,b) => {
+    a=unwrap(a);
     const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
     if (!matrixMode) return R.backsolve(a,rhs);
     const columns=rhs[0].map((_,j)=>R.backsolve(a,rhs.map(row=>row[j])));
     return columns[0].map((_,i)=>columns.map(column=>column[i]));
   },
   triaLowSolve: (a,b) => {
+    a=unwrap(a);
     const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
     if (!matrixMode) return R.forwardsolve(a,rhs);
     const columns=rhs[0].map((_,j)=>R.forwardsolve(a,rhs.map(row=>row[j])));
     return columns[0].map((_,i)=>columns.map(column=>column[i]));
   },
   lu: a => {
+    a=unwrap(a);
     const n = a.length;
     if (a.some(row => row.length !== n)) throw new RangeError("lu requires a square matrix");
     const lower = jStat.identity(n);
@@ -494,14 +501,16 @@ Object.assign(jStat, {
     }
     return [lower, upper];
   },
-  cholesky: a => R.t(R.chol(a)),
+  cholesky: a => R.t(R.chol(unwrap(a))),
   lstsq: (a,b) => {
+    a=unwrap(a);
     const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
     if (!matrixMode) return R.qrSolve(unwrap(a),rhs);
     const columns=rhs[0].map((_,j)=>R.qrSolve(unwrap(a),rhs.map(row=>row[j])));
     return columns[0].map((_,i)=>columns.map(column=>column[i]));
   },
   householder: input => {
+    input=unwrap(input);
     const m = input.length, n = input[0]?.length ?? 0;
     if (m !== n) throw new RangeError("householder requires a square matrix");
     let a = input.map(row => row.slice());
@@ -517,18 +526,19 @@ Object.assign(jStat, {
     }
     return a;
   },
-  jacobi: a => { const z=R.eigen(a,{symmetric:true}); return [z.vectors,z.values]; },
+  jacobi: a => { const z=R.eigen(unwrap(a),{symmetric:true}); return [z.vectors,z.values]; },
   PCA: x => {
+    x=unwrap(x);
     const observations = R.t(x);
     const fit = M.princomp(observations);
     const n = observations.length;
     return [x, fit.sdev.map(value => value * value * n / (n - 1)), R.t(fit.loadings), R.t(fit.scores)];
   },
   gauss_quadrature: () => { throw new Error("gauss_quadrature not yet implemented"); },
-  QR: a => { const z = R.qr(a, { tol: 0 }); return [R.qrQ(z), R.qrR(z)]; },
-  gauss_jacobi: (a,b,x,tolerance) => iterativeLinearSolve(a,b,x,tolerance,"jacobi"),
-  gauss_seidel: (a,b,x,tolerance) => iterativeLinearSolve(a,b,x,tolerance,"seidel"),
-  SOR: (a,b,x,tolerance,omega) => iterativeLinearSolve(a,b,x,tolerance,"sor",omega),
+  QR: a => { const z = R.qr(unwrap(a), { tol: 0 }); return [R.qrQ(z), R.qrR(z)]; },
+  gauss_jacobi: (a,b,x,tolerance) => iterativeLinearSolve(unwrap(a),unwrap(b),unwrap(x),tolerance,"jacobi"),
+  gauss_seidel: (a,b,x,tolerance) => iterativeLinearSolve(unwrap(a),unwrap(b),unwrap(x),tolerance,"seidel"),
+  SOR: (a,b,x,tolerance,omega) => iterativeLinearSolve(unwrap(a),unwrap(b),unwrap(x),tolerance,"sor",omega),
   rungekutta: (f,h,end,start,initial,order) => {
     if (order !== 2 && order !== 4) return initial;
     if (!(h > 0) || !Number.isFinite(h) || end < start) throw new RangeError("rungekutta requires a positive step and end >= start");
