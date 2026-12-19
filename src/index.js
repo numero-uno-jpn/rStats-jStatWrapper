@@ -584,6 +584,70 @@ jStat.invgamma = {
 };
 jStat.kumaraswamy = {pdf:(x,a,b)=>R.dkumar(x,a,b),cdf:(x,a,b)=>R.pkumar(x,a,b),inv:(p,a,b)=>R.qkumar(p,a,b),mean:(a,b)=>summary("kumar",{a,b},"mean"),median:(a,b)=>summary("kumar",{a,b},"median"),mode:(a,b)=>summary("kumar",{a,b},"mode"),variance:(a,b)=>summary("kumar",{a,b},"variance")};
 
+const distributionNames = [
+  "beta", "centralF", "cauchy", "chisquare", "exponential", "gamma", "invgamma",
+  "kumaraswamy", "laplace", "lognormal", "noncentralt", "normal", "pareto",
+  "studentt", "weibull", "uniform", "binomial", "negbin", "hypgeom", "poisson",
+  "triangular", "tukey", "arcsine",
+];
+for (const name of distributionNames) {
+  const api = jStat[name];
+  const Distribution = function(a, b, c) {
+    if (!(this instanceof Distribution)) return new Distribution(a, b, c);
+    this._a = a;
+    this._b = b;
+    this._c = c;
+    return this;
+  };
+  Object.assign(Distribution, api);
+  const parameters = instance => [instance._a, instance._b, instance._c];
+  const valuesOf = value => value && typeof value.toArray === "function" ? value.toArray() : value;
+  for (const method of ["pdf", "cdf", "inv"]) {
+    Distribution.prototype[method] = function(x) {
+      const args = parameters(this);
+      if (x === undefined && this.data !== undefined) x = valuesOf(this.data);
+      if (Array.isArray(x)) return x.map(value => Distribution[method](value, ...args));
+      return Distribution[method](x, ...args);
+    };
+  }
+  for (const method of ["mean", "median", "mode", "variance"]) {
+    Distribution.prototype[method] = function() {
+      return Distribution[method](...parameters(this));
+    };
+  }
+  Distribution.prototype.sample = function(target) {
+    if (target === undefined) {
+      if (typeof Distribution.sample !== "function") throw new TypeError(name + ".sample is not available");
+      return Distribution.sample(1, ...parameters(this))[0];
+    }
+    if (!Array.isArray(target)) throw new TypeError("sample target must be an array");
+    if (typeof Distribution.sample !== "function") throw new TypeError(name + ".sample is not available");
+    const count = target.reduce((total, row) => total + (Array.isArray(row) ? row.length : 1), 0);
+    const samples = Distribution.sample(count, ...parameters(this));
+    let index = 0;
+    const fill = value => Array.isArray(value) ? value.map(fill) : samples[index++];
+    const generated = fill(target);
+    const copyInto = (destination, source) => {
+      if (Array.isArray(destination)) destination.forEach((value, i) => copyInto(value, source[i]));
+      else return source;
+    };
+    const assign = (destination, source) => {
+      for (let i = 0; i < destination.length; i++) {
+        if (Array.isArray(destination[i])) assign(destination[i], source[i]);
+        else destination[i] = source[i];
+      }
+    };
+    assign(target, generated);
+    return target;
+  };
+  jStat[name] = Distribution;
+  jStat.fn[name] = function(a, b, c) {
+    const instance = Distribution(a, b, c);
+    instance.data = this;
+    return instance;
+  };
+}
+
 Object.assign(jStat, {
   gammaln: x=>R.lgamma(x), loggam:x=>R.lgamma(x), gammafn:x=>R.gamma(x),
   gammap:(a,x)=>R.gamma(a)*R.pgamma(x,a),
