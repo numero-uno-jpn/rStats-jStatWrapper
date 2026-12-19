@@ -76,6 +76,12 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Added compile-time checks for all 23 callable constructors and an expected type error for `jStat.tukey.pdf`.
 - Final CI passed all 568 tests, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax check. This step is verified.
 
+## Completed audit step: bound distribution numerical parity
+
+- Added parameterized data-bound instance checks for all 23 distributions. Each available PDF/CDF method is evaluated over representative vector data and compared with jStat 1.9.6; all available moment methods are checked against the corresponding static facade.
+- Test inputs cover continuous and discrete supports, noncentral-t, bounded distributions, and Tukey's CDF-only interface. This validates argument order and parameter forwarding through `jStat(data).distribution(...parameters)`, beyond merely checking that methods exist.
+- CI verification is pending.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
