@@ -255,6 +255,7 @@ export interface JStatFacade {
   tci(mean: number, alpha: number, data: NumericVector): [number, number];
   rows(data: NumericData): number;
   cols(data: NumericData): number;
+  create(rows: number, callback: (row: number, column: number) => number): NumericMatrix;
   create(rows: number, columns: number, callback: (row: number, column: number) => number): NumericMatrix;
   alter(data: NumericData, callback: (value: number, row: number, column: number) => number): NumericData;
   clear(data: NumericData): NumericData;
