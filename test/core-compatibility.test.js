@@ -100,4 +100,28 @@ describe("jStat core shape compatibility", () => {
     expect(Object.getPrototypeOf(vector)).toBe(jStat.fn);
     expect(jStat([[1, 2], [3, 4]]).transpose().toArray()).toEqual([[1, 3], [2, 4]]);
   });
+
+  it("applies matrix instance summaries column-wise and row sums row-wise", () => {
+    const data = [[1, 2, 3], [4, 5, 6]];
+    const actual = jStat(data), expected = reference(data);
+    expect(actual.mean()).toEqual(expected.mean());
+    expect(actual.sum()).toEqual(expected.sum());
+    expect(actual.stdev()).toEqual(expected.stdev());
+    expect(actual.sumrow()).toEqual(expected.sumrow());
+    expect(actual.quantiles([0.25, 0.75])).toEqual(expected.quantiles([0.25, 0.75]));
+    expect(actual.percentileOfScore(2)).toEqual(expected.percentileOfScore(2));
+  });
+
+  it("supports instance inference and confidence interval helpers", () => {
+    const sample = [2, 3, 5, 7, 11];
+    const actual = jStat(sample), expected = reference(sample);
+    expect(actual.zscore(4)).toBeCloseTo(expected.zscore(4), 12);
+    expect(actual.ztest(4, 2)).toBeCloseTo(expected.ztest(4, 2), 10);
+    expect(actual.tscore(4)).toBeCloseTo(expected.tscore(4), 12);
+    expect(actual.ttest(4, 2)).toBeCloseTo(expected.ttest(4, 2), 10);
+    expect(actual.normalci(4, 0.05)).toEqual(expected.normalci(4, 0.05));
+    const actualT = actual.tci(4, 0.05), expectedT = expected.tci(4, 0.05);
+    expect(actualT[0]).toBeCloseTo(expectedT[0], 7);
+    expect(actualT[1]).toBeCloseTo(expectedT[1], 7);
+  });
 });
