@@ -30,7 +30,7 @@
   "devDependencies": {
     "@numero-uno-jpn/rstats": "^1.46.0",
     "jstat": "1.9.6",
-    "typescript": "^5.8.3",
-    "vitest": "^3.2.4"
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   }
 }
