@@ -27,6 +27,19 @@ describe("additional numerical compatibility", () => {
     expect(jStat.gauss_jordan(a, [[6], [8]])).toEqual(reference.gauss_jordan(a, [[6], [8]]));
   });
 
+  it("matches jStat matrix arithmetic return shapes and semantics", () => {
+    const a = [[4, 1], [2, 3]];
+    const b = [[2, 0], [0, 4]];
+    expect(jStat.divide(a, b)).toEqual(reference.divide(a, b));
+    expect(jStat.multiply([[3]], [[4]])).toBe(reference.multiply([[3]], [[4]]));
+    expect(jStat.dot([1, 2, 3], [4, 5, 6])).toBe(reference.dot([1, 2, 3], [4, 5, 6]));
+    expect(jStat.dot([[1, 2], [3, 4]], [[5, 6], [7, 8]])).toEqual(reference.dot([[1, 2], [3, 4]], [[5, 6], [7, 8]]));
+    expect(jStat.norm([[3, 4], [30, 40]])).toBe(reference.norm([[3, 4], [30, 40]]));
+    expect(jStat.exp([0, 1])).toEqual(reference.exp([0, 1]));
+    expect(jStat.log([1, Math.E])).toEqual(reference.log([1, Math.E]));
+    expect(jStat.abs([-1, 2])).toEqual(reference.abs([-1, 2]));
+  });
+
   it("returns a valid QR factorization", () => {
     const a = [[2, 1], [1, 3], [4, 2]];
     const [q, r] = jStat.QR(a);
