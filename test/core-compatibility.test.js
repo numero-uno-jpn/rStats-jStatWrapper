@@ -67,7 +67,7 @@ describe("jStat core shape compatibility", () => {
     expect(jStat.rand()).toBe(0.25);
     expect(jStat.rand(2)).toEqual([[0.25, 0.25], [0.25, 0.25]]);
     expect(jStat.rand(2, 2)).toEqual([[0.25, 0.25], [0.25, 0.25]]);
-    expect(random).toHaveBeenCalledTimes(4);
+    expect(random).toHaveBeenCalledTimes(9);
     jStat.setRandom(Math.random);
   });
 
