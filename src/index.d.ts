@@ -168,8 +168,6 @@ export interface JStatFacade {
   identity(rows: number, columns?: number): NumericMatrix;
   zeros(rows: number, columns?: number): NumericMatrix;
   ones(rows: number, columns?: number): NumericMatrix;
-  randg(shape?: number): number;
-  randg(shape: number, rows: number, columns?: number): NumericMatrix;
   PCA(data: NumericMatrix): [NumericMatrix, number[], NumericMatrix, NumericMatrix];
   QR(data: NumericMatrix): [NumericMatrix, NumericMatrix];
   jacobi(data: NumericMatrix): [NumericMatrix, NumericVector];
