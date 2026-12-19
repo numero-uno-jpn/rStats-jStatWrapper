@@ -12,6 +12,14 @@ describe("additional numerical compatibility", () => {
     expect(jStat.qtest(2, 5, 10, 12, 1.4, 24, 4)).toBeCloseTo(reference.qtest(2, 5, 10, 12, 1.4, 24, 4), 7);
   });
 
+  it("preserves Gauss solver return shapes", () => {
+    const a = [[4, 1], [2, 3]];
+    const b = [6, 8];
+    expect(jStat.gauss_elimination(a, b)).toEqual(reference.gauss_elimination(a, b));
+    expect(jStat.gauss_jordan(a, b)).toEqual(reference.gauss_jordan(a, b));
+    expect(jStat.gauss_jordan(a, [[6], [8]])).toEqual(reference.gauss_jordan(a, [[6], [8]]));
+  });
+
   it("returns a valid QR factorization", () => {
     const a = [[2, 1], [1, 3], [4, 2]];
     const [q, r] = jStat.QR(a);
