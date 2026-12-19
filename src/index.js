@@ -250,7 +250,26 @@ Object.assign(jStat, {
   },
   triaUpSolve: (a,b) => R.backsolve(a,b),
   triaLowSolve: (a,b) => R.forwardsolve(a,b),
-  lu: a => { const z=R.lu(a); return [z.L,z.U]; },
+  lu: a => {
+    const n = a.length;
+    if (a.some(row => row.length !== n)) throw new RangeError("lu requires a square matrix");
+    const lower = jStat.identity(n);
+    const upper = jStat.zeros(n, n);
+    for (let i = 0; i < n; i++) {
+      for (let k = i; k < n; k++) {
+        let sum = 0;
+        for (let j = 0; j < i; j++) sum += lower[i][j] * upper[j][k];
+        upper[i][k] = a[i][k] - sum;
+      }
+      if (upper[i][i] === 0) throw new RangeError("matrix requires pivoting for LU decomposition");
+      for (let k = i + 1; k < n; k++) {
+        let sum = 0;
+        for (let j = 0; j < i; j++) sum += lower[k][j] * upper[j][i];
+        lower[k][i] = (a[k][i] - sum) / upper[i][i];
+      }
+    }
+    return [lower, upper];
+  },
   cholesky: a => R.t(R.chol(a)),
   lstsq: (a,b) => R.qrSolve(a,flat(b)),
   householder: input => {
