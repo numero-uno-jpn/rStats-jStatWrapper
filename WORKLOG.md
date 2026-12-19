@@ -133,6 +133,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the default-parameter coverage and current test count.
 
+## Completed audit step: bound distribution instance TypeScript data
+
+- Source inspection confirmed that `jStat(data).normal(...)` and the other data-bound distribution constructors store the originating `JStatInstance` in the distribution instance's `data` property.
+- `DistributionInstance` previously omitted this runtime property. Added `readonly data?: JStatInstance` and a compile-time usage assertion.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` to record the corrected declaration.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
