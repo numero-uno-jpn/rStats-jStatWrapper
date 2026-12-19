@@ -253,14 +253,12 @@ export interface JStatFacade {
   xtranspxinv(data: NumericMatrix): NumericMatrix;
   aug(a: NumericMatrix, b: NumericData): NumericMatrix;
   jMatYBar(response: NumericVector): number;
-  jMatYBar(response: NumericVector): number;
   regress(design: NumericMatrix, response: NumericVector): NumericVector;
   regresst(design: NumericMatrix, response: NumericVector): OLSResult;
   residuals(design: NumericMatrix, response: NumericVector): NumericVector;
   sst(response: NumericVector): number;
   ssr(design: NumericMatrix, response: NumericVector): number;
   sse(design: NumericMatrix, response: NumericVector): number;
-  matrixsubtract(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
   [key: string]: any;
 }
 
