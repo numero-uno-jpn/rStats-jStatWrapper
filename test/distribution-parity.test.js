@@ -170,6 +170,120 @@ describe("valid-parameter distribution probability invariants", () => {
   });
 });
 
+describe("independent closed-form distribution references", () => {
+  const choose = (n, k) => {
+    let result = 1;
+    for (let i = 1; i <= k; i++) result = result * (n - i + 1) / i;
+    return result;
+  };
+
+  it("matches standard-normal density and median", () => {
+    expect(jStat.normal.pdf(0, 0, 1)).toBeCloseTo(1 / Math.sqrt(2 * Math.PI), 14);
+    expect(jStat.normal.cdf(0, 0, 1)).toBe(0.5);
+    expect(jStat.normal.inv(0.5, 0, 1)).toBe(0);
+  });
+
+  it("matches the closed forms for F(2, 2)", () => {
+    expect(jStat.centralF.pdf(1, 2, 2)).toBeCloseTo(0.25, 12);
+    expect(jStat.centralF.cdf(1, 2, 2)).toBeCloseTo(0.5, 12);
+  });
+
+  it("matches chi-square with two degrees of freedom", () => {
+    expect(jStat.chisquare.pdf(2, 2)).toBeCloseTo(0.5 * Math.exp(-1), 12);
+    expect(jStat.chisquare.cdf(2, 2)).toBeCloseTo(1 - Math.exp(-1), 12);
+  });
+
+  it("matches the Beta(2, 3) polynomial density and CDF", () => {
+    expect(jStat.beta.pdf(0.5, 2, 3)).toBeCloseTo(1.5, 12);
+    expect(jStat.beta.cdf(0.5, 2, 3)).toBeCloseTo(0.6875, 12);
+  });
+
+  it("matches Gamma(shape=3, scale=2) closed forms", () => {
+    expect(jStat.gamma.pdf(2, 3, 2)).toBeCloseTo(Math.exp(-1) / 4, 12);
+    expect(jStat.gamma.cdf(2, 3, 2)).toBeCloseTo(1 - 2 / Math.E, 12);
+  });
+
+  it("matches Exponential(rate=2) closed forms", () => {
+    expect(jStat.exponential.pdf(1, 2)).toBeCloseTo(2 * Math.exp(-2), 12);
+    expect(jStat.exponential.cdf(1, 2)).toBeCloseTo(1 - Math.exp(-2), 12);
+    expect(jStat.exponential.inv(0.5, 2)).toBeCloseTo(Math.LN2 / 2, 12);
+  });
+
+  it("matches Uniform(-1, 3) closed forms", () => {
+    expect(jStat.uniform.pdf(1, -1, 3)).toBeCloseTo(0.25, 12);
+    expect(jStat.uniform.cdf(1, -1, 3)).toBeCloseTo(0.5, 12);
+    expect(jStat.uniform.inv(0.25, -1, 3)).toBeCloseTo(0, 12);
+  });
+
+  it("matches the standard Cauchy density and median", () => {
+    expect(jStat.cauchy.pdf(0, 0, 1)).toBeCloseTo(1 / Math.PI, 12);
+    expect(jStat.cauchy.cdf(0, 0, 1)).toBe(0.5);
+    expect(jStat.cauchy.inv(0.5, 0, 1)).toBeCloseTo(0, 12);
+  });
+
+  it("matches Weibull(scale=2, shape=3) closed forms", () => {
+    expect(jStat.weibull.pdf(2, 2, 3)).toBeCloseTo(3 / (2 * Math.E), 12);
+    expect(jStat.weibull.cdf(2, 2, 3)).toBeCloseTo(1 - Math.exp(-1), 12);
+    expect(jStat.weibull.inv(0.5, 2, 3)).toBeCloseTo(2 * Math.pow(Math.LN2, 1 / 3), 12);
+  });
+
+  it("matches the standard lognormal density and median", () => {
+    expect(jStat.lognormal.pdf(1, 0, 1)).toBeCloseTo(1 / Math.sqrt(2 * Math.PI), 12);
+    expect(jStat.lognormal.cdf(1, 0, 1)).toBe(0.5);
+    expect(jStat.lognormal.inv(0.5, 0, 1)).toBeCloseTo(1, 12);
+  });
+
+  it("matches Binomial(10, 0.3) probability mass and cumulative probability", () => {
+    const pmf = k => choose(10, k) * 0.3 ** k * 0.7 ** (10 - k);
+    expect(jStat.binomial.pdf(3, 10, 0.3)).toBeCloseTo(pmf(3), 12);
+    expect(jStat.binomial.cdf(3, 10, 0.3)).toBeCloseTo(pmf(0) + pmf(1) + pmf(2) + pmf(3), 12);
+  });
+
+  it("matches Poisson(rate=4) probability mass and cumulative probability", () => {
+    expect(jStat.poisson.pdf(2, 4)).toBeCloseTo(8 * Math.exp(-4), 12);
+    expect(jStat.poisson.cdf(2, 4)).toBeCloseTo(13 * Math.exp(-4), 12);
+  });
+
+  it("matches Hypergeometric(N=20, m=7, n=5) combinatorial probabilities", () => {
+    const denominator = choose(20, 5);
+    const pmf = k => choose(7, k) * choose(13, 5 - k) / denominator;
+    expect(jStat.hypgeom.pdf(2, 20, 7, 5)).toBeCloseTo(pmf(2), 12);
+    expect(jStat.hypgeom.cdf(2, 20, 7, 5)).toBeCloseTo(pmf(0) + pmf(1) + pmf(2), 12);
+  });
+
+  it("matches the triangular distribution at its mode", () => {
+    expect(jStat.triangular.pdf(0.3, 0, 1, 0.3)).toBeCloseTo(2, 12);
+    expect(jStat.triangular.cdf(0.3, 0, 1, 0.3)).toBeCloseTo(0.3, 12);
+  });
+
+  it("matches the standard arcsine distribution at its center", () => {
+    expect(jStat.arcsine.pdf(0.5, 0, 1)).toBeCloseTo(2 / Math.PI, 12);
+    expect(jStat.arcsine.cdf(0.5, 0, 1)).toBeCloseTo(0.5, 12);
+  });
+
+  it("matches the standard Laplace density, CDF, and first quartile", () => {
+    expect(jStat.laplace.pdf(0, 0, 1)).toBeCloseTo(0.5, 12);
+    expect(jStat.laplace.cdf(0, 0, 1)).toBe(0.5);
+    expect(jStat.laplace.inv(0.25, 0, 1)).toBeCloseTo(-Math.LN2, 12);
+  });
+
+  it("matches Pareto(scale=1, shape=3) closed forms", () => {
+    expect(jStat.pareto.pdf(2, 1, 3)).toBeCloseTo(3 / 16, 12);
+    expect(jStat.pareto.cdf(2, 1, 3)).toBeCloseTo(0.875, 12);
+    expect(jStat.pareto.inv(0.5, 1, 3)).toBeCloseTo(Math.pow(2, 1 / 3), 12);
+  });
+
+  it("matches Inverse-Gamma(alpha=3, beta=2) closed forms", () => {
+    expect(jStat.invgamma.pdf(1, 3, 2)).toBeCloseTo(4 * Math.exp(-2), 12);
+    expect(jStat.invgamma.cdf(1, 3, 2)).toBeCloseTo(5 * Math.exp(-2), 12);
+  });
+
+  it("matches Kumaraswamy(2, 3) density and CDF", () => {
+    expect(jStat.kumaraswamy.pdf(0.5, 2, 3)).toBeCloseTo(1.6875, 12);
+    expect(jStat.kumaraswamy.cdf(0.5, 2, 3)).toBeCloseTo(0.578125, 12);
+  });
+});
+
 describe("distribution samplers and injected randomness", () => {
   const samples = [
     ["beta", [2, 3]],
