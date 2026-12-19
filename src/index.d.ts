@@ -126,10 +126,12 @@ export interface JStatFacade {
   angle(a: NumericData, b: NumericData): number;
   gauss_quadrature(...args: number[]): never;
   cubic_spline(x: NumericVector, y: NumericVector, value: number): number;
-  romberg(f: (x: number) => number, a: number, b: number): number;
-  simpson(f: (x: number) => number, a: number, b: number): number;
-  hermite(x: NumericVector, y: NumericVector, derivatives: NumericVector, at: number | NumericVector): NumericVector;
-  lagrange(x: NumericVector, y: NumericVector, at: number | NumericVector): NumericVector;
+  romberg(f: (x: number) => number, a: number, b: number, order?: number): NumericVector;
+  simpson(f: (x: number) => number, a: number, b: number, intervals?: number): number;
+  hermite(x: NumericVector, y: NumericVector, derivatives: NumericVector, at: number): number;
+  hermite(x: NumericVector, y: NumericVector, derivatives: NumericVector, at: NumericVector): NumericVector;
+  lagrange(x: NumericVector, y: NumericVector, at: number): number;
+  lagrange(x: NumericVector, y: NumericVector, at: NumericVector): NumericVector;
   slice(data: NumericMatrix, selection: SliceSpec): NumericData | number;
   sliceAssign(data: NumericMatrix, selection: SliceSpec, value: NumericData | number): NumericMatrix | number;
   richardson(xValues: NumericVector, fValues: NumericVector, x: number, step: number): NumericVector;
