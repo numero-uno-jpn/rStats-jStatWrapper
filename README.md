@@ -11,13 +11,13 @@ The wrapper preserves jStat-style names and argument order where practical, whil
 After the initial npm publication, install with:
 
 ```sh
-npm install @numero-uno-jpn/rstats-jstat-wrapper @numero-uno-jpn/rstats
+npm install @numero-uno-jpn/jstat-compat @numero-uno-jpn/rstats
 ```
 
 ## Usage
 
 ```js
-import jStat from "@numero-uno-jpn/rstats-jstat-wrapper";
+import jStat from "@numero-uno-jpn/jstat-compat";
 
 jStat.mean([1, 2, 3]); // 2
 jStat.normal.pdf(0, 0, 1); // standard normal density at zero

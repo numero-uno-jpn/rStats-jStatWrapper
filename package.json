@@ -1,5 +1,5 @@
 {
-  "name": "@numero-uno-jpn/rstats-jstat-wrapper",
+  "name": "@numero-uno-jpn/jstat-compat",
   "version": "0.1.0",
   "description": "A jStat 1.9.6 compatibility facade powered by rStats.js.",
   "type": "module",

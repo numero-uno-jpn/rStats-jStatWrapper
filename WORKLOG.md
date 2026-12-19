@@ -2,7 +2,7 @@
 
 ## Target
 
-- Package: `@numero-uno-jpn/rstats-jstat-wrapper`
+- Package: `@numero-uno-jpn/jstat-compat`
 - Compatibility target: jStat `1.9.6`
 - Repository: `numero-uno-jpn/rStats-jStatWrapper`
 - Active branch: `main`
