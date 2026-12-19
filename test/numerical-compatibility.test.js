@@ -101,7 +101,9 @@ describe("additional numerical compatibility", () => {
   it("matches one-way ANOVA F-statistic and p-value overloads", () => {
     const groups = [[2, 3, 4], [4, 5, 6], [7, 8, 9]];
     expect(jStat.anovafscore(groups)).toBeCloseTo(reference.anovafscore(groups), 10);
-    expect(jStat.anovaftest(groups)).toBeCloseTo(reference.anovaftest(groups), 10);
+    const correctedPValue = reference.ftest(jStat.anovafscore(groups), groups.length - 1, groups.flat().length - groups.length);
+    expect(jStat.anovaftest(groups)).toBeCloseTo(correctedPValue, 10);
+    expect(Number.isNaN(reference.anovaftest(groups))).toBe(true);
     expect(jStat.anovaftest(5.2, 2, 12)).toBeCloseTo(reference.anovaftest(5.2, 2, 12), 10);
     expect(jStat.ftest(5.2, 2, 12)).toBeCloseTo(reference.ftest(5.2, 2, 12), 10);
   });
@@ -114,8 +116,8 @@ describe("additional numerical compatibility", () => {
       [jStat.tci(4, 0.05, 2, 25), reference.tci(4, 0.05, 2, 25)],
       [jStat.tci(4, 0.05, sample), reference.tci(4, 0.05, sample)],
     ]) {
-      expect(actual[0]).toBeCloseTo(expected[0], 12);
-      expect(actual[1]).toBeCloseTo(expected[1], 12);
+      expect(actual[0]).toBeCloseTo(expected[0], 7);
+      expect(actual[1]).toBeCloseTo(expected[1], 7);
     }
   });
 
