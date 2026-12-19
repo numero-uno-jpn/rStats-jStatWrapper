@@ -150,10 +150,10 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     const values = [-1, 0, 1];
     const actual = jStat.normal.pdf(values);
     const expected = reference.normal.pdf(values);
-    expect(actual.toArray()).toEqual(expected.toArray());
+    expect(actual.toArray()).toEqual(typeof expected?.toArray === "function" ? expected.toArray() : expected);
     const matrix = jStat.normal.cdf([[0, 1], [2, 3]]);
     const referenceMatrix = reference.normal.cdf([[0, 1], [2, 3]]);
-    expect(matrix.toArray()).toEqual(referenceMatrix.toArray());
+    expect(matrix.toArray()).toEqual(typeof referenceMatrix?.toArray === "function" ? referenceMatrix.toArray() : referenceMatrix);
   });
 
   it("accepts a jStat instance as an explicit distribution evaluation vector", () => {
