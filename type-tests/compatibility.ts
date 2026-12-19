@@ -11,6 +11,7 @@ const density: number = jStat.normal.pdf(0, 0, 1);
 const normalInstance = jStat.normal(0, 1);
 const instanceDensity: number | NumericData = normalInstance.pdf(0);
 const boundDensity: number | NumericData = jStat([0, 1]).normal(0, 1).pdf();
+const boundDistributionData: JStatInstance | undefined = jStat([0, 1]).normal(0, 1).data;
 const scalarSample: number | NumericData | JStatInstance = normalInstance.sample!();
 const filledSample: number | NumericData | JStatInstance = normalInstance.sample!([0, 0, 0]);
 const reduced: NumericMatrix = jStat.householder(data);
