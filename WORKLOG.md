@@ -108,6 +108,15 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 677 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` to describe the property coverage and current test count. These checks use mathematical probability invariants, not jStat as the sole oracle.
 
+## Completed audit step: independent closed-form distribution references
+
+- Added 19 direct mathematical reference tests for standard Normal, F(2,2), chi-square(2), Beta(2,3), Gamma(3,2), Exponential(2), Uniform(-1,3), standard Cauchy, Weibull(2,3), standard lognormal, Binomial(10,0.3), Poisson(4), Hypergeometric(20,7,5), triangular, arcsine, Laplace, Pareto(1,3), inverse-Gamma(3,2), and Kumaraswamy(2,3).
+- Expected values are calculated from closed-form formulas and combinatorial sums, independently of jStat and rStats.js.
+- The first run exposed an error in the test's Gamma CDF reference expression: it omitted the (z^2/2) term in the integer-shape incomplete-gamma formula. The observed wrapper value matched the correct formula; the expected expression was corrected. No production code was changed for this finding.
+- The Laplace reference test was kept to PDF/CDF because the exposed jStat 1.9.6 Laplace API does not provide an inverse-CDF method.
+- After correction, CI passed all 696 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the independent-reference scope and current test count.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
