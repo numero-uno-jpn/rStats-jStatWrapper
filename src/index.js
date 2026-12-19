@@ -163,7 +163,18 @@ Object.assign(jStat, {
   quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
   percentile: (x, p, exclusive = false) => R.quantile(flat(x), p, { type: exclusive ? 6 : 7 }),
   percentileOfScore: (x, score) => R.ecdf(flat(x))(score),
-  histogram: (x, bins = 10) => R.hist(flat(x), { breaks: bins }).counts,
+  histogram: (x, bins = 10) => {
+    const values = flat(x);
+    if (!Number.isInteger(bins) || bins < 1) throw new RangeError("bins must be a positive integer");
+    const [min, max] = R.range(values);
+    if (min === max) {
+      const counts = Array(bins).fill(0);
+      counts[0] = values.length;
+      return counts;
+    }
+    const breaks = Array.from({ length: bins + 1 }, (_, i) => min + (max - min) * i / bins);
+    return R.hist(values, { breaks }).counts;
+  },
   covariance: (x, y) => R.cov(flat(x), flat(y)),
   corrcoeff: (x, y) => R.cor(flat(x), flat(y)),
   spearmancoeff: (x, y) => R.cor(flat(x), flat(y), { method: "spearman" }),
