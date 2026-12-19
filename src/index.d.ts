@@ -58,6 +58,20 @@ export interface JStatInstance {
   oneSidedDifferenceOfProportions(p1: number, n1: number, p2: number, n2: number): number;
   twoSidedDifferenceOfProportions(p1: number, n1: number, p2: number, n2: number): number;
   transpose(): JStatInstance;
+  add(other: NumericData | number): JStatInstance;
+  subtract(other: NumericData | number): JStatInstance;
+  multiply(other: NumericData | number): JStatInstance;
+  divide(other: NumericData | number): JStatInstance;
+  dot(other: NumericData): number | NumericVector;
+  norm(p?: number): number;
+  outer(other: NumericVector): JStatInstance;
+  angle(other: NumericVector): number;
+  det(): number;
+  inv(): JStatInstance;
+  symmetric(): boolean;
+  cholesky(): JStatInstance;
+  slice(selection: SliceSpec): JStatInstance | number;
+  sliceAssign(selection: SliceSpec, value: NumericData | number): JStatInstance;
   map(callback: (value: number, row: number, column: number) => number): JStatInstance;
 }
 
