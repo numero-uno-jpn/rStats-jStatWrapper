@@ -35,7 +35,7 @@ function jStat(value, ...args) {
   return new Proxy(target, {
     get(object, key) {
       if (key in object) return object[key];
-      if (typeof key === "string" && /^(0|[1-9]\\d*)$/.test(key)) return rows[Number(key)];
+      if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) return rows[Number(key)];
       const member = jStat[key];
       if (typeof member === "function") return (...methodArgs) => {
         const result = member(data, ...methodArgs);
@@ -66,7 +66,11 @@ Object.assign(jStat, {
   },
   cola: (a, index) => Array.isArray(index) ? index.map(j => asMatrix(a).map(row => row[j])) : asMatrix(a).map(row => row[index]),
   diag: a => asMatrix(a).map((r, i) => [r[i]]),
-  antidiag: a => asMatrix(a).map((r, i) => [r[r.length - 1 - i]]),
+  antidiag: a => {
+    const rows = asMatrix(a);
+    let column = rows.length - 1;
+    return rows.map(row => [row[column--]]);
+  },
   diagonal: a => {
     const out = Array.from({ length: a.length }, () => Array(a.length).fill(0));
     a.forEach((v, i) => { out[i][i] = v; });
