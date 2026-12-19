@@ -185,3 +185,43 @@ jStat.laplace = {pdf:(x,mu=0,sigma=1)=>R.dlaplace(x,{mu,sigma}),cdf:(x,mu=0,sigm
 jStat.pareto = {pdf:(x,scale,shape)=>R.dpareto(x,{a:shape,b:scale}),cdf:(x,scale,shape)=>R.ppareto(x,{a:shape,b:scale}),inv:(p,scale,shape)=>R.qpareto(p,{a:shape,b:scale}),mean:(scale,shape)=>shape>1?shape*scale/(shape-1):Infinity,median:(scale,shape)=>scale*Math.pow(2,1/shape),mode:scale=>scale,variance:(scale,shape)=>shape>2?scale*scale*shape/((shape-1)**2*(shape-2)):Infinity};
 jStat.invgamma = {pdf:(x,a,b)=>R.dinvgamma(x,a,{beta:b}),cdf:(x,a,b)=>R.pinvgamma(x,a,{beta:b}),inv:(p,a,b)=>R.qinvgamma(p,a,{beta:b}),sample:(n,a,b)=>R.rinvgamma(n,a,{beta:b})};
 jStat.kumaraswamy = {pdf:(x,a,b)=>R.dkumar(x,a,b),cdf:(x,a,b)=>R.pkumar(x,a,b),inv:(p,a,b)=>R.qkumar(p,a,b),mean:(a,b)=>summary("kumar",{a,b},"mean"),median:(a,b)=>summary("kumar",{a,b},"median"),mode:(a,b)=>summary("kumar",{a,b},"mode"),variance:(a,b)=>summary("kumar",{a,b},"variance")};
+
+Object.assign(jStat, {
+  gammaln: x=>R.lgamma(x), loggam:x=>R.lgamma(x), gammafn:x=>R.gamma(x),
+  gammap:(a,x)=>R.gamma(a)*R.gammainc(x,a).lower,
+  lowRegGamma:(a,x)=>R.pgamma(x,a), gammapinv:(p,a)=>R.qgamma(p,a),
+  factorialln:n=>R.lfactorial(n), factorial:n=>R.factorial(n),
+  combination:(n,k)=>R.choose(n,k), combinationln:(n,k)=>R.lchoose(n,k), permutation:(n,k)=>R.perm(n,k),
+  betafn:(a,b)=>R.beta(a,b), betaln:(a,b)=>R.lbeta(a,b),
+  ibeta:(x,a,b)=>R.pbeta(x,a,b), ibetainv:(p,a,b)=>R.qbeta(p,a,b),
+  erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
+  randn:(m=1,n)=>{const z=R.rnorm(n===undefined?m:m*n);return n===undefined?z:Array.from({length:m},(_,i)=>z.slice(i*n,(i+1)*n));},
+  randg:(m,shape,scale=1)=>R.rgamma(m,shape,{scale}),
+  ztest:(x,mu=0,sigma=1)=>R.pnorm((R.mean(flat(x))-mu)/(sigma/Math.sqrt(flat(x).length)),{lowerTail:false})*2,
+  tscore:(mu,x)=>{const a=flat(x);return (mu-R.mean(a))/(R.sd(a)/Math.sqrt(a.length));},
+  ttest:(t,n,sides=2)=>{const p=R.pt(Math.abs(t),n-1,{lowerTail:false});return sides===1?p:2*p;},
+  ftest:(f,df1,df2)=>R.pf(f,df1,df2,{lowerTail:false}),
+  anovafscore:(...groups)=>R.aovSummary(R.aov(groups)).table[0][3],
+  anovaftest:(...groups)=>R.aovSummary(R.aov(groups)).table[0][4],
+  tukeyhsd:groups=>R.TukeyHSD(groups),
+  normalci:(mean,alpha,sigma,n)=>{const z=R.qnorm(1-alpha/2);return [mean-z*sigma/Math.sqrt(n),mean+z*sigma/Math.sqrt(n)];},
+  tci:(mean,alpha,x)=>{const a=flat(x),se=R.sd(a)/Math.sqrt(a.length),q=R.qt(1-alpha/2,a.length-1);return [mean-q*se,mean+q*se];},
+  models:{ols:(y,x)=>R.lm(x,y)},
+});
+jStat.fn = {
+  anovaftes: (...groups)=>jStat.anovaftest(...groups),
+  oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
+  twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
+};
+jStat.models = jStat.models;
+jStat.matrixmult = (a,b)=>R.matMul(a,b);
+jStat.xtranspx = a=>R.crossprod(a);
+jStat.xtranspxinv = a=>R.solve(R.crossprod(a));
+jStat.jMatYBar = y=>R.mean(flat(y));
+jStat.residuals = (x,y)=>R.lm(x,y).residuals;
+jStat.regress = (x,y)=>R.lm(x,y).coefficients;
+jStat.regresst = (x,y)=>R.lm(x,y);
+jStat.sst = y=>R.variance(flat(y))*(flat(y).length-1);
+jStat.ssr = (x,y)=>{const m=R.lm(x,y);return R.sum(m.fitted.map(v=>(v-R.mean(flat(y)))**2));};
+jStat.sse = (x,y)=>{const m=R.lm(x,y);return R.sum(m.residuals.map(v=>v*v));};
+jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
