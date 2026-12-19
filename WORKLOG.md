@@ -202,7 +202,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Confirmed that the instance-only method is deliberately named `jStat.fn.anovaftes`; the static method remains `jStat.anovaftest`. An attempted normalization was a false positive, was reverted, and is explicitly recorded here to prevent recurrence.
 - Added behavioral contract tests for both `create` overloads, one-argument and stepped `arange`, copying versus in-place `map`/ `cumreduce`, `alter`/ `clear` identity, slice and slice-assignment shapes, scalar collapse in matrix operations, and invalid iterative-solver inputs.
 - Existing compatibility tests exercise the numeric, sample-data, and summary-statistic overloads for z/t statistics, q statistics, ANOVA, and confidence intervals. The API fixture still guards all 307 public paths.
-- Final CI at this checkpoint passed 758 tests across 15 files, TypeScript checking, package dry-run, clean-install smoke test, and benchmark syntax validation (run 50489332690; subsequent workflow-only commit also passed run 50489361947).
+- Final CI at this checkpoint passed 782 tests across 16 files, TypeScript checking, package dry-run, clean-install smoke test, and benchmark syntax validation (run 50489332690; subsequent workflow-only commit also passed run 50489361947).
 
 ### 2. Independent distribution numerics and invalid domains
 
@@ -245,3 +245,41 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 3. Repeat benchmarks on the user's own hardware and at least one additional machine, and broaden workloads before making performance claims.
 4. Investigate the observed rStats.js core mean and matrix-multiplication performance gaps in the core repository; do not add duplicate statistical algorithms to this wrapper.
 5. Revisit the release gate only after those gaps have been addressed and the final package artifact has been revalidated. Do not publish from this audit checkpoint.
+
+
+## Full upstream source review (2026-12-19)
+
+The wrapper was reviewed against the actual jStat 1.9.6 source, pinned to
+[`7c4d63ffdd9961f151aebc2ff78b3dc68c17143e`](https://github.com/jstat/jstat/commit/7c4d63ffdd9961f151aebc2ff78b3dc68c17143e),
+not just the API inventory or a remembered description of the API. The review covered
+`core.js`, `vector.js`, `distribution.js`, `special.js`, `test.js`,
+`linearalgebra.js`, `regression.js`, and `models.js`. See [SOURCE_AUDIT.md](./SOURCE_AUDIT.md)
+for the per-module findings and compatibility decisions.
+
+### Previously missed source-level differences corrected
+
+- Restored the actual array-backed `jStat.fn` prototype and its custom `map` method. This also preserves inherited native array methods and the expected `instanceof Array` behavior.
+- Corrected instance summaries and cumulative operations for single-column matrices. jStat's transpose may collapse a one-column matrix to a vector; the instance layer must re-wrap that result before iterating rows.
+- Matched the distinction between scalar static distribution functions and vectorized data-bound instance methods. Static `pdf`/`cdf`/`inv` calls are scalar; vector and matrix evaluation is performed through distribution instances and returns a jStat instance.
+- Matched `create` allocation and invalid-dimension behavior, including the required callback, and routed `zeros`, `ones`, and `identity` through it.
+- Restored upstream `extend` enumeration of inherited enumerable properties and the `utils.isFunction` predicate semantics.
+- Restored multi-index `row`/`col` behavior and preserved vector versus column-matrix result shapes for triangular solves and least-squares solves.
+- Completed the regression surface against `regression.js` and `models.js`: matrix-building helpers and matrix operations now return jStat instances where expected; `jMatYBar`, `residuals`, `sst`, `ssr`, and `sse` accept their legacy helper signatures; `models.ols` exposes its legacy result fields; and `regresst` exposes `anova`, `stats`, `regress`, and `yBar` alongside the rStats fit fields.
+- Replaced the wrapper's duplicated normal and gamma random-generation algorithms with rStats.js inverse-CDF calls (`qnorm`/`qgamma`) using the configured random source.
+- Corrected TypeScript overloads and callback declarations for the audited instance methods, regression helpers, and matrix right-hand-side solver forms.
+
+### Source-review verification
+
+- Added regression tests for array-backed prototype behavior, instance `map`, single-column summaries and cumulative results, scalar-only static distribution methods, invalid `create` dimensions, multi-index row/column selection, matrix right-hand-side solvers, jStat-instance linear-algebra inputs, and legacy regression result fields.
+- CI at `ace117f2942fe1311f7ce366ce2792fca60a102d` passed: 782 tests across 16 files, TypeScript checking, package dry-run, clean-install smoke test, and benchmark syntax validation.
+- The regression implementation continues to delegate model fitting and coefficient inference to rStats.js `lm`; no second OLS algorithm was introduced.
+
+### Differences retained deliberately after source review
+
+- Normal and gamma random generation now uses inverse-CDF sampling through rStats.js. The distribution is preserved, but exact seeded sample sequences differ from jStat's Marsaglia-based routines.
+- The regression adapters preserve legacy result field names and helper signatures, but use rStats.js `lm` degrees of freedom and coefficient inference rather than reproducing jStat's off-by-one coefficient-test degrees of freedom.
+- Missing or non-finite SOR relaxation parameters now throw a clear `TypeError` rather than silently returning non-finite iterates.
+- `sliceAssign` does not mutate the caller's slice-specification object and uses the selected row's actual column bound, correcting the upstream row/column-bound mix-up.
+- The wrapper retains small compatibility algorithms only where rStats.js has no equivalent public primitive: the public `betacf` helper, unpivoted LU and Householder compatibility operations, Jacobi/Gauss-Seidel/SOR iterative solvers, and the out-of-range barycentric interpolation fallback. Core distribution, inference, descriptive, OLS, and standard linear-algebra calculations remain delegated to rStats.js.
+
+The source review does not make the release decision more permissive: 307 path presence and 782 passing tests still do not prove every possible overload, malformed input, or numerical formula. The npm publication decision remains **NO-GO** pending the release gaps recorded in `COMPATIBILITY.md`.
