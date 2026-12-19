@@ -153,3 +153,46 @@ describe("distribution summary mappings", () => {
     });
   }
 });
+
+describe("callable distribution constructors and bound instances", () => {
+  it("constructs distributions with or without new and exposes instance methods", () => {
+    const normal = jStat.normal(0, 1);
+    const constructed = new jStat.normal(0, 1);
+    expect(normal).toBeInstanceOf(jStat.normal);
+    expect(constructed).toBeInstanceOf(jStat.normal);
+    expect(normal.pdf(0)).toBeCloseTo(reference.normal.pdf(0, 0, 1), 12);
+    expect(normal.cdf(0)).toBeCloseTo(0.5, 12);
+    expect(normal.inv(0.5)).toBeCloseTo(0, 12);
+    expect(normal.mean()).toBe(0);
+    expect(normal.median()).toBe(0);
+    expect(normal.mode()).toBe(0);
+    expect(normal.variance()).toBe(1);
+  });
+
+  it("binds vector and matrix data through jStat instances", () => {
+    const values = jStat([0, 1, 2]).normal(0, 1);
+    expect(values.pdf()).toEqual([0.3989422804014327, reference.normal.pdf(1, 0, 1), reference.normal.pdf(2, 0, 1)]);
+    const matrix = jStat([[0, 1], [2, 3]]).normal(0, 1);
+    expect(matrix.cdf()).toHaveLength(2);
+    expect(matrix.cdf()[1][1]).toBeCloseTo(reference.normal.cdf(3, 0, 1), 12);
+  });
+
+  it("supports scalar and in-place array sampling on distribution instances", () => {
+    jStat.setRandom(() => 0.5);
+    const normal = jStat.normal(0, 1);
+    expect(normal.sample()).toBeCloseTo(0, 12);
+    const target = [9, 9, 9];
+    expect(normal.sample(target)).toBe(target);
+    expect(target).toEqual([0, 0, 0]);
+    const matrix = [[9, 9], [9, 9]];
+    expect(normal.sample(matrix)).toBe(matrix);
+    expect(matrix).toEqual([[0, 0], [0, 0]]);
+    jStat.setRandom(Math.random);
+  });
+
+  it("constructs discrete distribution instances as well", () => {
+    const binomial = jStat.binomial(10, 0.5);
+    expect(binomial.pdf(5)).toBeCloseTo(reference.binomial.pdf(5, 10, 0.5), 12);
+    expect(binomial.cdf(5)).toBeCloseTo(reference.binomial.cdf(5, 10, 0.5), 12);
+  });
+});
