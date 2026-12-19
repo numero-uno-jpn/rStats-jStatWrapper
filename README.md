@@ -40,4 +40,9 @@ The compatibility target is jStat 1.9.6. Differences caused by documented jStat 
 npm install
 npm test
 npm run typecheck
+
+# Optional local benchmark (not part of CI)
+npm run benchmark
 ```
+
+See [benchmark methodology](bench/README.md). Benchmark results are machine-dependent and should not be treated as guarantees.
