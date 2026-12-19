@@ -33,7 +33,7 @@ function jStat(value, ...args) {
   const rows = isMatrix(data) ? data : [data];
   const target = { data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
   return new Proxy(target, {
-    get(object, key) {
+    get(object, key, receiver) {
       if (key in object) return object[key];
       if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) return rows[Number(key)];
       const member = jStat[key];
@@ -41,6 +41,8 @@ function jStat(value, ...args) {
         const result = member(data, ...methodArgs);
         return Array.isArray(result) ? jStat(result) : result;
       };
+      const instanceMember = jStat.fn?.[key];
+      if (typeof instanceMember === "function") return (...methodArgs) => instanceMember.apply(receiver, methodArgs);
       return member;
     },
   });
@@ -339,7 +341,7 @@ Object.assign(jStat, {
     return sides===1 ? p : 2*p;
   },
   ftest:(f,df1,df2)=>R.pf(f,df1,df2,{lowerTail:false}),
-  anovafscore:(...groups)=>R.aovSummary(R.aov(groups)).table[0][3],
+  anovafscore:(...groups)=>R.aovSummary(R.aov(groups.length===1?groups[0]:groups)).table[0][3],
   anovaftest:(...groups)=>typeof groups[0]==="number"
     ? R.pf(groups[0],groups[1],groups[2],{lowerTail:false})
     : R.aovSummary(R.aov(groups.length===1?groups[0]:groups)).table[0][4],
@@ -358,7 +360,11 @@ Object.assign(jStat, {
   },
 });
 jStat.fn = {
-  anovaftes: (...groups)=>jStat.anovaftest(...groups),
+  anovaftes: function() {
+    const groups = this.toArray();
+    const n = groups.reduce((total, group) => total + group.length, 0);
+    return jStat.ftest(jStat.anovafscore(groups), groups.length - 1, n - groups.length);
+  },
   oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
   twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
 };
