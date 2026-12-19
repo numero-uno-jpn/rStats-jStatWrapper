@@ -31,6 +31,11 @@ export interface JStatInstance {
   ttest(value: number, sides: 1 | 2): number;
   normalci(value: number, alpha: number): [number, number];
   tci(value: number, alpha: number): [number, number];
+  anovafscore(): number;
+  anovaftes(): number;
+  percentileOfScore(score: number, kind?: "strict" | "weak"): number | number[];
+  oneSidedDifferenceOfProportions(p1: number, n1: number, p2: number, n2: number): number;
+  twoSidedDifferenceOfProportions(p1: number, n1: number, p2: number, n2: number): number;
   transpose(): JStatInstance;
   map(callback: (value: number, row: number, column: number) => number): JStatInstance;
 }
