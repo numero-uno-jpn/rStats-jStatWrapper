@@ -880,11 +880,14 @@ jStat.fn = Object.assign([], {
   },
   zscore: function(value, sample) { return (value - this.mean()) / this.stdev(sample); },
   ztest: function(value, sides, sample) {
-    return jStat.ztest(value, this.toArray(), sides, sample);
+    const z = Math.abs(this.zscore(value, sample));
+    const p = R.pnorm(-z);
+    return sides === 1 ? p : 2 * p;
   },
   tscore: function(value) { return (value - this.mean()) / (this.stdev(true) / Math.sqrt(this.cols())); },
   ttest: function(value, sides) {
-    return jStat.ttest(value, this.toArray(), sides);
+    const p = R.pt(-Math.abs(this.tscore(value)), this.cols() - 1);
+    return sides === 1 ? p : 2 * p;
   },
   anovafscore: function() { return jStat.anovafscore(this.toArray()); },
   anovaftes: function() {
@@ -943,13 +946,24 @@ for (const method of ["transpose", "clear", "symmetric", "diag", "antidiag"]) {
 }
 for (const method of ["rows", "cols", "dimensions"]) {
   jStat.fn[method] = function(callback) {
-    const calculate = () => jStat[method](this.toArray());
+    const calculate = () => method === "rows"
+      ? this.length || 1
+      : method === "cols"
+        ? this[0]?.length || 1
+        : { rows: this.length || 1, cols: this[0]?.length || 1 };
     return withCallback(this, callback, calculate);
   };
 }
 for (const method of ["row", "col"]) {
   jStat.fn[method] = function(index, callback) {
-    const calculate = () => jStat(jStat[method](this.toArray(), index));
+    const calculate = () => {
+      if (method === "row") {
+        const result = Array.isArray(index) ? index.map(i => this[i]) : this[index];
+        return jStat(result);
+      }
+      const columns = Array.isArray(index) ? index : [index];
+      return jStat(Array.from({ length: this.length }, (_, i) => columns.map(column => this[i][column])));
+    };
     return withCallback(this, callback, calculate);
   };
 }
