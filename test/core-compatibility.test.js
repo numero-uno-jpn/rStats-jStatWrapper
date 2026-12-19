@@ -49,6 +49,15 @@ describe("jStat core shape compatibility", () => {
     reference.setRandom(Math.random);
   });
 
+  it("routes distribution sampling through the configured random source", () => {
+    jStat.setRandom(() => 0.25);
+    expect(jStat.normal.sample(3)).toEqual(Array(3).fill(jStat.normal.inv(0.25)));
+    expect(jStat.gamma.sample(2, 3, 2)).toEqual(Array(2).fill(jStat.gamma.inv(0.25, 3, 2)));
+    expect(jStat.poisson.sample(3, 4)).toEqual(Array(3).fill(jStat.poisson.inv ? jStat.poisson.inv(0.25, 4) : reference.poisson.sampleSmall(4)));
+    expect(jStat.laplace.sample(2, 0, 1)).toEqual(Array(2).fill(jStat.laplace.cdf ? -Math.log(2) : 0));
+    jStat.setRandom(Math.random);
+  });
+
   it("supports rectangular identity matrices and random source injection", () => {
     expect(jStat.identity(2, 3)).toEqual([[1, 0, 0], [0, 1, 0]]);
     const random = vi.fn(() => 0.25);
