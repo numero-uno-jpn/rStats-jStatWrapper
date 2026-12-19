@@ -16,6 +16,8 @@ describe("descriptive statistics parity", () => {
     expect(jStat.stdev(x, true)).toBeCloseTo(reference.stdev(x, true), 12);
     expect(jStat.quartiles(x)).toEqual(reference.quartiles(x));
     expect(jStat.quantiles(x, [0.25, 0.5, 0.75])).toEqual(reference.quantiles(x, [0.25, 0.5, 0.75]));
+    expect(jStat.quantiles(x, [0.1, 0.5, 0.9], 0, 0)).toEqual(reference.quantiles(x, [0.1, 0.5, 0.9], 0, 0));
+    expect(jStat.quantiles(x, [0.1, 0.5, 0.9], 0.5, 0.5)).toEqual(reference.quantiles(x, [0.1, 0.5, 0.9], 0.5, 0.5));
     expect(jStat.percentile(x, 0.5)).toBeCloseTo(reference.percentile(x, 0.5), 12);
     expect(jStat.percentile(x, 0.5, true)).toBeCloseTo(reference.percentile(x, 0.5, true), 12);
     expect(jStat.skewness(x)).toBeCloseTo(reference.skewness(x), 7);
