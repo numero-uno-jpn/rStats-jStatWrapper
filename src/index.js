@@ -367,8 +367,43 @@ Object.assign(jStat, {
     return h;
   },
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
-  randn:(m=1,n)=>{const z=R.rnorm(n===undefined?m:m*n);return n===undefined?z:Array.from({length:m},(_,i)=>z.slice(i*n,(i+1)*n));},
-  randg:(m,shape,scale=1)=>R.rgamma(m,shape,{scale}),
+  randn:(n,m)=>{
+    if(!m) m=n;
+    const random = () => (jStat._random_fn ?? Math.random)();
+    const scalar = () => {
+      let u,v,x,y,q;
+      do {
+        u=random();
+        v=1.7156*(random()-0.5);
+        x=u-0.449871;
+        y=Math.abs(v)+0.386595;
+        q=x*x+y*(0.196*y-0.25472*x);
+      } while(q>0.27597 && (q>0.27846 || v*v>-4*Math.log(u)*u*u));
+      return v/u;
+    };
+    return n ? jStat.create(n,m,scalar) : scalar();
+  },
+  randg:(shape,n,m)=>{
+    if(!m) m=n;
+    if(!shape) shape=1;
+    const random = () => (jStat._random_fn ?? Math.random)();
+    const scalar = () => {
+      const original=shape;
+      const alpha=shape<1?shape+1:shape;
+      const a1=alpha-1/3;
+      const a2=1/Math.sqrt(9*a1);
+      let x,v,u;
+      do {
+        do { x=jStat.randn(); v=1+a2*x; } while(v<=0);
+        v=v*v*v;
+        u=random();
+      } while(u>1-0.331*Math.pow(x,4) && Math.log(u)>0.5*x*x+a1*(1-v+Math.log(v)));
+      if(alpha===original) return a1*v;
+      do { u=random(); } while(u===0);
+      return Math.pow(u,1/original)*a1*v;
+    };
+    return n ? jStat.create(n,m,scalar) : scalar();
+  },
   ztest:(...args)=>{
     let z, sides;
     if (Array.isArray(args[1])) { z=jStat.zscore(args[0],args[1],args[3]); sides=args[2]; }
