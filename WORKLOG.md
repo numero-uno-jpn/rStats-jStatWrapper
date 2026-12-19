@@ -172,6 +172,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the overload coverage.
 
+## Completed audit step: type the public jStat prototype
+
+- Replaced `jStat.fn: Record<string, (...args: any[]) => any>` with `Partial<JStatInstance> & { constructor: JStatFacade }`.
+- This makes known prototype methods type-safe and rejects unknown method names instead of silently accepting arbitrary `any` calls. Added compile-time assertions for the legacy instance-only ANOVA method, instance mean, and prototype constructor.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the prototype typing change.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
