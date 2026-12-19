@@ -129,6 +129,16 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     }
   });
 
+  it("vectorizes static distribution methods and wraps array results like jStat", () => {
+    const values = [-1, 0, 1];
+    const actual = jStat.normal.pdf(values);
+    const expected = reference.normal.pdf(values);
+    expect(actual.toArray()).toEqual(expected.toArray());
+    const matrix = jStat.normal.cdf([[0, 1], [2, 3]]);
+    const referenceMatrix = reference.normal.cdf([[0, 1], [2, 3]]);
+    expect(matrix.toArray()).toEqual(referenceMatrix.toArray());
+  });
+
   it("accepts a jStat instance as an explicit distribution evaluation vector", () => {
     const values = jStat([-1, 0, 1]);
     const actual = jStat.normal(0, 1).pdf(values);
