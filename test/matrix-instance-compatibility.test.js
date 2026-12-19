@@ -21,6 +21,6 @@ describe("matrix instance compatibility", () => {
     actualInverse.forEach((row, i) => row.forEach((value, j) => {
       expect(value).toBeCloseTo(expectedInverse[i][j], 10);
     }));
-    expect(actual.isSymmetric()).toBe(reference.isSymmetric(matrix));
+    expect(actual.symmetric()).toBe(reference.symmetric(matrix));
   });
 });
