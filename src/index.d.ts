@@ -2,6 +2,17 @@ export type NumericVector = number[];
 export type NumericMatrix = number[][];
 export type NumericData = NumericVector | NumericMatrix;
 
+export interface SliceRange {
+  start?: number;
+  end?: number;
+  step?: number;
+}
+
+export interface SliceSpec {
+  row?: number | SliceRange;
+  col?: number | SliceRange;
+}
+
 export interface JStatInstance {
   readonly data: NumericData;
   readonly length: number;
@@ -74,6 +85,14 @@ export interface JStatFacade {
   randg(shape: number, rows: number, columns?: number): NumericMatrix;
   PCA(data: NumericMatrix): [NumericMatrix, number[], NumericMatrix, NumericMatrix];
   QR(data: NumericMatrix): [NumericMatrix, NumericMatrix];
+  householder(data: NumericMatrix): NumericMatrix;
+  gauss_quadrature(...args: number[]): never;
+  cubic_spline(x: NumericVector, y: NumericVector, value: number): number;
+  histogram(data: NumericVector, bins?: number): NumericVector;
+  slice(data: NumericMatrix, selection: SliceSpec): NumericData | number;
+  sliceAssign(data: NumericMatrix, selection: SliceSpec, value: NumericData | number): NumericMatrix;
+  richardson(xValues: NumericVector, fValues: NumericVector, x: number, step: number): NumericVector;
+  rungekutta(f: (t: number, y: number) => number, step: number, end: number, start: number, initial: number, order: 2 | 4): number;
   qscore(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number): number;
   qtest(q: number, totalN: number, groups: number): number;
   zscore(value: number, mean: number, sd: number): number;
