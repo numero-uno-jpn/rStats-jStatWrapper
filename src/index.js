@@ -1008,7 +1008,7 @@ jStat.regresst = (x,y,sides)=>{
   const values=flat(unwrap(y));
   const fitted=fit.fittedValues;
   const residuals=fit.residuals;
-  const mean=R.mean(values);
+  const mean=fit.intercept?R.mean(values):0;
   const sst=R.sum(values.map(value=>(value-mean)**2));
   const sse=R.sum(residuals.map(value=>value*value));
   const ssr=sst-sse;
@@ -1029,7 +1029,7 @@ jStat.regresst = (x,y,sides)=>{
     regress:jStat(fit.coefficients),
     stats,
     anova:{
-      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(values.length-1),
+      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(values.length-(fit.intercept?1:0)),
       r2:fit.rSquared,fratio:fit.fStatistic?.value??NaN,
       pvalue:fit.fPValue??NaN,
       rmse:fit.sigma,
@@ -1041,48 +1041,6 @@ jStat.residuals = (x,y)=>{
   const values = unwrap(x), fitted = unwrap(y);
   if (!Array.isArray(values[0])) return jStat(values.map((value,index)=>value-fitted[index]));
   return jStat(fitDesign(values,fitted).residuals);
-};
-jStat.regress = (x,y)=>{
-  const coefficients = fitDesign(x,y).coefficients;
-  return jStat(coefficients);
-};
-jStat.regresst = (x,y,sides)=>{
-  const fit=fitDesign(x,y);
-  const values=flat(unwrap(y));
-  const fitted=fit.fittedValues;
-  const residuals=fit.residuals;
-  const mean=R.mean(values);
-  const sst=R.sum(values.map(value=>(value-mean)**2));
-  const ssr=R.sum(fitted.map(value=>(value-mean)**2));
-  const sse=R.sum(residuals.map(value=>value*value));
-  const n=values.length, p=fit.coefficients.length;
-  const dfRegression=p-1, dfResidual=n-p;
-  const msr=ssr/dfRegression, mse=sse/dfResidual;
-  const fratio=msr/mse;
-  const covariance=R.solve(R.crossprod(unwrap(x)));
-  const stats=fit.coefficients.map((coefficient,index)=>{
-    const standardError=Math.sqrt(mse*Math.abs(covariance[index][index]));
-    const t=Math.abs(coefficient/standardError);
-    const tail=R.pt(-t,n-p-1);
-    const probability=sides===1?tail:2*tail;
-    return [coefficient,standardError,t,probability];
-  });
-  return {
-    ...fit,
-    coef:fit.coefficients,
-    R2:fit.rSquared,
-    t:{t:fit.coefTable.tValue},
-    yBar:jStat(fitted),
-    regress:jStat(fit.coefficients),
-    stats,
-    anova:{
-      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(n-1),
-      r2:sst===0?NaN:1-sse/sst,fratio,
-      pvalue:R.pf(fratio,dfRegression,dfResidual,{lowerTail:false}),
-      rmse:Math.sqrt(mse),
-      r2adj:1-mse/(sst/(n-1)),
-    },
-  };
 };
 jStat.sst = (y,yAverage)=>{
   const values=flat(unwrap(y));
