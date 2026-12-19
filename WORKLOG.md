@@ -22,7 +22,7 @@ Implemented areas include:
 
 ## Verification
 
-The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The API-surface test checks 306 public paths. The only deliberately excluded path is the low-level `jStat.householder` helper, which has no directly equivalent rStats.js public primitive.
+The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The API-surface test checks 306 public paths. All inventoried public paths are now represented, including `jStat.householder`.
 
 The most recent fully successful CI run before the cleanup-only commit reported:
 
@@ -41,6 +41,6 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 1. Continue the behavioral audit beyond API-path presence: overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
 2. Review every distribution parameterization and summary formula against independent mathematical references, not only jStat.
 3. Expand TypeScript declarations beyond the currently typed core and selected numerical/regression methods.
-4. Decide whether to implement the Householder reduction helper or keep it as the one documented API gap.
+4. Continue reviewing numerical edge cases and the remaining instance/prototype semantics.
 5. Add benchmark coverage for direct rStats.js calls versus wrapper calls after correctness work is stable.
 6. Do not publish to npm until the remaining audit and release checks are complete.
