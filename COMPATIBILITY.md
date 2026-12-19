@@ -14,6 +14,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   matching the runtime behavior of data-bound distribution constructors.
 - All 177 unique root-level public names in the jStat 1.9.6 inventory now have explicit declarations; this is
   surface coverage, while exact nested signatures and instance overloads still require review.
+- All 23 distribution facades, five `jStat.utils` members, and three instance-only `jStat.fn` methods in the
+  inventory are also explicitly declared and compile-time exercised.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
