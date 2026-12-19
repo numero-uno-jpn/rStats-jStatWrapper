@@ -138,9 +138,9 @@ Object.assign(jStat, {
   zeros: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(0)),
   ones: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(1)),
   rand: (n, m) => {
-    if (!m) m = n;
+    if (m === undefined) m = n;
     const random = () => (jStat._random_fn ?? Math.random)();
-    return n ? jStat.create(n, m, random) : random();
+    return n === undefined ? random() : jStat.create(n, m, random);
   },
   identity: (n, m = n) => Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0)),
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
@@ -539,7 +539,7 @@ Object.assign(jStat, {
   },
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
   randn:(n,m)=>{
-    if(!m) m=n;
+    if(m===undefined) m=n;
     const random = () => (jStat._random_fn ?? Math.random)();
     const scalar = () => {
       let u,v,x,y,q;
@@ -552,10 +552,10 @@ Object.assign(jStat, {
       } while(q>0.27597 && (q>0.27846 || v*v>-4*Math.log(u)*u*u));
       return v/u;
     };
-    return n ? jStat.create(n,m,scalar) : scalar();
+    return n === undefined ? scalar() : jStat.create(n,m,scalar);
   },
   randg:(shape,n,m)=>{
-    if(!m) m=n;
+    if(m===undefined) m=n;
     if(!shape) shape=1;
     const random = () => (jStat._random_fn ?? Math.random)();
     const scalar = () => {
@@ -573,7 +573,7 @@ Object.assign(jStat, {
       do { u=random(); } while(u===0);
       return Math.pow(u,1/original)*a1*v;
     };
-    return n ? jStat.create(n,m,scalar) : scalar();
+    return n === undefined ? scalar() : jStat.create(n,m,scalar);
   },
   ztest:(...args)=>{
     let z, sides;
