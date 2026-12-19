@@ -4,7 +4,7 @@ The target is the public API of **jStat 1.9.6**. The canonical API inventory and
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js/blob/main/test/fixtures/jstat-api.json) and
 [its jStat migration guide](https://github.com/numero-uno-jpn/rStats.js/blob/main/docs/migrating-from-jstat.md).
 
-**Pre-release status:** all 307 inventoried public API paths are represented. The current suite contains 782 tests across 16 files; TypeScript checking, package packing, clean-install smoke testing, and benchmark correctness checks have passed. The implementation has also been reviewed against the pinned jStat 1.9.6 source commit. This is substantial verification, but it is not a claim of complete drop-in behavioral parity. See [SOURCE_AUDIT.md](./SOURCE_AUDIT.md) for the source-level audit.
+**Pre-release status:** all 307 inventoried public API paths are represented. The current suite contains 784 tests across 16 files; TypeScript checking, package packing, clean-install smoke testing, and benchmark correctness checks have passed. The implementation has also been reviewed against the pinned jStat 1.9.6 source commit. This is substantial verification, but it is not a claim of complete drop-in behavioral parity. See [SOURCE_AUDIT.md](./SOURCE_AUDIT.md) for the source-level audit.
 
 ## Verified areas
 
@@ -21,7 +21,11 @@ The target is the public API of **jStat 1.9.6**. The canonical API inventory and
 - Representative valid-parameter grids check CDF finiteness, [0, 1] bounds, monotonicity, and nonnegative density/mass. Twenty-two invalid-parameter cases and thirteen out-of-range inverse-CDF cases check that invalid inputs do not silently produce plausible finite probability results.
 - Twenty-one independent closed-form references cover representative standard, bounded, discrete, and heavy-tailed distributions. Expected values are calculated from mathematical formulas rather than using jStat or rStats.js as the sole oracle.
 - Distribution default parameters, scalar static versus vectorized instance behavior, moment boundaries, inverse-CDF sampler RNG injection and endpoint validation, special functions, descriptive statistics, Tukey/ANOVA and z/t inference, vector/matrix right-hand-side solvers, matrix factorizations, interpolation/integration helpers, and legacy regression helper/result shapes have dedicated tests.
-- CI runs 782 tests across 16 files, TypeScript checking, `npm pack --dry-run`, an actual tarball clean-install smoke test, and benchmark syntax validation.
+- CI runs 784 tests across 16 files, TypeScript checking, `npm pack --dry-run`, an actual tarball clean-install smoke test, and benchmark syntax validation.
+
+## Internal refactoring
+
+The compatibility facade keeps jStat's public surface while sharing implementation for slice indexing, matrix right-hand-side solves, callback dispatch, and parallel instance operations. Input unwrapping is centralized, and compatibility-only numerical routines remain limited to cases without an equivalent public rStats.js primitive. These changes do not expand the advertised API or claim broader behavioral parity.
 
 ## Benchmark checkpoint
 
