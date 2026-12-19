@@ -12,6 +12,13 @@ const map2 = (a, b, fn) => {
 };
 const range = x => R.range(flat(x));
 const summary = (name, p, field) => R.distSummary(name, p)[field];
+const sampleProbability = () => {
+  const value = (jStat._random_fn ?? Math.random)();
+  if (!Number.isFinite(value) || value < 0 || value >= 1) {
+    throw new RangeError("random source must return a finite value in [0, 1)");
+  }
+  return value === 0 ? Number.EPSILON / 2 : value;
+};
 const INSTANCE = Symbol("jStatWrapperInstance");
 
 function lagrangeValues(x, y, query) {
@@ -518,7 +525,7 @@ Object.assign(jStat, {
 
 const dist = (pdf, cdf, inv, sample, fields) => ({
   pdf, cdf, inv,
-  ...(sample ? { sample: (...args) => inv((jStat._random_fn ?? Math.random)(), ...args) } : {}),
+  ...(sample ? { sample: (...args) => inv(sampleProbability(), ...args) } : {}),
   ...fields,
 });
 jStat.normal = dist(
@@ -563,21 +570,21 @@ jStat.negbin = {pdf:(x,n,p)=>R.dnbinom(x,n,{prob:p}),cdf:(x,n,p)=>R.pnbinom(x,n,
 jStat.hypgeom = {pdf:(x,N,m,n)=>R.dhyper(x,m,N-m,n),cdf:(x,N,m,n)=>R.phyper(x,m,N-m,n)};
 jStat.poisson = {
   pdf:(x,l)=>R.dpois(x,l),cdf:(x,l)=>R.ppois(x,l),mean:l=>l,variance:l=>l,
-  sample:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l),
-  sampleSmall:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l),
-  sampleLarge:(l)=>R.qpois((jStat._random_fn ?? Math.random)(),l)
+  sample:(l)=>R.qpois(sampleProbability(),l),
+  sampleSmall:(l)=>R.qpois(sampleProbability(),l),
+  sampleLarge:(l)=>R.qpois(sampleProbability(),l)
 };
 jStat.tukey = {cdf:(q,k,df)=>R.ptukey(q,k,df),inv:(p,k,df)=>R.qtukey(p,k,df)};
 jStat.noncentralt = {pdf:(x,df,ncp)=>R.dt(x,df,{ncp}),cdf:(x,df,ncp)=>R.pt(x,df,{ncp})};
-jStat.triangular = {pdf:(x,a,b,c)=>R.dtriang(x,{a,b,c}),cdf:(x,a,b,c)=>R.ptriang(x,{a,b,c}),inv:(p,a,b,c)=>R.qtriang(p,{a,b,c}),sample:(a,b,c)=>R.qtriang((jStat._random_fn ?? Math.random)(),{a,b,c}),mean:(a,b,c)=>(a+b+c)/3,median:(a,b,c)=>summary("triang",{a,b,c},"median"),mode:(_a,_b,c)=>c,variance:(a,b,c)=>(a*a+b*b+c*c-a*b-a*c-b*c)/18};
-jStat.arcsine = {pdf:(x,a,b)=>R.darcsine(x,{a,b}),cdf:(x,a,b)=>R.parcsine(x,{a,b}),inv:(p,a,b)=>R.qarcsine(p,{a,b}),sample:(a,b)=>R.qarcsine((jStat._random_fn ?? Math.random)(),{a,b}),mean:(a,b)=>(a+b)/2,median:(a,b)=>(a+b)/2,mode:()=>NaN,variance:(a,b)=>(b-a)**2/8};
-jStat.laplace = {pdf:(x,mu=0,sigma=1)=>R.dlaplace(x,{mu,sigma}),cdf:(x,mu=0,sigma=1)=>R.plaplace(x,{mu,sigma}),mean:(mu=0)=>mu,median:(mu=0)=>mu,mode:(mu=0)=>mu,variance:(_mu=0,sigma=1)=>2*sigma*sigma,sample:(mu=0,sigma=1)=>R.qlaplace((jStat._random_fn ?? Math.random)(),{mu,sigma})};
+jStat.triangular = {pdf:(x,a,b,c)=>R.dtriang(x,{a,b,c}),cdf:(x,a,b,c)=>R.ptriang(x,{a,b,c}),inv:(p,a,b,c)=>R.qtriang(p,{a,b,c}),sample:(a,b,c)=>R.qtriang(sampleProbability(),{a,b,c}),mean:(a,b,c)=>(a+b+c)/3,median:(a,b,c)=>summary("triang",{a,b,c},"median"),mode:(_a,_b,c)=>c,variance:(a,b,c)=>(a*a+b*b+c*c-a*b-a*c-b*c)/18};
+jStat.arcsine = {pdf:(x,a,b)=>R.darcsine(x,{a,b}),cdf:(x,a,b)=>R.parcsine(x,{a,b}),inv:(p,a,b)=>R.qarcsine(p,{a,b}),sample:(a,b)=>R.qarcsine(sampleProbability(),{a,b}),mean:(a,b)=>(a+b)/2,median:(a,b)=>(a+b)/2,mode:()=>NaN,variance:(a,b)=>(b-a)**2/8};
+jStat.laplace = {pdf:(x,mu=0,sigma=1)=>R.dlaplace(x,{mu,sigma}),cdf:(x,mu=0,sigma=1)=>R.plaplace(x,{mu,sigma}),mean:(mu=0)=>mu,median:(mu=0)=>mu,mode:(mu=0)=>mu,variance:(_mu=0,sigma=1)=>2*sigma*sigma,sample:(mu=0,sigma=1)=>R.qlaplace(sampleProbability(),{mu,sigma})};
 jStat.pareto = {pdf:(x,scale,shape)=>R.dpareto(x,{a:shape,b:scale}),cdf:(x,scale,shape)=>R.ppareto(x,{a:shape,b:scale}),inv:(p,scale,shape)=>R.qpareto(p,{a:shape,b:scale}),mean:(scale,shape)=>shape>1?shape*scale/(shape-1):Infinity,median:(scale,shape)=>scale*Math.pow(2,1/shape),mode:scale=>scale,variance:(scale,shape)=>shape>2?scale*scale*shape/((shape-1)**2*(shape-2)):Infinity};
 jStat.invgamma = {
   pdf:(x,a,b)=>R.dinvgamma(x,a,{beta:b}),
   cdf:(x,a,b)=>R.pinvgamma(x,a,{beta:b}),
   inv:(p,a,b)=>R.qinvgamma(p,a,{beta:b}),
-  sample:(a,b)=>R.qinvgamma((jStat._random_fn ?? Math.random)(),a,{beta:b}),
+  sample:(a,b)=>R.qinvgamma(sampleProbability(),a,{beta:b}),
   mean:(a,b)=>summary("invgamma",{alpha:a,beta:b},"mean"),
   mode:(a,b)=>summary("invgamma",{alpha:a,beta:b},"mode"),
   variance:(a,b)=>summary("invgamma",{alpha:a,beta:b},"variance")
