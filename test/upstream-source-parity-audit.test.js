@@ -88,6 +88,22 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     expect(matrix[0][0]).toBe(99);
   });
 
+  it("preserves the vector-instance row selection shape", () => {
+    const actual = jStat([10, 20, 30]);
+    const expected = reference([10, 20, 30]);
+    expect(actual.row(0).toArray()).toEqual(expected.row(0).toArray());
+    expect(actual.col(1).toArray()).toEqual(expected.col(1).toArray());
+  });
+
+  it("keeps constructor-style matrix helpers independent of the receiver", () => {
+    const instance = jStat([99]);
+    expect(instance.zeros(2, 3).toArray()).toEqual(reference([99]).zeros(2, 3).toArray());
+    expect(instance.ones(2, 3).toArray()).toEqual(reference([99]).ones(2, 3).toArray());
+    expect(instance.identity(2, 3).toArray()).toEqual(reference([99]).identity(2, 3).toArray());
+    expect(instance.create(2, 2, (row, col) => row + col).toArray())
+      .toEqual(reference([99]).create(2, 2, (row, col) => row + col).toArray());
+  });
+
   it("maps special functions over instance elements", () => {
     const values = jStat([1, 2, 3, 4]);
     const expected = reference([1, 2, 3, 4]);
