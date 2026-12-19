@@ -72,5 +72,25 @@ const constructed: NumericMatrix = jStat.create(2, 2, (row, column) => row + col
 const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
+const firstRow: number[] = jStat.rowa(data, 0);
+const firstColumn: number[] = jStat.cola(data, 0);
+const pooledVariance: number = jStat.pooledvariance([[1, 2], [3, 4]]);
+const pooledDeviation: number = jStat.pooledstdev([[1, 2], [3, 4]]);
+const covariance: number = jStat.covariance([1, 2, 3], [3, 2, 1]);
+const correlation: number = jStat.corrcoeff([1, 2, 3], [3, 2, 1]);
+const rankCorrelation: number = jStat.spearmancoeff([1, 2, 3], [3, 2, 1]);
+const standardizedMoment: number = jStat.stanMoment([1, 2, 3], 3);
+const powered: NumericData = jStat.pow(data, 2);
+const anovaF: number = jStat.anovafscore([[1, 2], [3, 4]]);
+const anovaP: number = jStat.anovaftest([[1, 2], [3, 4]]);
+const anovaVariadic: number = jStat.anovafscore([1, 2], [3, 4]);
+const anovaTestVariadic: number = jStat.anovaftest([1, 2], [3, 4]);
+const fProbability: number = jStat.ftest(3, 1, 10);
+const tukeyPairs: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2], [3, 4]]);
+const isSignificant: boolean = jStat.significant(0.01);
+const extendedFacade = jStat.extend({ custom: () => 1 });
+const extendedMean: number = extendedFacade.mean([1, 2, 3]);
+const targetObject = jStat.extend({ count: 1 }, { label: "ok" });
+const targetCount: number = targetObject.count;
 
 void [distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
