@@ -277,7 +277,7 @@ Object.assign(jStat, {
   rank: x => R.rank(flat(x)),
   mode: x => {
     const data = flat(x);
-    if (!data.length) return NaN;
+    if (!data.length) return undefined;
     const values = R.modes(data).value;
     return values.length === 1 ? values[0] : values;
   },
