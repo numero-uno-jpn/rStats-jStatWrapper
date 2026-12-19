@@ -53,6 +53,12 @@ describe("additional numerical compatibility", () => {
     expect(jStat.ttest(4, 3, 2, 5, 2)).toBeCloseTo(reference.ttest(4, 3, 2, 5, 2), 9);
   });
 
+  it("matches Richardson extrapolation for tabulated second derivatives", () => {
+    const x = [-2, -1, 0, 1, 2];
+    const y = x.map(value => value * value);
+    expect(jStat.richardson(x, y, 0, 2)).toEqual(reference.richardson(x, y, 0, 2));
+  });
+
   it("matches jStat's fixed-step Runge-Kutta result", () => {
     const f = (t, y) => -0.7 * y;
     expect(jStat.rungekutta(f, 0.1, 0.3, 0, 1, 4)).toBeCloseTo(reference.rungekutta(f, 0.1, 0.3, 0, 1, 4), 10);
