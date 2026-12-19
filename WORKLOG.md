@@ -187,6 +187,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - After those corrections, CI passed all 712 tests across 13 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the automated declaration-inventory guard and current test count.
 
+## Completed audit step: clean-install package smoke test
+
+- Extended GitHub Actions beyond `npm pack --dry-run`: CI now creates the actual npm tarball, installs it into a fresh temporary project, and resolves its declared peer dependency.
+- The clean project imports the package through its published ESM entry point and checks both a descriptive statistic and a Normal density result. This validates the packed file list and package export path, not just the source checkout.
+- CI passed all 712 tests across 13 files, TypeScript typecheck, `npm pack --dry-run`, the clean-install smoke test, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the package-install verification.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation semantics, return shapes, error behavior, and instance/prototype edge cases still need systematic coverage.
@@ -195,4 +202,4 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
 5. Track a separate rStats.js core performance investigation: the one GitHub runner smoke run showed a large mean-time gap
    and a matrix-multiply gap versus jStat, while normal CDF was faster. Do not duplicate statistical algorithms in this wrapper.
-6. Add a clean-install smoke test from the packed tarball and complete release checks. Do not publish to npm until the remaining audit and release checks are complete.
+6. Complete final release checks, including package metadata, license/notice review, version policy, and npm publication readiness. Do not publish to npm until the remaining audit and release checks are complete.
