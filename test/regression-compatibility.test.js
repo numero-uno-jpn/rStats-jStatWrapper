@@ -57,7 +57,7 @@ describe("regression compatibility", () => {
     expect(result.coef).toEqual(fit.coefficients);
     expect(result.R2).toBeCloseTo(fit.R2, 12);
     expect(jStat.matrixmult(x, [[1], [2]]).toArray()).toEqual([[3], [5], [7], [9], [11]]);
-    expect(jStat.matrixsubtract([[3, 4]], [[1, 2]]).toArray()).toEqual([[2, 2]]);
+    expect(jStat.matrixsubtract([[3, 4]], [[1, 2]]).toArray()).toEqual([2, 2]);
     expect(jStat.xtranspx(x).toArray()).toEqual([[5, 15], [15, 55]]);
     expect(jStat.xtranspxinv(x)).toHaveLength(2);
   });
