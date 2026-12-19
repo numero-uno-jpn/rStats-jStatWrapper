@@ -23,6 +23,18 @@ describe("additional numerical compatibility", () => {
     }
   });
 
+  it("returns PCA components in jStat's matrix orientation", () => {
+    const x = [[2, 4, 6, 8], [1, 3, 5, 7]];
+    const [original, eigenvalues, loadings, scores] = jStat.PCA(x);
+    const expected = reference.PCA(x);
+    expect(original).toEqual(x);
+    expect(eigenvalues[0]).toBeCloseTo(expected[1][0], 6);
+    expect(eigenvalues[1]).toBeCloseTo(expected[1][1], 6);
+    expect(loadings).toHaveLength(2);
+    expect(scores).toHaveLength(2);
+    expect(scores[0]).toHaveLength(4);
+  });
+
   it("provides natural cubic spline interpolation at knots", () => {
     expect(jStat.cubic_spline([0, 1, 2, 3], [0, 1, 0, 1], 1)).toBeCloseTo(1, 12);
   });
