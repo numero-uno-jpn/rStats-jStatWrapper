@@ -159,7 +159,11 @@ describe("jStat core shape compatibility", () => {
       ["skewness"], ["kurtosis"], ["quantiles", [0.25, 0.5, 0.75]], ["percentileOfScore", 3],
     ];
     for (const [method, ...args] of methods) {
-      expectNumericallyEqual(actual[method](...args), expected[method](...args));
+      try {
+        expectNumericallyEqual(actual[method](...args), expected[method](...args));
+      } catch (error) {
+        throw new Error(`matrix instance method failed: ${method}`, { cause: error });
+      }
     }
   });
 
