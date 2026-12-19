@@ -563,14 +563,14 @@ describe("data-bound distribution method parity", () => {
     for (const method of ["pdf", "cdf", "inv"]) {
       if (typeof jStat[name][method] !== "function") continue;
       const expected = values.map(value => jStat[name][method](value, ...parameters));
-      compare(bound[method](), expected);
+      compare(bound[method]().toArray(), expected);
 
       const matrixValues = [[values[0], values[1]], [values[1], values[0]]];
       const matrixBound = jStat(matrixValues)[name](...parameters);
       const matrixExpected = matrixValues.map(row =>
         row.map(value => jStat[name][method](value, ...parameters))
       );
-      expect(matrixBound[method]()).toEqual(matrixExpected);
+      expect(matrixBound[method]().toArray()).toEqual(matrixExpected);
     }
     for (const method of ["mean", "median", "mode", "variance"]) {
       if (typeof jStat[name][method] !== "function") continue;
