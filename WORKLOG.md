@@ -13,7 +13,8 @@ The package is an independent ESM adapter over `@numero-uno-jpn/rstats`. It does
 
 Implemented areas include:
 
-- Callable vector/matrix facade, constructor callbacks, instance cloning, prototype identity, and common instance methods.
+- Callable vector/matrix facade, constructor callbacks, instance cloning, prototype identity, own indexed rows,
+  column-wise matrix summaries, and inference/confidence-interval instance methods.
 - Descriptive statistics and matrix/vector operations, including matrix division, row-wise dot products, norm semantics,
   mutating map/slice assignment, and vector-preserving elementwise transforms.
 - Distribution PDF/CDF/quantile functions and distribution summaries.
@@ -28,7 +29,7 @@ The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The A
 The most recent fully successful CI run before the cleanup-only commit reported:
 
 - 10 test files passed.
-- 481 tests passed.
+- 488 tests passed.
 - TypeScript typecheck passed.
 
 CI must be rerun after every subsequent code change. Do not treat queued or running workflows as successful.
