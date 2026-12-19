@@ -637,7 +637,8 @@ for (const name of distributionNames) {
       const evaluate = value => Array.isArray(value)
         ? value.map(evaluate)
         : Distribution[method](value, ...args);
-      return evaluate(x);
+      const result = evaluate(x);
+      return Array.isArray(x) ? jStat(result) : result;
     };
   }
   for (const method of ["mean", "median", "mode", "variance"]) {
