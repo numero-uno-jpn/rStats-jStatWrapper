@@ -42,6 +42,11 @@ const vectorRanks: NumericData = vectorInstance.rank();
 const vectorQuartiles = vectorInstance.quartiles();
 const matrixHistogram: NumericData = jStat(data).histogram(4);
 const vectorProduct: number | number[] = vectorInstance.product();
+const matrixInstance = jStat(data);
+const transposedInstance: JStatInstance = matrixInstance.transpose();
+const inverseInstance: JStatInstance = matrixInstance.inv();
+const determinant: number = matrixInstance.det();
+const symmetric: boolean = matrixInstance.isSymmetric();
 const sumOfSquares: number = jStat.sumsqerr([1, 2, 3]);
 const cumulative: number[] = jStat.cumsum([1, 2, 3]);
 const matrixProduct: NumericMatrix = jStat.matrixmult(data, data);
@@ -50,4 +55,4 @@ const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, determinant, symmetric];
