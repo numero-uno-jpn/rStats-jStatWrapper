@@ -81,6 +81,13 @@ describe("jStat core shape compatibility", () => {
     jStat.setRandom(Math.random);
   });
 
+  it("preserves zero-sized random matrix dimensions", () => {
+    expect(jStat.rand(2, 0)).toEqual(reference.rand(2, 0));
+    expect(jStat.rand(0, 3)).toEqual(reference.rand(0, 3));
+    expect(jStat.randn(2, 0)).toEqual([[], []]);
+    expect(jStat.randg(2, 2, 0)).toEqual([[], []]);
+  });
+
   it("supports rectangular identity matrices and random source injection", () => {
     expect(jStat.identity(2, 3)).toEqual([[1, 0, 0], [0, 1, 0]]);
     const random = vi.fn(() => 0.25);
