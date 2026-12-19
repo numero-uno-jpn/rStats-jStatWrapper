@@ -781,7 +781,7 @@ jStat.fn = {
     return sides === 1 ? p : 2 * p;
   },
   anovafscore: function() { return jStat.anovafscore(this.toArray()); },
-  anovaftest: function() {
+  anovaftes: function() {
     const groups = this.toArray();
     const n = groups.reduce((total, group) => total + group.length, 0);
     return jStat.ftest(this.anovafscore(), groups.length - 1, n - groups.length);
