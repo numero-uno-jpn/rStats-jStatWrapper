@@ -1005,7 +1005,7 @@ jStat.regress = (x,y)=>{
   const coefficients = fitDesign(x,y).coefficients;
   return x?.[INSTANCE] || y?.[INSTANCE] ? jStat(coefficients) : coefficients;
 };
-jStat.regresst = (x,y)=>{
+jStat.regresst = (x,y,sides)=>{
   const fit=fitDesign(x,y);
   const values=flat(unwrap(y));
   const fitted=fit.fittedValues;
@@ -1022,7 +1022,7 @@ jStat.regresst = (x,y)=>{
   const stats=fit.coefficients.map((coefficient,index)=>{
     const standardError=Math.sqrt(mse*Math.abs(covariance[index][index]));
     const t=Math.abs(coefficient/standardError);
-    const probability=2*R.pt(-t,n-p-1);
+    const tail=R.pt(-t,n-p-1);\n    const probability=sides===1?tail:2*tail;
     return [coefficient,standardError,t,probability];
   });
   return {
