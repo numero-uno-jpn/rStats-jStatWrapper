@@ -264,8 +264,8 @@ Object.assign(jStat, {
   },
   sumrow: x => R.sum(flat(x)),
   product: x => R.prod(flat(x)),
-  min: x => range(x)[0],
-  max: x => range(x)[1],
+  min: x => { const values = flat(x); return values.length ? range(values)[0] : undefined; },
+  max: x => { const values = flat(x); return values.length ? range(values)[1] : undefined; },
   unique: x => R.unique(flat(x)),
   mean: x => R.mean(flat(x)),
   meansqerr: x => jStat.sumsqerr(x) / flat(x).length,
@@ -279,7 +279,7 @@ Object.assign(jStat, {
     const values = R.modes(flat(x)).value;
     return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
   },
-  range: x => { const r=range(x); return r[1]-r[0]; },
+  range: x => { const values = flat(x); if (!values.length) return NaN; const r=range(values); return r[1]-r[0]; },
   variance: (x, sample = false) => jStat.sumsqerr(x) / (flat(x).length - (sample ? 1 : 0)),
   stdev: (x, sample = false) => Math.sqrt(jStat.variance(x, sample)),
   pooledvariance: groups => R.aovSummary(R.aov(groups)).table[1][2],
