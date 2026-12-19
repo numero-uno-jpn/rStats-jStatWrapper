@@ -65,6 +65,7 @@ export interface JStatFacade {
   identity(rows: number, columns?: number): NumericMatrix;
   zeros(rows: number, columns?: number): NumericMatrix;
   ones(rows: number, columns?: number): NumericMatrix;
+  rand(): number;
   rand(rows: number, columns?: number): NumericMatrix;
   setRandom(generator: () => number): void;
   randn(): number;
