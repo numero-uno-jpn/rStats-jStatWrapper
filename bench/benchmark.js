@@ -75,13 +75,6 @@ const benchmarks = [
     wrapper: () => jStat.multiply(matrixA, matrixB),
     jstat: () => legacy.multiply(matrixA, matrixB),
   },
-  {
-    name: "OLS · 80×4 design",
-    iterations: 40,
-    direct: () => R.lm(design, response, { intercept: false }).coefficients,
-    wrapper: () => jStat.models.ols(response, design).coefficients,
-    jstat: () => legacy.regress(legacy(design), legacy(response)).toArray(),
-  },
 ];
 
 console.log(`Node ${process.version}; rStats.js / jStat compatibility benchmark`);
