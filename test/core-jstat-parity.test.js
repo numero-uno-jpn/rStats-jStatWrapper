@@ -45,12 +45,18 @@ describe("core helpers against jStat 1.9.6", () => {
     ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
   ];
 
-  it("matches sliceAssign mutation semantics", () => {
+  it("matches sliceAssign mutation and return semantics", () => {
     const actual = A.map(row => row.slice());
     const expected = A.map(row => row.slice());
     expect(jStat.sliceAssign(actual, { row: { start: 1 }, col: { start: 1 } }, [[0, 0], [0, 0]])).toEqual(
       reference.sliceAssign(expected, { row: { start: 1 }, col: { start: 1 } }, [[0, 0], [0, 0]])
     );
+    const actualCell = A.map(row => row.slice());
+    const expectedCell = A.map(row => row.slice());
+    expect(jStat.sliceAssign(actualCell, { row: 1, col: 2 }, 99)).toBe(
+      reference.sliceAssign(expectedCell, { row: 1, col: 2 }, 99)
+    );
+    expect(actualCell).toEqual(expectedCell);
   });
 
   for (const [name, actual, expected] of cases) {
