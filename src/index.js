@@ -656,6 +656,17 @@ for (const name of distributionNames) {
   const parameters = instance => [instance._a, instance._b, instance._c];
   const valuesOf = value => value && typeof value.toArray === "function" ? value.toArray() : value;
   for (const method of ["pdf", "cdf", "inv"]) {
+    if (typeof Distribution[method] === "function") {
+      const scalarMethod = Distribution[method];
+      Distribution[method] = (x, ...args) => {
+        const values = valuesOf(x);
+        const evaluate = value => Array.isArray(value)
+          ? value.map(evaluate)
+          : scalarMethod(value, ...args);
+        const result = evaluate(values);
+        return Array.isArray(values) ? jStat(result) : result;
+      };
+    }
     Distribution.prototype[method] = function(x) {
       const args = parameters(this);
       if (!x && x !== 0) x = valuesOf(this.data);
