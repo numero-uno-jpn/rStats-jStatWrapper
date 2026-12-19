@@ -742,8 +742,8 @@ jStat.buildjymatrix = matrix => jStat(matrix.toArray ? matrix.toArray() : matrix
 jStat.matrixmult = (a,b)=>R.matMul(a,b);
 jStat.xtranspx = a=>R.crossprod(a);
 jStat.xtranspxinv = a=>R.solve(R.crossprod(a));
-jStat.jMatYBar = y=>R.mean(flat(y));
 const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
+jStat.jMatYBar = y=>R.mean(flat(unwrap(y)));
 const fitDesign = (x,y) => R.lm(unwrap(x),unwrap(y),{intercept:false});
 jStat.residuals = (x,y)=>fitDesign(x,y).residuals;
 jStat.regress = (x,y)=>fitDesign(x,y).coefficients;
@@ -751,7 +751,7 @@ jStat.regresst = (x,y)=>{
   const fit=fitDesign(x,y);
   return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
 };
-jStat.sst = y=>R.variance(flat(y))*(flat(y).length-1);
+jStat.sst = y=>{const values=flat(unwrap(y));return R.variance(values)*(values.length-1);};
 jStat.ssr = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.fittedValues.map(v=>(v-R.mean(flat(y)))**2));};
 jStat.sse = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.residuals.map(v=>v*v));};
 jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
