@@ -66,6 +66,16 @@ describe("linear algebra compatibility", () => {
     expect(coefficients[1]).toBeCloseTo(1, 12);
   });
 
+  it("preserves multiple right-hand-side columns in triangular and least-squares solves", () => {
+    expect(jStat.triaUpSolve([[2, 1], [0, 3]], [[5, 6], [6, 9]])).toEqual([[1.5, 1.5], [2, 3]]);
+    expect(jStat.triaLowSolve([[2, 0], [1, 3]], [[4, 6], [7, 10]])).toEqual([[2, 3], [5 / 3, 7 / 3]]);
+    const coefficients = jStat.lstsq([[1, 1], [1, 2], [1, 3]], [[3, 3], [4, 5], [5, 7]]);
+    expect(coefficients[0][0]).toBeCloseTo(2, 12);
+    expect(coefficients[0][1]).toBeCloseTo(1, 12);
+    expect(coefficients[1][0]).toBeCloseTo(1, 12);
+    expect(coefficients[1][1]).toBeCloseTo(2, 12);
+  });
+
   it("implements Jacobi, Gauss-Seidel, and SOR iterations", () => {
     const a = [[4, 1], [2, 3]];
     const b = [[6], [8]];

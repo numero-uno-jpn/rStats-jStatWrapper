@@ -12,6 +12,27 @@ describe("jStat 1.9.6 source-parity audit: core defaults", () => {
   });
 });
 
+describe("jStat 1.9.6 source-parity audit: shared slice indexing", () => {
+  it("uses identical forward and reverse index ranges for slicing and assignment", () => {
+    const data = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]];
+    expect(jStat.slice(data, {
+      row: { start: 1, end: 3 },
+      col: { start: 1, end: 4, step: 2 },
+    })).toEqual([[5, 7], [9, 11]]);
+    expect(jStat.slice(data, {
+      row: { start: 2, end: 0, step: -1 },
+      col: { start: 3, end: 0, step: -1 },
+    })).toEqual([[11, 10, 9], [7, 6, 5]]);
+
+    const assigned = data.map(row => row.slice());
+    jStat.sliceAssign(assigned, {
+      row: { start: 1, end: 3 },
+      col: { start: 0, end: 4, step: 2 },
+    }, [[10, 11], [12, 13]]);
+    expect(assigned).toEqual([[0, 1, 2, 3], [10, 5, 11, 7], [12, 9, 13, 11]]);
+  });
+});
+
 describe("jStat 1.9.6 source-parity audit: matrix cumulative operations", () => {
   it("computes cumulative sums down matrix columns by default", () => {
     expect(jStat([[1, 2], [3, 4]]).cumsum()).toEqual([[1, 4], [2, 6]]);
