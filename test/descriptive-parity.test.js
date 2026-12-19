@@ -25,9 +25,18 @@ describe("descriptive statistics parity", () => {
     expect(jStat.rank(x)).toEqual(reference.rank(x));
     expect(jStat.mode(x)).toEqual(reference.mode(x));
     expect(jStat.histogram(x, 3)).toEqual(reference.histogram(x, 3));
+    expect(jStat.histogram(x)).toEqual(reference.histogram(x));
+    expect(jStat.percentileOfScore(x, 2)).toBe(reference.percentileOfScore(x, 2));
+    expect(jStat.percentileOfScore(x, 2, "strict")).toBe(reference.percentileOfScore(x, 2, "strict"));
     expect(jStat.cumsum(x)).toEqual(reference.cumsum(x));
     expect(jStat.cumprod(x)).toEqual(reference.cumprod(x));
     expect(jStat.diff(x)).toEqual(reference.diff(x));
+  });
+
+  it("matches pooled variance and pooled standard deviation", () => {
+    const groups = [[1, 2, 3], [2, 3, 4]];
+    expect(jStat.pooledvariance(groups)).toBeCloseTo(reference.pooledvariance(groups), 12);
+    expect(jStat.pooledstdev(groups)).toBeCloseTo(reference.pooledstdev(groups), 12);
   });
 
   it("matches covariance and correlation measures", () => {
