@@ -18,11 +18,18 @@ export interface JStatInstance {
   readonly length: number;
   readonly [index: number]: number[] | number | undefined;
   toArray(): NumericData;
-  mean(): number;
-  median(): number;
-  sum(): number;
-  variance(sample?: boolean): number;
-  stdev(sample?: boolean): number;
+  mean(): number | number[];
+  median(): number | number[];
+  sum(): number | number[];
+  sumrow(): number | number[];
+  variance(sample?: boolean): number | number[];
+  stdev(sample?: boolean): number | number[];
+  zscore(value: number, sample?: boolean): number;
+  ztest(value: number, sides: 1 | 2, sample?: boolean): number;
+  tscore(value: number): number;
+  ttest(value: number, sides: 1 | 2): number;
+  normalci(value: number, alpha: number): [number, number];
+  tci(value: number, alpha: number): [number, number];
   transpose(): JStatInstance;
   map(callback: (value: number, row: number, column: number) => number): JStatInstance;
 }
