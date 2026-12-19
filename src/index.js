@@ -103,8 +103,15 @@ Object.assign(jStat, {
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
   clear: a => jStat.alter(a, () => 0),
   seq: (a, b, n, f) => {
-    const values = n <= 0 ? [] : n === 1 ? [a] : Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
-    return typeof f === "function" ? values.map(f) : values;
+    const values = [];
+    const hival = jStat.utils.calcRdx(a, b);
+    const step = (b * hival - a * hival) / ((n - 1) * hival);
+    let current = a;
+    for (let count = 0; current <= b && count < n; count++) {
+      values.push(typeof f === "function" ? f(current, count) : current);
+      current = (a * hival + step * hival * (count + 1)) / hival;
+    }
+    return values;
   },
   arange: (start, end, step = 1) => {
     if (end === undefined) { end = start; start = 0; }
