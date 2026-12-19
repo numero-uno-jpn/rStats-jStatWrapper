@@ -25,5 +25,6 @@ const interpolation: number = jStat.lagrange([0, 1], [0, 1], 0.5);
 const design: NumericMatrix = jStat.buildxmatrix([1, 2], [3, 4]);
 const crossproduct: NumericMatrix = jStat.xtranspx(data);
 const regression: number[] = jStat.regress(data, [1, 2]);
+const tukey: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2, 3], [2, 3, 4]]);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey];
