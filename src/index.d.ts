@@ -195,6 +195,13 @@ export interface JStatFacade {
   tci(mean: number, alpha: number, data: NumericVector): [number, number];
   rows(data: NumericData): number;
   cols(data: NumericData): number;
+  create(rows: number, columns: number, callback: (row: number, column: number) => number): NumericMatrix;
+  alter(data: NumericData, callback: (value: number, row: number, column: number) => number): NumericData;
+  clear(data: NumericData): NumericData;
+  copy(data: NumericData): NumericData;
+  seq(start: number, end: number, length: number, callback?: (value: number, index: number) => number): NumericVector;
+  arange(start: number, end: number, step?: number): NumericVector;
+  isSymmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
   row(data: NumericData, index: number | number[]): number[] | number[][];
   col(data: NumericMatrix, index: number | number[]): number[][];
