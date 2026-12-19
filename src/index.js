@@ -225,7 +225,7 @@ Object.assign(jStat, {
       return counts;
     }
     const breaks = Array.from({ length: bins + 1 }, (_, i) => min + (max - min) * i / bins);
-    return R.hist(values, { breaks }).counts;
+    return R.hist(values, { breaks, right: false, includeLowest: true }).counts;
   },
   covariance: (x, y) => R.cov(flat(x), flat(y)),
   corrcoeff: (x, y) => R.cor(flat(x), flat(y)),
