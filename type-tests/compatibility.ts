@@ -35,5 +35,10 @@ const errorFunction: number = jStat.erfcinv(0.5);
 const randomMatrix: NumericMatrix = jStat.rand(2, 3);
 const randomNormal: number = jStat.randn();
 const flattened: number[] = jStat.utils.toVector(data);
+const vectorInstance = jStat([1, 2, 3]);
+const vectorRanks: NumericVector = vectorInstance.rank();
+const vectorQuartiles: Array<number | undefined> = vectorInstance.quartiles();
+const matrixHistogram: NumericData = jStat(data).histogram(4);
+const vectorProduct: number | number[] = vectorInstance.product();
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct];
