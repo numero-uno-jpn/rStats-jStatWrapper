@@ -44,3 +44,32 @@ describe("distribution parameter mappings against jStat 1.9.6", () => {
     });
   }
 });
+
+describe("distribution summary mappings", () => {
+  const summaries = [
+    ["normal", "mean", [1, 2]], ["normal", "variance", [1, 2]],
+    ["studentt", "mean", [5]], ["studentt", "variance", [5]],
+    ["centralF", "mean", [8, 12]], ["centralF", "mode", [8, 12]], ["centralF", "variance", [8, 12]],
+    ["chisquare", "median", [5]], ["chisquare", "mode", [5]], ["chisquare", "variance", [5]],
+    ["beta", "mean", [2, 3]], ["beta", "median", [2, 3]], ["beta", "mode", [2, 3]], ["beta", "variance", [2, 3]],
+    ["gamma", "mean", [3, 2]], ["gamma", "mode", [3, 2]], ["gamma", "variance", [3, 2]],
+    ["exponential", "mean", [2]], ["exponential", "median", [2]], ["exponential", "variance", [2]],
+    ["weibull", "mean", [2, 3]], ["weibull", "median", [2, 3]], ["weibull", "mode", [2, 3]], ["weibull", "variance", [2, 3]],
+    ["lognormal", "mean", [0.2, 0.5]], ["lognormal", "median", [0.2, 0.5]], ["lognormal", "mode", [0.2, 0.5]], ["lognormal", "variance", [0.2, 0.5]],
+    ["poisson", "mean", [4]], ["poisson", "variance", [4]],
+    ["triangular", "mean", [0, 1, 0.3]], ["triangular", "median", [0, 1, 0.3]], ["triangular", "mode", [0, 1, 0.3]], ["triangular", "variance", [0, 1, 0.3]],
+    ["arcsine", "mean", [0, 1]], ["arcsine", "median", [0, 1]], ["arcsine", "variance", [0, 1]],
+    ["laplace", "mean", [0, 1]], ["laplace", "median", [0, 1]], ["laplace", "mode", [0, 1]], ["laplace", "variance", [0, 1]],
+    ["pareto", "mean", [1, 3]], ["pareto", "median", [1, 3]], ["pareto", "mode", [1, 3]], ["pareto", "variance", [1, 3]],
+    ["invgamma", "mean", [3, 2]], ["invgamma", "mode", [3, 2]], ["invgamma", "variance", [3, 2]],
+    ["kumaraswamy", "mean", [2, 3]], ["kumaraswamy", "median", [2, 3]], ["kumaraswamy", "mode", [2, 3]], ["kumaraswamy", "variance", [2, 3]],
+  ];
+  for (const [name, field, args] of summaries) {
+    it(`${name}.${field}`, () => {
+      const actual = jStat[name][field](...args);
+      const expected = reference[name][field](...args);
+      if (Number.isNaN(expected)) expect(Number.isNaN(actual)).toBe(true);
+      else expect(actual).toBeCloseTo(expected, 7);
+    });
+  }
+});
