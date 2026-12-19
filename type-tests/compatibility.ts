@@ -8,6 +8,11 @@ const instanceQuantiles: NumericData = instance.quantiles([0.25, 0.75], 0.5, 0.5
 const transposed: JStatInstance = instance.transpose();
 const dimensions: { rows: number; cols: number } = jStat.dimensions(data);
 const density: number = jStat.normal.pdf(0, 0, 1);
+const normalInstance = jStat.normal(0, 1);
+const instanceDensity: number | NumericData = normalInstance.pdf(0);
+const boundDensity: number | NumericData = jStat([0, 1]).normal(0, 1).pdf();
+const scalarSample: number | NumericData = normalInstance.sample!();
+const filledSample: number | NumericData = normalInstance.sample!([0, 0, 0]);
 const reduced: NumericMatrix = jStat.householder(data);
 const sliced = jStat.slice(data, { row: { start: 0 }, col: { end: 1 } });
 const histogram: number[] = jStat.histogram([1, 2, 2, 3], 2);
@@ -57,4 +62,4 @@ const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
 
-void [average, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
+void [average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
