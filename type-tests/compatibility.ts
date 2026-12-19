@@ -29,6 +29,8 @@ const tukey: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2, 3], [2, 
 const weibullCdf: number = jStat.weibull.cdf(2, 3, 4);
 const poissonSample: number[] = jStat.poisson.sample!(3, 4);
 const model: OLSResult = jStat.models.ols([1, 2], data);
+const instanceModel: OLSResult = jStat.models.ols(jStat([1, 2]), jStat(data));
+const instanceCoefficients: number[] = jStat.regress(jStat(data), jStat([1, 2]));
 const incompleteGamma: number = jStat.gammap(2, 1.5);
 const incompleteBeta: number = jStat.ibeta(0.4, 2, 3);
 const errorFunction: number = jStat.erfcinv(0.5);
@@ -48,4 +50,4 @@ const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients];
