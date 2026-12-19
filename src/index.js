@@ -25,10 +25,14 @@ const makeDist = (name, decode, hasSample = true) => {
 
 function jStat(value) {
   const data = value;
-  const instance = Object.create(jStat);
-  instance.data = data;
-  instance.length = Array.isArray(data) ? data.length : undefined;
-  return instance;
+  return new Proxy({ data, length: Array.isArray(data) ? data.length : undefined }, {
+    get(target, key) {
+      if (key in target) return target[key];
+      const member = jStat[key];
+      if (typeof member === "function") return (...args) => member(data, ...args);
+      return member;
+    },
+  });
 }
 
 Object.assign(jStat, {
