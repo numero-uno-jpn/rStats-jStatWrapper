@@ -845,7 +845,7 @@ jStat.fn = Object.assign([], {
       }
       return jStat.cumsum(this[0], fullbool);
     };
-    if (callback) { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   },
   cumprod: function(fullbool, callback) {
@@ -857,7 +857,7 @@ jStat.fn = Object.assign([], {
       }
       return jStat.cumprod(this[0], fullbool);
     };
-    if (callback) { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   },
   cols: function() { return this[0]?.length || 1; },
@@ -921,7 +921,7 @@ for (const method of vectorInstanceMethods) {
       }
       return jStat[method](this[0], ...args);
     };
-    if (callback) { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   };
 }
@@ -933,7 +933,7 @@ for (const method of ["transpose", "clear", "symmetric", "diag", "antidiag"]) {
       if (method === "clear" && this.length > 1) return this;
       return Array.isArray(result) ? jStat(result) : result;
     };
-    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   };
 }
@@ -944,7 +944,7 @@ for (const method of ["rows", "cols", "dimensions"]) {
       : method === "cols"
         ? this[0]?.length || 1
         : { rows: this.length || 1, cols: this[0]?.length || 1 };
-    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   };
 }
@@ -955,9 +955,10 @@ for (const method of ["row", "col"]) {
         const result = Array.isArray(index) ? index.map(i => this[i]) : this[index];
         return jStat(result);
       }
-      return jStat(Array.from({ length: this.length }, (_, i) => [this[i][index]]));
+      const columns = Array.isArray(index) ? index : [index];
+      return jStat(Array.from({ length: this.length }, (_, i) => columns.map(column => this[i][column])));
     };
-    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   };
 }
