@@ -61,6 +61,9 @@ const vectorQuartiles = vectorInstance.quartiles();
 const matrixHistogram: NumericData = jStat(data).histogram(4);
 const vectorProduct: number | number[] = vectorInstance.product();
 const matrixInstance = jStat(data);
+const instanceDot: number | JStatInstance = matrixInstance.dot(data);
+const instanceScalarProduct: number | JStatInstance = jStat([[3]]).multiply([[4]]);
+const instanceCellAssignment: number | JStatInstance = matrixInstance.sliceAssign({ row: 0, col: 0 }, 7);
 const transposedInstance: JStatInstance = matrixInstance.transpose();
 const inverseInstance: JStatInstance = matrixInstance.inv();
 const instanceDeterminant: number = matrixInstance.det();
@@ -120,4 +123,4 @@ const utilityIsArray: boolean = jStat.utils.isArray(data);
 const utilityPrecision: number = jStat.utils.calcRdx(1, 2);
 const utilityVector: number[] = jStat.utils.toVector(data);
 
-void [zeroBasedRange, qScoreFromSamples, qTestFromSamples, qTestFromSummary, dataZScore, dataZTest, summaryZTest, dataTScore, dataTTest, summaryTTest, squareConstructed, distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
+void [instanceDot, instanceScalarProduct, instanceCellAssignment, zeroBasedRange, qScoreFromSamples, qTestFromSamples, qTestFromSummary, dataZScore, dataZTest, summaryZTest, dataTScore, dataTTest, summaryTTest, squareConstructed, distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
