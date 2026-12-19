@@ -94,6 +94,20 @@ export interface JStatFacade {
   readonly models: {
     ols(design: NumericMatrix, response: NumericVector): OLSResult;
   };
+  readonly utils: {
+    isNumber(value: unknown): boolean;
+    isFunction(value: unknown): boolean;
+    isArray(value: unknown): boolean;
+    calcRdx(a: number, b: number): number;
+    toVector(data: NumericData): NumericVector;
+  };
+  setRandom(source: () => number): void;
+  rand(): number;
+  rand(rows: number, columns?: number): NumericMatrix;
+  randn(): number;
+  randn(rows: number, columns?: number): NumericMatrix;
+  randg(shape: number): number;
+  randg(shape: number, rows: number, columns?: number): NumericMatrix;
   gammaln(x: number): number;
   loggam(x: number): number;
   gammafn(x: number): number;
