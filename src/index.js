@@ -796,7 +796,7 @@ Object.assign(jStat, {
   },
   models:{
     ols:(y,x)=>{
-      const fit=R.lm(unwrap(x),unwrap(y),{intercept:false});
+      const fit=fitDesign(x,y);
       return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
     }
   },
