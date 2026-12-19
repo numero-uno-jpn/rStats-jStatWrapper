@@ -113,7 +113,7 @@ export interface JStatFacade {
   readonly invgamma: DistributionFacade;
   readonly kumaraswamy: DistributionFacade;
   readonly models: {
-    ols(response: NumericVector, design: NumericMatrix): OLSResult;
+    ols(response: NumericVector | JStatInstance, design: NumericMatrix | JStatInstance): OLSResult;
   };
   readonly utils: {
     isNumber(value: unknown): boolean;
@@ -260,12 +260,12 @@ export interface JStatFacade {
   xtranspxinv(data: NumericMatrix): NumericMatrix;
   aug(a: NumericMatrix, b: NumericData): NumericMatrix;
   jMatYBar(response: NumericVector): number;
-  regress(design: NumericMatrix, response: NumericVector): NumericVector;
-  regresst(design: NumericMatrix, response: NumericVector): OLSResult;
-  residuals(design: NumericMatrix, response: NumericVector): NumericVector;
-  sst(response: NumericVector): number;
-  ssr(design: NumericMatrix, response: NumericVector): number;
-  sse(design: NumericMatrix, response: NumericVector): number;
+  regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
+  regresst(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): OLSResult;
+  residuals(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
+  sst(response: NumericVector | JStatInstance): number;
+  ssr(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
+  sse(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
   [key: string]: any;
 }
 
