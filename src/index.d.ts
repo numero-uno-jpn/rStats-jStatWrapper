@@ -141,9 +141,9 @@ export interface JStatInstance {
 
 export interface DistributionInstance {
   readonly data?: JStatInstance;
-  pdf(x?: number | NumericData | JStatInstance): number | NumericData;
-  cdf(x?: number | NumericData | JStatInstance): number | NumericData;
-  inv?(p?: number | NumericData | JStatInstance): number | NumericData;
+  pdf(x?: number | NumericData | JStatInstance): number | NumericData | JStatInstance;
+  cdf(x?: number | NumericData | JStatInstance): number | NumericData | JStatInstance;
+  inv?(p?: number | NumericData | JStatInstance): number | NumericData | JStatInstance;
   sample?(target?: NumericData | JStatInstance): number | NumericData | JStatInstance;
   mean?(): number;
   median?(): number;
