@@ -995,7 +995,48 @@ jStat.jMatYBar = function(x,beta) {
   if (arguments.length > 1) return jStat(R.matMul(unwrap(x),unwrap(beta)));
   return R.mean(flat(unwrap(x)));
 };
-const fitDesign = (x,y) => R.lm(unwrap(x),unwrap(y),{intercept:false});
+const fitDesign = (x,y) => {
+  const matrix=unwrap(x);
+  const response=unwrap(y);
+  const hasIntercept=Array.isArray(matrix[0]) && matrix.every(row=>row[0]===1);
+  const predictors=hasIntercept?matrix.map(row=>row.slice(1)):matrix;
+  return R.lm(predictors,response,{intercept:hasIntercept});
+};
+jStat.regress = (x,y)=>jStat(fitDesign(x,y).coefficients);
+jStat.regresst = (x,y,sides)=>{
+  const fit=fitDesign(x,y);
+  const values=flat(unwrap(y));
+  const fitted=fit.fittedValues;
+  const residuals=fit.residuals;
+  const mean=R.mean(values);
+  const sst=R.sum(values.map(value=>(value-mean)**2));
+  const sse=R.sum(residuals.map(value=>value*value));
+  const ssr=sst-sse;
+  const dfRegression=fit.fStatistic?.numdf ?? Math.max(0,fit.rank-1);
+  const dfResidual=fit.dfResidual;
+  const msr=dfRegression>0?ssr/dfRegression:NaN;
+  const mse=fit.sigma*fit.sigma;
+  const stats=fit.coefTable.estimate.map((coefficient,index)=>{
+    const p=fit.coefTable.pValue[index]!;
+    return [coefficient,fit.coefTable.stdError[index]!,Math.abs(fit.coefTable.tValue[index]!),sides===1?p/2:p];
+  });
+  return {
+    ...fit,
+    coef:fit.coefficients,
+    R2:fit.rSquared,
+    t:{t:fit.coefTable.tValue},
+    yBar:jStat(fitted),
+    regress:jStat(fit.coefficients),
+    stats,
+    anova:{
+      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(values.length-1),
+      r2:fit.rSquared,fratio:fit.fStatistic?.value??NaN,
+      pvalue:fit.fPValue??NaN,
+      rmse:fit.sigma,
+      r2adj:fit.adjRSquared,
+    },
+  };
+};
 jStat.residuals = (x,y)=>{
   const values = unwrap(x), fitted = unwrap(y);
   if (!Array.isArray(values[0])) return jStat(values.map((value,index)=>value-fitted[index]));
