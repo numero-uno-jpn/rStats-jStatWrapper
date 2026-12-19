@@ -4,6 +4,19 @@ import jStat from "../src/index.js";
 
 const reference = createRequire(import.meta.url)("jstat").jStat;
 
+function expectNumericallyEqual(actual, expected) {
+  if (Array.isArray(expected)) {
+    expect(actual).toHaveLength(expected.length);
+    expected.forEach((value, index) => expectNumericallyEqual(actual[index], value));
+  } else if (typeof expected === "number" && Number.isNaN(expected)) {
+    expect(Number.isNaN(actual)).toBe(true);
+  } else if (typeof expected === "number") {
+    expect(actual).toBeCloseTo(expected, 7);
+  } else {
+    expect(actual).toBe(expected);
+  }
+}
+
 describe("jStat core shape compatibility", () => {
   it("preserves vector and matrix constructor shape", () => {
     const vector = jStat([1, 2, 3]);
@@ -119,6 +132,35 @@ describe("jStat core shape compatibility", () => {
     expect(actual.sumrow()).toEqual(expected.sumrow());
     expect(actual.quantiles([0.25, 0.75])).toEqual(expected.quantiles([0.25, 0.75]));
     expect(actual.percentileOfScore(2)).toEqual(expected.percentileOfScore(2));
+  });
+
+  it("matches the complete vector instance summary method set", () => {
+    const values = [1, 2, 2, 3, 4, 5];
+    const actual = jStat(values), expected = reference(values);
+    const methods = [
+      ["sum"], ["sumsqrd"], ["sumsqerr"], ["sumrow"], ["product"], ["min"], ["max"], ["unique"],
+      ["mean"], ["meansqerr"], ["geomean"], ["median"], ["diff"], ["rank"], ["mode"], ["range"],
+      ["variance"], ["variance", true], ["deviation"], ["stdev"], ["stdev", true], ["meandev"],
+      ["meddev"], ["coeffvar"], ["quartiles"], ["histogram"], ["skewness"], ["kurtosis"],
+      ["quantiles", [0.25, 0.5, 0.75]], ["percentileOfScore", 2], ["percentileOfScore", 2, "strict"],
+    ];
+    for (const [method, ...args] of methods) {
+      expectNumericallyEqual(actual[method](...args), expected[method](...args));
+    }
+  });
+
+  it("matches column-wise matrix instance summaries across vector methods", () => {
+    const matrix = [[1, 2, 3], [4, 5, 6], [2, 7, 8]];
+    const actual = jStat(matrix), expected = reference(matrix);
+    const methods = [
+      ["sum"], ["sumsqrd"], ["sumsqerr"], ["sumrow"], ["product"], ["min"], ["max"], ["unique"],
+      ["mean"], ["meansqerr"], ["geomean"], ["median"], ["diff"], ["rank"], ["mode"], ["range"],
+      ["variance"], ["stdev"], ["meandev"], ["meddev"], ["coeffvar"], ["quartiles"], ["histogram"],
+      ["skewness"], ["kurtosis"], ["quantiles", [0.25, 0.5, 0.75]], ["percentileOfScore", 3],
+    ];
+    for (const [method, ...args] of methods) {
+      expectNumericallyEqual(actual[method](...args), expected[method](...args));
+    }
   });
 
   it("supports instance inference and confidence interval helpers", () => {
