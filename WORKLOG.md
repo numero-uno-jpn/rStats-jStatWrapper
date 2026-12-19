@@ -117,6 +117,15 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - After correction, CI passed all 696 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the independent-reference scope and current test count.
 
+## Completed audit step: inverse-transform random-source boundaries
+
+- Added regression tests for an injected RNG returning exactly zero and for invalid outputs (1, negative, NaN, and Infinity).
+- The tests reproduced two defects: an exact zero reached the inverse CDF and could produce an infinite continuous sample; out-of-range values were passed through without validation.
+- Added a shared probability-source helper for all exposed inverse-transform distribution samplers. It rejects non-finite values and values outside [0, 1), and maps exactly zero to `Number.EPSILON / 2` so inverse-CDF sampling stays finite at the lower endpoint.
+- Extended the zero-endpoint test across all 16 distributions exposing a sampler. The existing scalar sampling API and injected source remain unchanged for valid interior RNG values.
+- CI passed all 702 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the RNG boundary behavior and current test count.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
