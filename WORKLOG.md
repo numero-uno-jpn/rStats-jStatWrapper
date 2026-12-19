@@ -140,6 +140,15 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` to record the corrected declaration.
 
+## Completed audit step: root-level TypeScript API inventory
+
+- Compared the 177 unique root-level public names in `test/fixtures/jstat-api.json` with `JStatFacade` declarations. Fourteen names lacked explicit declarations: `extend`, `rowa`, `cola`, `pooledvariance`, `pooledstdev`, `covariance`, `corrcoeff`, `spearmancoeff`, `stanMoment`, `pow`, `anovaftest`, `ftest`, `tukeyhsd`, and `significant`.
+- Added declarations for all missing root-level paths and compile-time examples covering their principal signatures and overloads.
+- The first typecheck found two overly broad declarations: `rowa` and `pow` returned unions too wide for matrix inputs. Replaced them with overloads matching scalar, vector, and matrix behavior.
+- Re-ran the inventory comparison: all 177 root-level names now have explicit declarations. This does not yet establish complete type coverage for nested namespaces, prototype-only methods, or every overload.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the exact declaration coverage and remaining scope.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
