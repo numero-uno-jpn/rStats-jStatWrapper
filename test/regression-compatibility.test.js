@@ -9,9 +9,9 @@ describe("regression compatibility", () => {
   const y = [3.1, 4.9, 7.2, 8.8, 11.1];
 
   it("builds the design and response matrices with jStat orientation", () => {
-    expect(jStat.buildxmatrix([1, 2, 3], [4, 5, 6])).toEqual([[1, 1, 2, 3], [1, 4, 5, 6]]);
-    expect(jStat.builddxmatrix([[1, 2], [3, 4]])).toEqual([[1, 1, 2], [1, 3, 4]]);
-    expect(jStat.buildymatrix([5, 6, 7])).toEqual([[5], [6], [7]]);
+    expect(jStat.buildxmatrix([1, 2, 3], [4, 5, 6]).toArray()).toEqual([[1, 1, 2, 3], [1, 4, 5, 6]]);
+    expect(jStat.builddxmatrix([[1, 2], [3, 4]]).toArray()).toEqual([[1, 1, 2], [1, 3, 4]]);
+    expect(jStat.buildymatrix([5, 6, 7]).toArray()).toEqual([[5], [6], [7]]);
   });
 
   it("supports jStat instance-only test helpers", () => {
@@ -34,19 +34,28 @@ describe("regression compatibility", () => {
     expect(fit.R2).toBeGreaterThan(0.99);
     expect(fit.t.t).toHaveLength(2);
     expect(jStat.regress(x, y)).toEqual(fit.coefficients);
-    expect(jStat.regress(jStat(x), jStat(y))).toEqual(fit.coefficients);
+    expect(jStat.regress(jStat(x), jStat(y)).toArray()).toEqual(fit.coefficients);
     expect(jStat.models.ols(jStat(y), jStat(x)).coefficients).toEqual(fit.coefficients);
-    expect(jStat.residuals(x, y)).toEqual(fit.residuals);
+    expect(jStat.residuals(x, y).toArray()).toEqual(fit.residuals);
     expect(jStat.sse(x, y)).toBeCloseTo(fit.residuals.reduce((sum, v) => sum + v * v, 0), 12);
     expect(jStat.ssr(x, y) + jStat.sse(x, y)).toBeCloseTo(jStat.sst(y), 10);
     expect(jStat.sst(jStat(y))).toBeCloseTo(jStat.sst(y), 12);
     expect(jStat.jMatYBar(jStat(y))).toBeCloseTo(jStat.jMatYBar(y), 12);
+    const fitted = [2.9, 5.0, 7.1, 9.0, 11.1];
+    const average = y.reduce((sum, value) => sum + value, 0) / y.length;
+    expect(jStat.jMatYBar(jStat(x), jStat([1, 2])).toArray()).toEqual([[3], [5], [7], [9], [11]]);
+    expect(jStat.residuals(y, fitted).toArray()).toEqual(y.map((value, index) => value - fitted[index]));
+    expect(jStat.sst(y, average)).toBeCloseTo(y.reduce((sum, value) => sum + (value - average) ** 2, 0), 12);
+    expect(jStat.ssr(fitted, average)).toBeCloseTo(fitted.reduce((sum, value) => sum + (value - average) ** 2, 0), 12);
+    expect(jStat.sse(y, fitted)).toBeCloseTo(y.reduce((sum, value, index) => sum + (value - fitted[index]) ** 2, 0), 12);
+    expect(jStat.regresst(x, y).anova).toBeDefined();
+    expect(jStat.regresst(x, y).stats).toHaveLength(2);
     const result = jStat.regresst(x, y);
     expect(result.coef).toEqual(fit.coefficients);
     expect(result.R2).toBeCloseTo(fit.R2, 12);
-    expect(jStat.matrixmult(x, [[1], [2]])).toEqual([[3], [5], [7], [9], [11]]);
-    expect(jStat.matrixsubtract([[3, 4]], [[1, 2]])).toEqual([[2, 2]]);
-    expect(jStat.xtranspx(x)).toEqual([[5, 15], [15, 55]]);
+    expect(jStat.matrixmult(x, [[1], [2]]).toArray()).toEqual([[3], [5], [7], [9], [11]]);
+    expect(jStat.matrixsubtract([[3, 4]], [[1, 2]]).toArray()).toEqual([[2, 2]]);
+    expect(jStat.xtranspx(x).toArray()).toEqual([[5, 15], [15, 55]]);
     expect(jStat.xtranspxinv(x)).toHaveLength(2);
   });
 });
