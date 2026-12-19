@@ -194,7 +194,7 @@ Object.assign(jStat, {
       return out;
     };
     const row = rcSlice.row, col = rcSlice.col;
-    if (typeof row === "number" && typeof col === "number") { a[row][col] = value; return a; }
+    if (typeof row === "number" && typeof col === "number") return a[row][col] = value;
     if (typeof row === "number") {
       const cols = indices(a[row].length, col || {});
       cols.forEach((j, i) => { a[row][j] = value[i]; });
