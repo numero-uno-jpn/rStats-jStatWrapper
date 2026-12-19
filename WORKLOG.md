@@ -93,6 +93,14 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 637 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This boundary-test step is verified.
 - Updated `COMPATIBILITY.md` with the precise coverage and current test count. This does not complete invalid-parameter behavior or prove all interior numerical formulas; those remain separate audit work.
 
+## Completed audit step: continuous distribution quantile round trips
+
+- Added round-trip tests for all 17 continuous distributions that expose an inverse CDF.
+- At probabilities 0.1, 0.5, and 0.9, tests verify strictly increasing quantiles and check that applying the corresponding CDF returns the original probability to six decimal places.
+- CI passed all 654 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- These are internal consistency checks between each distribution's CDF and inverse CDF; they complement, but do not replace, independent reference-value checks of the underlying formulas.
+- Updated `COMPATIBILITY.md` with the verified scope and current test count.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
