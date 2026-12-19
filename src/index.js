@@ -306,7 +306,19 @@ Object.assign(jStat, {
       values[Math.round(3 * n / 4) - 1],
     ];
   },
-  quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
+  quantiles: (x, probabilities, alphap = 3 / 8, betap = 3 / 8) => {
+    const values = flat(x).slice().sort((a, b) => a - b);
+    if (alphap === 3 / 8 && betap === 3 / 8) return R.quantile(values, probabilities, { type: 9 });
+    const n = values.length;
+    const clip = (value, minimum, maximum) => Math.max(minimum, Math.min(value, maximum));
+    return probabilities.map(probability => {
+      const m = alphap + probability * (1 - alphap - betap);
+      const aleph = n * probability + m;
+      const k = Math.floor(clip(aleph, 1, n - 1));
+      const gamma = clip(aleph - k, 0, 1);
+      return (1 - gamma) * values[k - 1] + gamma * values[k];
+    });
+  },
   percentile: (x, p, exclusive = false) => {
     const values = flat(x);
     return values.length ? R.quantile(values, p, { type: exclusive ? 6 : 7 }) : undefined;
