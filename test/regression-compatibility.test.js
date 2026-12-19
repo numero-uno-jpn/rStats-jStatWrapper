@@ -11,6 +11,14 @@ describe("regression compatibility", () => {
     expect(jStat.buildymatrix([5, 6, 7])).toEqual([[5], [6], [7]]);
   });
 
+  it("supports jStat instance-only test helpers", () => {
+    const groups = [[2, 3, 4], [4, 5, 6], [7, 8, 9]];
+    expect(jStat(groups).anovaftes()).toBeCloseTo(jStat.anovaftest(groups), 12);
+    expect(jStat(groups).oneSidedDifferenceOfProportions(0.45, 60, 0.3, 50)).toBeCloseTo(
+      jStat.fn.oneSidedDifferenceOfProportions(0.45, 60, 0.3, 50), 12
+    );
+  });
+
   it("fits the supplied jStat design matrix without adding a second intercept", () => {
     const fit = jStat.models.ols(y, x);
     expect(fit.coef).toHaveLength(2);
