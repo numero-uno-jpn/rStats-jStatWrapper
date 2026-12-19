@@ -157,6 +157,14 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` to record the nested declaration coverage. Signature precision and full type safety remain subject to further audit; the facade still has an index signature for unmodeled extension properties.
 
+## Completed audit step: remove permissive TypeScript facade index signature
+
+- The public `JStatFacade` previously ended with `[key: string]: any`, allowing misspelled or undeclared API calls to type-check and weakening the value of the API declaration audit.
+- Removed that escape hatch after verifying that all 177 root-level inventory names and all inventoried nested groups have explicit declarations.
+- Refined the one-argument `extend` overload to return `JStatFacade & T`, preserving inferred types for custom members added to the facade. Added a compile-time assertion that the custom member remains callable and typed.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` to record the stricter public typing behavior.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
