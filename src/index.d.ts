@@ -146,8 +146,22 @@ export interface JStatFacade {
   ztest(z: number, sides: 1 | 2): number;
   tscore(value: number, mean: number, sd: number, n: number): number;
   ttest(t: number, n: number, sides: 1 | 2): number;
+  buildxmatrix(...predictors: NumericVector[]): NumericMatrix;
+  builddxmatrix(predictors: NumericMatrix): NumericMatrix;
+  buildjxmatrix(predictors: NumericData | JStatInstance): NumericMatrix;
+  buildymatrix(values: NumericVector): NumericMatrix;
+  buildjymatrix(values: NumericData | JStatInstance): JStatInstance;
+  matrixmult(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
+  xtranspx(data: NumericMatrix): NumericMatrix;
+  xtranspxinv(data: NumericMatrix): NumericMatrix;
+  jMatYBar(response: NumericVector): number;
   regress(design: NumericMatrix, response: NumericVector): NumericVector;
+  regresst(design: NumericMatrix, response: NumericVector): OLSResult;
   residuals(design: NumericMatrix, response: NumericVector): NumericVector;
+  sst(response: NumericVector): number;
+  ssr(design: NumericMatrix, response: NumericVector): number;
+  sse(design: NumericMatrix, response: NumericVector): number;
+  matrixsubtract(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
   models: { ols(response: NumericVector, design: NumericMatrix): OLSResult };
   [key: string]: any;
 }
