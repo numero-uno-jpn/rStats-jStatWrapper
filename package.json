@@ -50,5 +50,6 @@
     "rstats",
     "compatibility",
     "numerical-computing"
-  ]
+  ],
+  "types": "./src/index.d.ts"
 }
