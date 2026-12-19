@@ -21,7 +21,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm test && npm run typecheck"
+    "prepublishOnly": "npm test && npm run typecheck",
+    "benchmark": "node bench/benchmark.js"
   },
   "engines": {
     "node": ">=22"
