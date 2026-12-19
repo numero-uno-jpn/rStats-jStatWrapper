@@ -36,6 +36,13 @@ describe("linear algebra compatibility", () => {
     expect(lower[0][1]).toBe(0);
   });
 
+  it("matches jStat's unpivoted LU order when a later pivot is larger", () => {
+    const a = [[1, 100], [2, 3]];
+    const [lower, upper] = jStat.lu(a);
+    expect(lower).toEqual([[1, 0], [2, 1]]);
+    expect(upper).toEqual([[1, 100], [0, -197]]);
+  });
+
   it("returns LU factors for a matrix that needs no pivoting", () => {
     const a = [[4, 1], [2, 3]];
     const [lower, upper] = jStat.lu(a);
