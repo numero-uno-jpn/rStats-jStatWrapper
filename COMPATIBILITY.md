@@ -36,6 +36,15 @@ The GitHub Actions run is the executable verification gate; a queued or running 
 - The TypeScript declarations provide useful types for common core methods, but the remaining public API needs a more complete type model.
 - Independent numerical reference tests and performance benchmarks remain to be added.
 
+## Intentional differences from jStat 1.9.6
+
+- The chi-square median uses the accurate inverse CDF rather than jStat's Wilson–Hilferty approximation.
+- The Pareto median uses the distribution's mathematical median, not jStat's incorrect `scale * shape * sqrt(2)` expression.
+- Kumaraswamy variance is calculated rather than throwing jStat's "variance not yet implemented" error.
+- `gauss_quadrature` remains unimplemented, as it is in jStat 1.9.6.
+- Random samples are generated through the configured random source using inverse-CDF sampling for supported distributions.
+  The distribution is preserved, but seeded sample sequences are not guaranteed to be bit-for-bit identical to jStat.
+
 ## Numerical policy
 
 Numerical defects in jStat are not intentionally reproduced. Where a correct result differs from jStat, the
