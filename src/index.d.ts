@@ -201,7 +201,7 @@ export interface JStatFacade {
   copy(data: NumericData): NumericData;
   seq(start: number, end: number, length: number, callback?: (value: number, index: number) => number): NumericVector;
   arange(start: number, end: number, step?: number): NumericVector;
-  isSymmetric(data: NumericMatrix): boolean;
+  symmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
   row(data: NumericData, index: number | number[]): number[] | number[][];
   col(data: NumericMatrix, index: number | number[]): number[][];
