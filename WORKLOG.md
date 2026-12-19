@@ -307,3 +307,10 @@ The source review does not make the release decision more permissive: 307 path p
 
 - Reused one row-snapshot helper for the custom array-compatible `push`, `sort`, `splice`, and `slice` methods.
 - Generated the parallel `cumsum` and `cumprod` instance methods from one implementation, retaining the same full-matrix option, callback behavior, and default column-wise orientation.
+
+
+### Separate distribution and regression adapters
+
+- Moved the 23-distribution facade, its shared constructor/prototype bridge, and distribution instance binding into `src/distributions.js`.
+- Moved the legacy regression matrix helpers, OLS compatibility result adaptation, and `jStat.models.ols` registration into `src/regression.js`.
+- Kept the main entry point responsible for constructing the facade and installing the adapters. Both modules receive the existing rStats.js functions and shared conversion helpers; they do not duplicate numerical implementations or create a second public entry point.
