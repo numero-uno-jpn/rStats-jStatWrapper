@@ -910,8 +910,8 @@ for (const method of vectorInstanceMethods) {
       const data = this.toArray();
       if (this.length > 1) {
         const fullbool = typeof args[0] === "boolean" ? args[0] : false;
-        const vectors = method === "sumrow" || fullbool ? data : jStat.transpose(data);
-        const values = vectors.map(vector => jStat[method](vector, ...args));
+        const vectors = method === "sumrow" || fullbool ? this : jStat(jStat.transpose(data));
+        const values = Array.from({ length: vectors.length }, (_, index) => jStat[method](vectors[index], ...args));
         return fullbool ? jStat[method](values.flat()) : values;
       }
       return jStat[method](this[0], ...args);
