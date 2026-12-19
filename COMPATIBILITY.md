@@ -26,6 +26,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   discrete, bounded, and noncentral distributions.
 - For all 17 continuous distributions exposing an inverse CDF, quantiles at probabilities 0.1, 0.5, and 0.9
   are checked for strict monotonicity and CDF round-trip consistency.
+- For all 23 distributions, representative valid-parameter grids check that CDF values remain finite and within
+  [0, 1], CDF values are nondecreasing, and every exposed PDF/PMF is finite and nonnegative.
 - Gamma, beta, factorial/combinatoric, and error special functions, with both jStat parity checks and independent
   mathematical reference values.
 - z/t statistics and p-value overloads, Tukey q statistics, PCA orientation, QR factorization, Runge–Kutta, natural
@@ -39,7 +41,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run (HEAD `3f8d598`) passes 654 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run (HEAD `3f8d598`) passes 677 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
