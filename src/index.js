@@ -3,9 +3,27 @@ import * as M from "@numero-uno-jpn/rstats/multivariate";
 
 const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
 const flat = (x) => { x=unwrap(x); return Array.isArray(x?.[0]) ? x.flat() : x; };
-const matrix = (x) => { x=unwrap(x); return Array.isArray(x?.[0]) ? x : [x]; };
 const isMatrix = (x) => Array.isArray(unwrap(x)?.[0]);
-const asMatrix = (x) => { x=unwrap(x); return isMatrix(x) ? x : [x]; };
+const asMatrix = x => {
+  x = unwrap(x);
+  return isMatrix(x) ? x : [x];
+};
+const sliceIndices = (length, spec = {}) => {
+  let start = spec.start || 0, end = spec.end || length, step = spec.step || 1;
+  if (start < 0) start += length;
+  if (end < 0) end += length;
+  const indices = [];
+  if (step === 0 || (start < end && step < 0) || (start > end && step > 0)) return indices;
+  if (step > 0) for (let i = start; i < end; i += step) indices.push(i);
+  else for (let i = start; i > end; i += step) indices.push(i);
+  return indices;
+};
+const solveWithMatrixRhs = (rhs, solve) => {
+  rhs = unwrap(rhs);
+  if (!Array.isArray(rhs[0])) return solve(rhs);
+  const columns = rhs[0].map((_, index) => solve(rhs.map(row => row[index])));
+  return columns[0].map((_, index) => columns.map(column => column[index]));
+};
 const map2 = (a, b, fn) => {
   a=unwrap(a); b=unwrap(b);
   if (!Array.isArray(a)) return Array.isArray(b) ? b.map(v => map2(a, v, fn)) : fn(a, b);
@@ -74,9 +92,8 @@ function iterativeLinearSolve(a, b, x, tolerance, method, omega) {
         let sum = rhs[i][k];
         for (let j = 0; j < n; j++) {
           if (j === i) continue;
-          if (method === "jacobi") sum -= a[i][j] * current[j][k];
-          else if (method === "seidel") sum -= a[i][j] * (j < i ? next[j][k] : current[j][k]);
-          else sum -= a[i][j] * (j < i ? next[j][k] : current[j][k]);
+          const previous = method === "jacobi" ? current[j][k] : (j < i ? next[j][k] : current[j][k]);
+          sum -= a[i][j] * previous;
         }
         const gaussSeidelValue = sum / a[i][i];
         next[i][k] = method === "sor" ? (1 - omega) * current[i][k] + omega * gaussSeidelValue : gaussSeidelValue;
@@ -260,16 +277,7 @@ Object.assign(jStat, {
     return out;
   },
   slice: (a, rcSlice = {}) => {
-    const take = (values, spec = {}) => {
-      let start = spec.start || 0, end = spec.end || values.length, step = spec.step || 1;
-      if (start < 0) start += values.length;
-      if (end < 0) end += values.length;
-      const out = [];
-      if (step === 0 || (start < end && step < 0) || (start > end && step > 0)) return out;
-      if (step > 0) for (let i = start; i < end; i += step) out.push(values[i]);
-      else for (let i = start; i > end; i += step) out.push(values[i]);
-      return out;
-    };
+    const take = (values, spec) => sliceIndices(values.length, spec).map(index => values[index]);
     const row = rcSlice.row, col = rcSlice.col;
     if (typeof row === "number") {
       if (typeof col === "number") return a[row][col];
@@ -279,30 +287,19 @@ Object.assign(jStat, {
     return take(a, row || {}).map(values => take(values, col || {}));
   },
   sliceAssign: (a, rcSlice, value) => {
-    const indices = (length, spec = {}) => {
-      const list = Array.from({length}, (_, i) => i);
-      let start = spec.start || 0, end = spec.end || length, step = spec.step || 1;
-      if (start < 0) start += length;
-      if (end < 0) end += length;
-      const out = [];
-      if (step === 0 || (start < end && step < 0) || (start > end && step > 0)) return out;
-      if (step > 0) for (let i=start;i<end;i+=step) out.push(list[i]);
-      else for (let i=start;i>end;i+=step) out.push(list[i]);
-      return out;
-    };
     const row = rcSlice.row, col = rcSlice.col;
     if (typeof row === "number" && typeof col === "number") return a[row][col] = value;
     if (typeof row === "number") {
-      const cols = indices(a[row].length, col || {});
+      const cols = sliceIndices(a[row].length, col || {});
       cols.forEach((j, i) => { a[row][j] = value[i]; });
       return a;
     }
     if (typeof col === "number") {
-      const rows = indices(a.length, row || {});
+      const rows = sliceIndices(a.length, row || {});
       rows.forEach((i, j) => { a[i][col] = value[j]; });
       return a;
     }
-    const rows = indices(a.length, row || {}), cols = indices(a[0].length, col || {});
+    const rows = sliceIndices(a.length, row || {}), cols = sliceIndices(a[0].length, col || {});
     const values = Array.isArray(value[0]) ? value : [value];
     rows.forEach((i, ri) => cols.forEach((j, ci) => { a[i][j] = values[ri][ci]; }));
     return a;
@@ -471,20 +468,8 @@ Object.assign(jStat, {
     const n = a.length;
     return a.map((_, i) => [...Array.from({length:n}, (_, j) => i === j ? 1 : 0), ...values[i]]);
   },
-  triaUpSolve: (a,b) => {
-    a=unwrap(a);
-    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
-    if (!matrixMode) return R.backsolve(a,rhs);
-    const columns=rhs[0].map((_,j)=>R.backsolve(a,rhs.map(row=>row[j])));
-    return columns[0].map((_,i)=>columns.map(column=>column[i]));
-  },
-  triaLowSolve: (a,b) => {
-    a=unwrap(a);
-    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
-    if (!matrixMode) return R.forwardsolve(a,rhs);
-    const columns=rhs[0].map((_,j)=>R.forwardsolve(a,rhs.map(row=>row[j])));
-    return columns[0].map((_,i)=>columns.map(column=>column[i]));
-  },
+  triaUpSolve: (a,b) => solveWithMatrixRhs(b, rhs => R.backsolve(unwrap(a), rhs)),
+  triaLowSolve: (a,b) => solveWithMatrixRhs(b, rhs => R.forwardsolve(unwrap(a), rhs)),
   lu: a => {
     a=unwrap(a);
     const n = a.length;
@@ -507,13 +492,7 @@ Object.assign(jStat, {
     return [lower, upper];
   },
   cholesky: a => R.t(R.chol(unwrap(a))),
-  lstsq: (a,b) => {
-    a=unwrap(a);
-    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
-    if (!matrixMode) return R.qrSolve(unwrap(a),rhs);
-    const columns=rhs[0].map((_,j)=>R.qrSolve(unwrap(a),rhs.map(row=>row[j])));
-    return columns[0].map((_,i)=>columns.map(column=>column[i]));
-  },
+  lstsq: (a,b) => solveWithMatrixRhs(b, rhs => R.qrSolve(unwrap(a), rhs)),
   householder: input => {
     input=unwrap(input);
     const m = input.length, n = input[0]?.length ?? 0;
@@ -1013,7 +992,6 @@ jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
 
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
-jStat.models = jStat.models;
 jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
 jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
 jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix));
