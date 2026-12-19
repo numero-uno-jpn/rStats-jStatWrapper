@@ -10,13 +10,17 @@ method in the facade does not yet mean that its full jStat contract has been ver
 ## Verified areas in this iteration
 
 - ESM default and named exports, plus compile-time checks for the core TypeScript declarations.
-- Callable vector/matrix facade behavior, including indexed rows, `length`, `toArray()`, and instance methods.
-- Core matrix shape helpers and transformations, tested against jStat 1.9.6.
+- Callable vector/matrix facade behavior, including indexed rows, `length`, `toArray()`, constructor mapping callbacks,
+  cloning, `instanceof`, and instance methods.
+- Core matrix shape helpers and transformations, including mutating `map` and `sliceAssign` behavior, tested against jStat 1.9.6.
+- Matrix division and multiplication return shapes, row-wise dot products, first-row matrix norms, and vector-preserving
+  `exp`, `log`, and `abs` results.
 - Descriptive statistics and selected probability distributions, tested by the existing parity suite.
 - z/t statistics and p-value overloads, Tukey q statistics, PCA orientation, QR factorization, Runge–Kutta, natural
   cubic spline interpolation, and Richardson extrapolation.
 - Regression matrix builders, least-squares fits, residuals, and instance-only test helpers.
-- `setRandom` injection for `rand`, `randn`, `randg`, and supported distribution samplers.
+- `setRandom` injection for `rand`, `randn`, `randg`, and every distribution sampler exposed by this wrapper.
+- Histogram defaults, strict/weak percentile ranks, pooled variance, ANOVA/F-test overloads, and both confidence-interval overloads.
 
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
@@ -27,8 +31,6 @@ The current successful GitHub Actions run passes 459 tests across 10 test files 
 
 - Full behavioral parity for every public method, including exact defaults, overloads, callback behavior, mutation behavior,
   return shapes, and edge cases.
-- jStat's custom random source controls `rand`, `randn`, and `randg`, but is not yet wired into every distribution
-  object's `sample` method.
 - Distribution parameter mappings and summary methods still need a complete audit. Do not rely on all distribution
   summary methods until that audit is complete.
 - Error behavior and edge cases require systematic tests.
@@ -43,7 +45,8 @@ The current successful GitHub Actions run passes 459 tests across 10 test files 
 - `gauss_quadrature` remains unimplemented, as it is in jStat 1.9.6.
 - Random samples are generated through the configured random source using inverse-CDF sampling for supported distributions.
   The distribution is preserved, but seeded sample sequences are not guaranteed to be bit-for-bit identical to jStat.
-- `romberg` delegates to rStats.js adaptive integration, so the numerical method differs even when the integral agrees.
+- `romberg` and `simpson` currently delegate to rStats.js adaptive integration, so their numerical methods differ
+  from the named jStat algorithms even when the integral agrees.
 
 ## Numerical policy
 
