@@ -113,8 +113,11 @@ describe("jStat 1.9.6 source-parity audit: asynchronous instance callbacks", () 
 });
 
 describe("jStat 1.9.6 source-parity audit: prototype utilities and special methods", () => {
-  it("matches rows, columns, dimensions, and shallow outer-copy semantics", () => {
+  it("retains the array-backed prototype and matches rows, columns, and dimensions", () => {
+    expect(Array.isArray(jStat.fn)).toBe(true);
     const instance = jStat([1, 2, 3]);
+    expect(instance instanceof Array).toBe(true);
+    expect(Array.isArray(instance)).toBe(false);
     expect(instance.rows()).toBe(reference([1, 2, 3]).rows());
     expect(instance.cols()).toBe(reference([1, 2, 3]).cols());
     expect(instance.dimensions()).toEqual(reference([1, 2, 3]).dimensions());
@@ -133,6 +136,8 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     const expected = reference([10, 20, 30]);
     expect(actual.row(0).toArray()).toEqual(expected.row(0).toArray());
     expect(actual.col(1).toArray()).toEqual(expected.col(1).toArray());
+    expect(actual.row([0, 2]).toArray()).toEqual(expected.row([0, 2]).toArray());
+    expect(actual.col([0, 2]).toArray()).toEqual(expected.col([0, 2]).toArray());
   });
 
   it("keeps constructor-style matrix helpers independent of the receiver", () => {
