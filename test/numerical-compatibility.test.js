@@ -27,6 +27,20 @@ describe("additional numerical compatibility", () => {
     expect(jStat.cubic_spline([0, 1, 2, 3], [0, 1, 0, 1], 1)).toBeCloseTo(1, 12);
   });
 
+  it("matches z and t statistic overloads and tails", () => {
+    const sample = [2, 3, 5, 7, 11];
+    expect(jStat.zscore(4, 3, 2)).toBeCloseTo(reference.zscore(4, 3, 2), 12);
+    expect(jStat.zscore(4, sample, false)).toBeCloseTo(reference.zscore(4, sample, false), 12);
+    expect(jStat.ztest(2, 2)).toBeCloseTo(reference.ztest(2, 2), 10);
+    expect(jStat.ztest(4, 3, 2, 1)).toBeCloseTo(reference.ztest(4, 3, 2, 1), 10);
+    expect(jStat.ztest(4, sample, 2, true)).toBeCloseTo(reference.ztest(4, sample, 2, true), 10);
+    expect(jStat.tscore(4, sample)).toBeCloseTo(reference.tscore(4, sample), 12);
+    expect(jStat.tscore(4, 3, 2, 5)).toBeCloseTo(reference.tscore(4, 3, 2, 5), 12);
+    expect(jStat.ttest(4, sample, 2)).toBeCloseTo(reference.ttest(4, sample, 2), 9);
+    expect(jStat.ttest(1.2, 12, 2)).toBeCloseTo(reference.ttest(1.2, 12, 2), 9);
+    expect(jStat.ttest(4, 3, 2, 5, 2)).toBeCloseTo(reference.ttest(4, 3, 2, 5, 2), 9);
+  });
+
   it("matches jStat's fixed-step Runge-Kutta result", () => {
     const f = (t, y) => -0.7 * y;
     expect(jStat.rungekutta(f, 0.1, 0.3, 0, 1, 4)).toBeCloseTo(reference.rungekutta(f, 0.1, 0.3, 0, 1, 4), 10);
