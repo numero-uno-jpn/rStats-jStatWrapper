@@ -44,6 +44,11 @@ CI must be rerun after every subsequent code change. Do not treat queued or runn
 
 See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat's inaccurate Pareto median, uses an accurate chi-square median, and implements Kumaraswamy variance rather than reproducing jStat's unimplemented method. Random sample sequences are not promised to match bit-for-bit when a custom random source is used.
 
+## Audit findings and corrections
+
+- The first independent API-signature review found that jStat.quantiles accepts optional Hyndman–Fan plotting-position parameters alphap and betap; the initial adapter silently ignored them. The adapter now preserves the type-9 default and evaluates the original plotting-position formula for non-default parameters. Regression tests compare both non-default parameterizations directly with jStat 1.9.6.
+- A passing API-path inventory is not evidence of full behavioral compatibility. Callable distribution constructors and their instance methods remain an explicit release-blocking audit item, as do legacy numerical helper contracts.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
