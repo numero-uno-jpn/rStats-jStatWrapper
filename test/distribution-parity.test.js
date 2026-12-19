@@ -127,8 +127,8 @@ describe("distribution summary mappings", () => {
     expect(jStat.gamma.mode(0.5, 2)).toBe(0);
     expect(jStat.weibull.mean(2, 0.5)).toBeCloseTo(4, 10);
     expect(jStat.weibull.mode(2, 0.5)).toBe(0);
-    expect(jStat.pareto.mean(1, 1)).toBe(Infinity);
-    expect(jStat.pareto.variance(1, 1)).toBe(Infinity);
+    expect(jStat.pareto.mean(2, 1)).toBe(Infinity);
+    expect(jStat.pareto.variance(2, 1)).toBe(Infinity);
     expect(jStat.invgamma.mean(2, 3)).toBeCloseTo(3, 12);
     expect(jStat.invgamma.variance(2, 3)).toBe(Infinity);
     expect(jStat.invgamma.mode(2, 3)).toBeCloseTo(1, 12);
