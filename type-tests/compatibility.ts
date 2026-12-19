@@ -10,5 +10,8 @@ const reduced: NumericMatrix = jStat.householder(data);
 const sliced = jStat.slice(data, { row: { start: 0 }, col: { end: 1 } });
 const histogram: number[] = jStat.histogram([1, 2, 2, 3], 2);
 const spline: number = jStat.cubic_spline([0, 1, 2], [0, 1, 0], 0.5);
+const mapped = jStat([1, 2, 3], value => value * 2);
+const cloned = jStat(mapped);
+const mappedInPlace = jStat.map(data, value => value + 1, true);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace];
