@@ -279,7 +279,8 @@ Object.assign(jStat, {
     const data = flat(x);
     if (!data.length) return undefined;
     const values = R.modes(data).value;
-    return values.length === 1 ? values[0] : values;
+    if (typeof values === "number" && Number.isNaN(values)) return R.unique(data).sort((a, b) => a - b);
+    return Array.isArray(values) && values.length === 1 ? values[0] : values;
   },
   range: x => { const values = flat(x); if (!values.length) return NaN; const r=range(values); return r[1]-r[0]; },
   variance: (x, sample = false) => jStat.sumsqerr(x) / (flat(x).length - (sample ? 1 : 0)),
