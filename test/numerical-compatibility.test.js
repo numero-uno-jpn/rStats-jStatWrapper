@@ -112,6 +112,13 @@ describe("additional numerical compatibility", () => {
     expect(jStat.ttest(4, 3, 2, 5, 2)).toBeCloseTo(reference.ttest(4, 3, 2, 5, 2), 9);
   });
 
+  it("matches jStat Tukey HSD pair ordering and adjusted p-values", () => {
+    const groups = [[1, 2, 3], [2, 3, 4], [4, 5, 6]];
+    const actual = jStat.tukeyhsd(groups), expected = reference.tukeyhsd(groups);
+    expect(actual.map(result => result[0])).toEqual(expected.map(result => result[0]));
+    actual.forEach((result, index) => expect(result[1]).toBeCloseTo(expected[index][1], 8));
+  });
+
   it("matches one-way ANOVA F-statistic and p-value overloads", () => {
     const groups = [[2, 3, 4], [4, 5, 6], [7, 8, 9]];
     expect(jStat.anovafscore(groups)).toBeCloseTo(reference.anovafscore(groups), 10);
