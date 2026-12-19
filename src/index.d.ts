@@ -135,9 +135,9 @@ export interface JStatInstance {
 
 export interface DistributionInstance {
   readonly data?: JStatInstance;
-  pdf(x?: number | NumericData): number | NumericData;
-  cdf(x?: number | NumericData): number | NumericData;
-  inv?(p?: number | NumericData): number | NumericData;
+  pdf(x?: number | NumericData | JStatInstance): number | NumericData;
+  cdf(x?: number | NumericData | JStatInstance): number | NumericData;
+  inv?(p?: number | NumericData | JStatInstance): number | NumericData;
   sample?(target?: NumericData | JStatInstance): number | NumericData | JStatInstance;
   mean?(): number;
   median?(): number;
@@ -363,7 +363,7 @@ export interface JStatFacade {
   anovaftest(...groups: NumericVector[]): number;
   anovaftest(f: number, df1: number, df2: number): number;
   tukeyhsd(groups: NumericMatrix): Array<[[number, number], number]>;
-  significant(p: number, alpha?: number): boolean;
+  significant(p: number, alpha: number): boolean;
   tscore(value: number, mean: number, sd: number, n: number): number;
   tscore(value: number, data: NumericVector): number;
   ttest(t: number, n: number, sides: 1 | 2): number;
