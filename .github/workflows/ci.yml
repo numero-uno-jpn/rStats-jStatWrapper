@@ -16,4 +16,3 @@ jobs:
       - run: npm run typecheck
       - run: npm pack --dry-run
       - run: node --check bench/benchmark.js
-      - run: npm run benchmark
