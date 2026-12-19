@@ -651,6 +651,12 @@ const distributionNames = [
 ];
 for (const name of distributionNames) {
   const api = jStat[name];
+  for (const method of ["pdf", "cdf", "inv"]) {
+    if (typeof api[method] === "function") {
+      const scalarMethod = api[method];
+      api[method] = (x, ...args) => Array.isArray(x) ? NaN : scalarMethod(x, ...args);
+    }
+  }
   const Distribution = function(a, b, c) {
     if (!(this instanceof Distribution)) return new Distribution(a, b, c);
     this._a = a;
@@ -976,6 +982,7 @@ jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
+const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
 jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
 jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
 jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix));
