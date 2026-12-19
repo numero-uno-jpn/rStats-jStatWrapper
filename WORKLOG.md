@@ -149,6 +149,14 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the exact declaration coverage and remaining scope.
 
+## Completed audit step: nested TypeScript API inventory
+
+- Compared nested paths in the jStat 1.9.6 fixture with the declarations: all five `jStat.utils` members, all 23 distribution facades, and all three instance-only `jStat.fn` methods are explicitly declared.
+- Added compile-time examples for the instance-only ANOVA/proportion-test methods and every utility member.
+- Re-ran the nested inventory comparison: no missing declarations were found in these groups.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` to record the nested declaration coverage. Signature precision and full type safety remain subject to further audit; the facade still has an index signature for unmodeled extension properties.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
