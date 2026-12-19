@@ -75,6 +75,16 @@ describe("additional numerical compatibility", () => {
     expect(jStat.cubic_spline(x, y, 0.5)).toBeCloseTo(0.75, 12);
   });
 
+  it("interpolates with Hermite and Lagrange methods", () => {
+    expect(jStat.hermite([0, 1], [0, 1], [1, 1], 0.5)[0]).toBeCloseTo(0.5, 10);
+    expect(jStat.lagrange([0, 1], [0, 1], 0.5)[0]).toBeCloseTo(0.5, 10);
+  });
+
+  it("integrates a polynomial with the Romberg and Simpson compatibility methods", () => {
+    expect(jStat.romberg(x => x * x, 0, 1)).toBeCloseTo(1 / 3, 8);
+    expect(jStat.simpson(x => x * x, 0, 1)).toBeCloseTo(1 / 3, 8);
+  });
+
   it("keeps jStat's explicitly unimplemented Gaussian quadrature method explicit", () => {
     expect(() => jStat.gauss_quadrature()).toThrow(/not yet implemented/);
   });
