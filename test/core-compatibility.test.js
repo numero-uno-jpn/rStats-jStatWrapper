@@ -34,6 +34,18 @@ describe("jStat core shape compatibility", () => {
     expect(jStat.cumreduce([1, 2, 3], (a, b) => a + b)).toEqual([1, 3, 6]);
   });
 
+  it("honors the injected random source for normal and gamma generators", () => {
+    const constant = () => 0.25;
+    jStat.setRandom(constant);
+    reference.setRandom(constant);
+    expect(jStat.randn()).toBeCloseTo(reference.randn(), 12);
+    expect(jStat.randn(2, 3)).toEqual(reference.randn(2, 3));
+    expect(jStat.randg(2)).toBeCloseTo(reference.randg(2), 12);
+    expect(jStat.randg(2, 2, 3)).toEqual(reference.randg(2, 2, 3));
+    jStat.setRandom(Math.random);
+    reference.setRandom(Math.random);
+  });
+
   it("supports rectangular identity matrices and random source injection", () => {
     expect(jStat.identity(2, 3)).toEqual([[1, 0, 0], [0, 1, 0]]);
     const random = vi.fn(() => 0.25);
