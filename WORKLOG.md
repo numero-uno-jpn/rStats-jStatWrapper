@@ -23,6 +23,8 @@ Implemented areas include:
 - jStat-style random-source injection for `rand`, `randn`, `randg`, and all exposed distribution samplers.
 - Core TypeScript declarations for distributions, inference, linear algebra, regression, utilities, random functions,
   and special functions, with compile-time API checks.
+- A correctness-checked local benchmark harness and manually triggered GitHub Actions workflow; benchmark results have
+  not yet been collected on a controlled machine.
 
 ## Verification
 
@@ -30,7 +32,7 @@ The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The A
 
 The most recent fully successful CI run before the cleanup-only commit reported:
 
-- 10 test files passed.
+- 11 test files passed.
 - 512 tests passed.
 - `npm pack --dry-run` passed; no npm publication was performed.
 - TypeScript typecheck passed.
@@ -44,8 +46,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
-2. Review every distribution parameterization and summary formula against independent mathematical references, not only jStat.
-3. Expand TypeScript declarations beyond the currently typed core and selected numerical/regression methods.
-4. Continue reviewing numerical edge cases and the remaining instance/prototype semantics.
-5. Add benchmark coverage for direct rStats.js calls versus wrapper calls after correctness work is stable.
-6. Do not publish to npm until the remaining audit and release checks are complete.
+2. Review remaining distribution parameterizations and summary formulas against independent mathematical references, not only jStat.
+3. Expand TypeScript declarations across the remaining public API paths.
+4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
+5. Do not publish to npm until the remaining audit and release checks are complete.
