@@ -43,6 +43,18 @@ describe("linear algebra compatibility", () => {
     expect(upper).toEqual([[1, 100], [0, -197]]);
   });
 
+  it("implements Jacobi, Gauss-Seidel, and SOR iterations", () => {
+    const a = [[4, 1], [2, 3]];
+    const b = [[6], [8]];
+    const initial = [[0], [0]];
+    for (const [method, omega] of [["gauss_jacobi"], ["gauss_seidel"], ["SOR", 1.1]]) {
+      const actual = jStat[method](a, b, initial, 1e-10, omega);
+      expect(actual).toHaveLength(2);
+      expect(actual[0][0]).toBeCloseTo(1, 8);
+      expect(actual[1][0]).toBeCloseTo(2, 8);
+    }
+  });
+
   it("returns LU factors for a matrix that needs no pivoting", () => {
     const a = [[4, 1], [2, 3]];
     const [lower, upper] = jStat.lu(a);
