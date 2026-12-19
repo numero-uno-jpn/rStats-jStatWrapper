@@ -261,7 +261,7 @@ jStat.chisquare = dist((x,df)=>R.dchisq(x,df),(x,df)=>R.pchisq(x,df),(p,df)=>R.q
   mean:df=>summary("chisq",{df},"mean"),median:df=>summary("chisq",{df},"median"),mode:df=>summary("chisq",{df},"mode"),variance:df=>2*df
 });
 jStat.beta = dist((x,a,b)=>R.dbeta(x,a,b),(x,a,b)=>R.pbeta(x,a,b),(p,a,b)=>R.qbeta(p,a,b),(n,a,b)=>R.rbeta(n,a,b),{
-  mean:(a,b)=>a/(a+b),median:(a,b)=>R.qbeta(.5,a,b),mode:(a,b)=>(a-1)/(a+b-2),variance:(a,b)=>a*b/((a+b)**2*(a+b+1))
+  mean:(a,b)=>a/(a+b),median:(a,b)=>R.qbeta(.5,a,b),mode:(a,b)=>summary("beta",{shape1:a,shape2:b},"mode"),variance:(a,b)=>a*b/((a+b)**2*(a+b+1))
 });
 jStat.gamma = dist((x,shape,scale=1)=>R.dgamma(x,shape,{scale}),(x,shape,scale=1)=>R.pgamma(x,shape,{scale}),(p,shape,scale=1)=>R.qgamma(p,shape,{scale}),(n,shape,scale=1)=>R.rgamma(n,shape,{scale}),{
   mean:(shape,scale=1)=>shape*scale,mode:(shape,scale=1)=>Math.max(0,(shape-1)*scale),variance:(shape,scale=1)=>shape*scale*scale
@@ -287,11 +287,19 @@ jStat.hypgeom = {pdf:(x,N,m,n)=>R.dhyper(x,m,N-m,n),cdf:(x,N,m,n)=>R.phyper(x,m,
 jStat.poisson = {pdf:(x,l)=>R.dpois(x,l),cdf:(x,l)=>R.ppois(x,l),mean:l=>l,variance:l=>l,sample:(n,l)=>R.rpois(n,l),sampleSmall:(n,l)=>R.rpois(n,l),sampleLarge:(n,l)=>R.rpois(n,l)};
 jStat.tukey = {cdf:(q,k,df)=>R.ptukey(q,k,df),inv:(p,k,df)=>R.qtukey(p,k,df)};
 jStat.noncentralt = {pdf:(x,df,ncp)=>R.dt(x,df,{ncp}),cdf:(x,df,ncp)=>R.pt(x,df,{ncp})};
-jStat.triangular = {pdf:(x,a,b,c)=>R.dtriang(x,{a,b,c}),cdf:(x,a,b,c)=>R.ptriang(x,{a,b,c}),inv:(p,a,b,c)=>R.qtriang(p,{a,b,c}),sample:(n,a,b,c)=>R.rtriang(n,{a,b,c}),mean:(a,b,c)=>(a+b+c)/3,mode:(_a,_b,c)=>c,variance:(a,b,c)=>(a*a+b*b+c*c-a*b-a*c-b*c)/18};
+jStat.triangular = {pdf:(x,a,b,c)=>R.dtriang(x,{a,b,c}),cdf:(x,a,b,c)=>R.ptriang(x,{a,b,c}),inv:(p,a,b,c)=>R.qtriang(p,{a,b,c}),sample:(n,a,b,c)=>R.rtriang(n,{a,b,c}),mean:(a,b,c)=>(a+b+c)/3,median:(a,b,c)=>summary("triang",{a,b,c},"median"),mode:(_a,_b,c)=>c,variance:(a,b,c)=>(a*a+b*b+c*c-a*b-a*c-b*c)/18};
 jStat.arcsine = {pdf:(x,a,b)=>R.darcsine(x,{a,b}),cdf:(x,a,b)=>R.parcsine(x,{a,b}),inv:(p,a,b)=>R.qarcsine(p,{a,b}),sample:(n,a,b)=>R.rarcsine(n,{a,b}),mean:(a,b)=>(a+b)/2,median:(a,b)=>(a+b)/2,mode:()=>NaN,variance:(a,b)=>(b-a)**2/8};
 jStat.laplace = {pdf:(x,mu=0,sigma=1)=>R.dlaplace(x,{mu,sigma}),cdf:(x,mu=0,sigma=1)=>R.plaplace(x,{mu,sigma}),mean:(mu=0)=>mu,median:(mu=0)=>mu,mode:(mu=0)=>mu,variance:(_mu=0,sigma=1)=>2*sigma*sigma,sample:(n,mu=0,sigma=1)=>R.rlaplace(n,{mu,sigma})};
 jStat.pareto = {pdf:(x,scale,shape)=>R.dpareto(x,{a:shape,b:scale}),cdf:(x,scale,shape)=>R.ppareto(x,{a:shape,b:scale}),inv:(p,scale,shape)=>R.qpareto(p,{a:shape,b:scale}),mean:(scale,shape)=>shape>1?shape*scale/(shape-1):Infinity,median:(scale,shape)=>scale*Math.pow(2,1/shape),mode:scale=>scale,variance:(scale,shape)=>shape>2?scale*scale*shape/((shape-1)**2*(shape-2)):Infinity};
-jStat.invgamma = {pdf:(x,a,b)=>R.dinvgamma(x,a,{beta:b}),cdf:(x,a,b)=>R.pinvgamma(x,a,{beta:b}),inv:(p,a,b)=>R.qinvgamma(p,a,{beta:b}),sample:(n,a,b)=>R.rinvgamma(n,a,{beta:b})};
+jStat.invgamma = {
+  pdf:(x,a,b)=>R.dinvgamma(x,a,{beta:b}),
+  cdf:(x,a,b)=>R.pinvgamma(x,a,{beta:b}),
+  inv:(p,a,b)=>R.qinvgamma(p,a,{beta:b}),
+  sample:(n,a,b)=>R.rinvgamma(n,a,{beta:b}),
+  mean:(a,b)=>summary("invgamma",{alpha:a,beta:b},"mean"),
+  mode:(a,b)=>summary("invgamma",{alpha:a,beta:b},"mode"),
+  variance:(a,b)=>summary("invgamma",{alpha:a,beta:b},"variance")
+};
 jStat.kumaraswamy = {pdf:(x,a,b)=>R.dkumar(x,a,b),cdf:(x,a,b)=>R.pkumar(x,a,b),inv:(p,a,b)=>R.qkumar(p,a,b),mean:(a,b)=>summary("kumar",{a,b},"mean"),median:(a,b)=>summary("kumar",{a,b},"median"),mode:(a,b)=>summary("kumar",{a,b},"mode"),variance:(a,b)=>summary("kumar",{a,b},"variance")};
 
 Object.assign(jStat, {
