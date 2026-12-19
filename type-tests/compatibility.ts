@@ -69,6 +69,7 @@ const sumOfSquares: number = jStat.sumsqerr([1, 2, 3]);
 const cumulative: number[] = jStat.cumsum([1, 2, 3]);
 const matrixProduct: NumericMatrix = jStat.matrixmult(data, data);
 const constructed: NumericMatrix = jStat.create(2, 2, (row, column) => row + column);
+const squareConstructed: NumericMatrix = jStat.create(2, (row, column) => row + column);
 const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
@@ -109,4 +110,4 @@ const utilityIsArray: boolean = jStat.utils.isArray(data);
 const utilityPrecision: number = jStat.utils.calcRdx(1, 2);
 const utilityVector: number[] = jStat.utils.toVector(data);
 
-void [distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
+void [squareConstructed, distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
