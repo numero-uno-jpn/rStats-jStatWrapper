@@ -126,6 +126,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 702 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the RNG boundary behavior and current test count.
 
+## Completed audit step: distribution default parameters
+
+- Added direct closed-form tests for the documented default parameters of Normal, Gamma (unit scale), Exponential (unit rate), Uniform [0,1], standard Cauchy, standard lognormal, and standard Laplace.
+- Also verified data-bound Normal, Gamma, Uniform, and Laplace instances with omitted distribution parameters, ensuring the defaults survive the constructor-to-static-method forwarding path.
+- CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the default-parameter coverage and current test count.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
