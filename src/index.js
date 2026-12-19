@@ -301,6 +301,7 @@ Object.assign(jStat, {
     const values = flat(x);
     if (bins === 0) bins = 4;
     if (!Number.isInteger(bins) || bins < 1) throw new RangeError("bins must be a positive integer");
+    if (values.length === 0) return Array(bins).fill(0);
     const [min, max] = R.range(values);
     if (min === max) {
       const counts = Array(bins).fill(0);
