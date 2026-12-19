@@ -8,6 +8,8 @@ The wrapper preserves jStat-style names and argument order where practical, whil
 
 ## Installation
 
+This package has not yet been published to npm. The following is the intended installation command after publication:
+
 ```sh
 npm install @numero-uno-jpn/rstats-jstat-wrapper @numero-uno-jpn/rstats
 ```
