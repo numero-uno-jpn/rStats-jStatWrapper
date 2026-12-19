@@ -34,6 +34,14 @@ describe("descriptive statistics parity", () => {
     expect(jStat.diff(x)).toEqual(reference.diff(x));
   });
 
+  it("matches empty-vector descriptive edge cases", () => {
+    expect(jStat.min([])).toBe(reference.min([]));
+    expect(jStat.max([])).toBe(reference.max([]));
+    expect(Number.isNaN(jStat.range([]))).toBe(Number.isNaN(reference.range([])));
+    expect(jStat.median([])).toBe(reference.median([]));
+    expect(jStat.mode([])).toBe(reference.mode([]));
+  });
+
   it("matches singleton sum-of-squares and variance edge cases", () => {
     const singleton = [7];
     expect(jStat.sumsqerr(singleton)).toBe(reference.sumsqerr(singleton));
