@@ -104,9 +104,8 @@ export interface JStatFacade {
   householder(data: NumericMatrix): NumericMatrix;
   gauss_quadrature(...args: number[]): never;
   cubic_spline(x: NumericVector, y: NumericVector, value: number): number;
-  histogram(data: NumericVector, bins?: number): NumericVector;
   slice(data: NumericMatrix, selection: SliceSpec): NumericData | number;
-  sliceAssign(data: NumericMatrix, selection: SliceSpec, value: NumericData | number): NumericMatrix;
+  sliceAssign(data: NumericMatrix, selection: SliceSpec, value: NumericData | number): NumericMatrix | number;
   richardson(xValues: NumericVector, fValues: NumericVector, x: number, step: number): NumericVector;
   rungekutta(f: (t: number, y: number) => number, step: number, end: number, start: number, initial: number, order: 2 | 4): number;
   gauss_jacobi(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number): NumericData;
