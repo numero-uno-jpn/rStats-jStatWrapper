@@ -462,8 +462,18 @@ Object.assign(jStat, {
     const n = a.length;
     return a.map((_, i) => [...Array.from({length:n}, (_, j) => i === j ? 1 : 0), ...values[i]]);
   },
-  triaUpSolve: (a,b) => R.backsolve(a,b),
-  triaLowSolve: (a,b) => R.forwardsolve(a,b),
+  triaUpSolve: (a,b) => {
+    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
+    if (!matrixMode) return R.backsolve(a,rhs);
+    const columns=rhs[0].map((_,j)=>R.backsolve(a,rhs.map(row=>row[j])));
+    return columns[0].map((_,i)=>columns.map(column=>column[i]));
+  },
+  triaLowSolve: (a,b) => {
+    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
+    if (!matrixMode) return R.forwardsolve(a,rhs);
+    const columns=rhs[0].map((_,j)=>R.forwardsolve(a,rhs.map(row=>row[j])));
+    return columns[0].map((_,i)=>columns.map(column=>column[i]));
+  },
   lu: a => {
     const n = a.length;
     if (a.some(row => row.length !== n)) throw new RangeError("lu requires a square matrix");
@@ -485,7 +495,12 @@ Object.assign(jStat, {
     return [lower, upper];
   },
   cholesky: a => R.t(R.chol(a)),
-  lstsq: (a,b) => R.qrSolve(a,flat(b)),
+  lstsq: (a,b) => {
+    const rhs=unwrap(b), matrixMode=Array.isArray(rhs[0]);
+    if (!matrixMode) return R.qrSolve(unwrap(a),rhs);
+    const columns=rhs[0].map((_,j)=>R.qrSolve(unwrap(a),rhs.map(row=>row[j])));
+    return columns[0].map((_,i)=>columns.map(column=>column[i]));
+  },
   householder: input => {
     const m = input.length, n = input[0]?.length ?? 0;
     if (m !== n) throw new RangeError("householder requires a square matrix");
