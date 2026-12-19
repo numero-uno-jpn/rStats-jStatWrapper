@@ -37,6 +37,8 @@ describe("core helpers against jStat 1.9.6", () => {
     ["arange descending", () => jStat.arange(5, 1, -1), () => reference.arange(5, 1, -1)],
     ["arange invalid direction", () => jStat.arange(1, 5, -1), () => reference.arange(1, 5, -1)],
     ["calcRdx", () => jStat.utils.calcRdx(1.2, 5.6), () => reference.utils.calcRdx(1.2, 5.6)],
+    ["calcRdx zero", () => jStat.utils.calcRdx(0, 0), () => reference.utils.calcRdx(0, 0)],
+    ["calcRdx negative", () => jStat.utils.calcRdx(-2, -5), () => reference.utils.calcRdx(-2, -5)],
     ["copy", () => jStat.copy(A), () => reference.copy(A)],
     ["slice matrix", () => jStat.slice(A, { row: { end: 2 }, col: { start: 1 } }), () => reference.slice(A, { row: { end: 2 }, col: { start: 1 } })],
     ["slice row", () => jStat.slice(A, { row: 1, col: { start: 1 } }), () => reference.slice(A, { row: 1, col: { start: 1 } })],
