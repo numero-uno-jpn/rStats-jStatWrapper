@@ -622,14 +622,46 @@ Object.assign(jStat, {
   },
 });
 jStat.fn = {
+  cols: function() { return this[0]?.length || 1; },
+  zscore: function(value, sample) { return (value - this.mean()) / this.stdev(sample); },
+  ztest: function(value, sides, sample) {
+    const z = Math.abs(this.zscore(value, sample));
+    const p = R.pnorm(-z);
+    return sides === 1 ? p : 2 * p;
+  },
+  tscore: function(value) { return (value - this.mean()) / (this.stdev(true) / Math.sqrt(this.cols())); },
+  ttest: function(value, sides) {
+    const p = R.pt(-Math.abs(this.tscore(value)), this.cols() - 1);
+    return sides === 1 ? p : 2 * p;
+  },
+  anovafscore: function() { return jStat.anovafscore(this.toArray()); },
   anovaftes: function() {
     const groups = this.toArray();
     const n = groups.reduce((total, group) => total + group.length, 0);
-    return jStat.ftest(jStat.anovafscore(groups), groups.length - 1, n - groups.length);
+    return jStat.ftest(this.anovafscore(), groups.length - 1, n - groups.length);
   },
+  normalci: function(value, alpha) { return jStat.normalci(value, alpha, this.toArray()); },
+  tci: function(value, alpha) { return jStat.tci(value, alpha, this.toArray()); },
   oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
   twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
 };
+const vectorInstanceMethods = [
+  "sum", "sumsqrd", "sumsqerr", "sumrow", "product", "min", "max", "unique", "mean",
+  "meansqerr", "geomean", "median", "diff", "rank", "mode", "range", "variance",
+  "deviation", "stdev", "pooledvariance", "pooledstdev", "meandev", "meddev",
+  "coeffvar", "quartiles", "histogram", "skewness", "kurtosis", "quantiles",
+  "percentileOfScore",
+];
+for (const method of vectorInstanceMethods) {
+  jStat.fn[method] = function(...args) {
+    const data = this.toArray();
+    if (this.length > 1) {
+      const vectors = method === "sumrow" ? data : jStat.transpose(data);
+      return vectors.map(vector => jStat[method](vector, ...args));
+    }
+    return jStat[method](this[0], ...args);
+  };
+}
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
