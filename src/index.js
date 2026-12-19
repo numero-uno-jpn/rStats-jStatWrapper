@@ -605,7 +605,15 @@ Object.assign(jStat, {
     const z=Math.abs(R.qnorm(alpha/2));
     return [mean-z*sigma/Math.sqrt(n),mean+z*sigma/Math.sqrt(n)];
   },
-  tci:(mean,alpha,x)=>{const a=flat(x),se=R.sd(a)/Math.sqrt(a.length),q=R.qt(1-alpha/2,a.length-1);return [mean-q*se,mean+q*se];},
+  tci:(mean,alpha,sdOrData,n)=>{
+    const sample = Array.isArray(sdOrData);
+    const values = sample ? flat(sdOrData) : null;
+    const size = sample ? values.length : n;
+    const sd = sample ? R.sd(values) : sdOrData;
+    const se = sd / Math.sqrt(size);
+    const critical = Math.abs(R.qt(alpha / 2, size - 1));
+    return [mean - critical * se, mean + critical * se];
+  },
   models:{
     ols:(y,x)=>{
       const fit=R.lm(x,y,{intercept:false});
