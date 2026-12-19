@@ -18,9 +18,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
 - Regression matrix builders, least-squares fits, residuals, and instance-only test helpers.
 - `setRandom` injection for `jStat.rand`.
 
-The API inventory test checks the public paths recorded for jStat 1.9.6. It deliberately excludes one low-level helper
-(`householder`) for which rStats.js has no directly equivalent public primitive. The inventory test checks API presence,
-not complete semantic parity; each method still needs behavior and edge-case tests.
+The API inventory test checks all public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
+The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
 The GitHub Actions run is the executable verification gate; a queued or running workflow is not a passing test result.
 
