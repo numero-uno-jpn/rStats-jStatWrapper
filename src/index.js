@@ -282,7 +282,10 @@ Object.assign(jStat, {
   range: x => { const values = flat(x); if (!values.length) return NaN; const r=range(values); return r[1]-r[0]; },
   variance: (x, sample = false) => jStat.sumsqerr(x) / (flat(x).length - (sample ? 1 : 0)),
   stdev: (x, sample = false) => Math.sqrt(jStat.variance(x, sample)),
-  pooledvariance: groups => R.aovSummary(R.aov(groups)).table[1][2],
+  pooledvariance: groups => {
+    const count = groups.reduce((total, group) => total + group.length, 0);
+    return R.sum(groups.map(group => jStat.sumsqerr(group))) / (count - groups.length);
+  },
   pooledstdev: groups => Math.sqrt(jStat.pooledvariance(groups)),
   deviation: (x, m = R.mean(flat(x))) => flat(x).map(v => v-m),
   meandev: x => R.meanAD(flat(x)),
