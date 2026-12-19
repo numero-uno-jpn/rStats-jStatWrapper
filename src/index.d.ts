@@ -259,7 +259,7 @@ export interface JStatFacade {
   xtranspx(data: NumericMatrix): NumericMatrix;
   xtranspxinv(data: NumericMatrix): NumericMatrix;
   aug(a: NumericMatrix, b: NumericData): NumericMatrix;
-  jMatYBar(response: NumericVector): number;
+  jMatYBar(response: NumericVector | JStatInstance): number;
   regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
   regresst(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): OLSResult;
   residuals(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
