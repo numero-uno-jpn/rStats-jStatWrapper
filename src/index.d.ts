@@ -22,7 +22,13 @@ export interface JStatInstance {
   dimensions(): { rows: number; cols: number };
   toArray(): NumericData;
   push(...items: Array<number | NumericVector>): number;
+  pop(): number | NumericVector | undefined;
+  shift(): number | NumericVector | undefined;
+  unshift(...items: Array<number | NumericVector>): number;
   sort(compareFn?: (a: number | NumericVector, b: number | NumericVector) => number): this;
+  reverse(): this;
+  forEach(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => void): void;
+  filter(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => unknown): Array<number | NumericVector>;
   splice(start: number, deleteCount?: number, ...items: Array<number | NumericVector>): Array<number | NumericVector>;
   slice(start?: number, end?: number): Array<number | NumericVector>;
   alter(callback: (value: number, row: number, column: number) => number): this;
