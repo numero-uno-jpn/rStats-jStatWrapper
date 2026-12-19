@@ -20,6 +20,7 @@ const sampleProbability = () => {
   return value === 0 ? Number.EPSILON / 2 : value;
 };
 const INSTANCE = Symbol("jStatWrapperInstance");
+const SYNC_ROWS = Symbol("jStatWrapperSyncRows");
 
 function lagrangeValues(x, y, query) {
   const min = Math.min(...x), max = Math.max(...x);
@@ -95,7 +96,17 @@ function jStat(value, ...args) {
   else if (Number.isFinite(value)) data = jStat.seq(value, ...args);
   else data = [];
   const rows = isMatrix(data) ? data : [data];
-  const target = { [INSTANCE]: true, data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
+  const target = { [INSTANCE]: true, data, length: rows.length, toArray: () => rows.length > 1 ? rows.slice() : rows[0] };
+  target[SYNC_ROWS] = nextRows => {
+    for (const key of Object.keys(target)) {
+      if (/^(0|[1-9]\d*)$/.test(key)) delete target[key];
+    }
+    rows.splice(0, rows.length, ...nextRows);
+    data = rows.length > 1 ? rows : rows[0];
+    target.data = data;
+    target.length = rows.length;
+    rows.forEach((row, index) => { target[index] = row; });
+  };
   rows.forEach((row, index) => { target[index] = row; });
   if (jStat.fn) Object.setPrototypeOf(target, jStat.fn);
   return new Proxy(target, {
@@ -175,14 +186,23 @@ Object.assign(jStat, {
     if (typeof n === "function") { f = n; n = m; }
     return Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)));
   },
-  zeros: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(0)),
-  ones: (m, n = m) => Array.from({ length: m }, () => Array(n).fill(1)),
-  rand: (n, m) => {
-    if (m === undefined) m = n;
-    const random = () => (jStat._random_fn ?? Math.random)();
-    return n === undefined ? random() : jStat.create(n, m, random);
+  zeros: (m, n) => {
+    if (!Number.isFinite(n)) n = m;
+    return Array.from({ length: m }, () => Array(n).fill(0));
   },
-  identity: (n, m = n) => Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0)),
+  ones: (m, n) => {
+    if (!Number.isFinite(n)) n = m;
+    return Array.from({ length: m }, () => Array(n).fill(1));
+  },
+  rand: (n, m) => {
+    if (!Number.isFinite(m)) m = n;
+    const random = () => (jStat._random_fn ?? Math.random)();
+    return jStat.create(n, m, random);
+  },
+  identity: (n, m) => {
+    if (!Number.isFinite(m)) m = n;
+    return Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => i === j ? 1 : 0));
+  },
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
   clear: a => jStat.alter(a, () => 0),
   seq: (a, b, n, f) => {
@@ -680,7 +700,7 @@ Object.assign(jStat, {
   },
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
   randn:(n,m)=>{
-    if(m===undefined) m=n;
+    if(!m) m=n;
     const random = () => (jStat._random_fn ?? Math.random)();
     const scalar = () => {
       let u,v,x,y,q;
@@ -693,10 +713,10 @@ Object.assign(jStat, {
       } while(q>0.27597 && (q>0.27846 || v*v>-4*Math.log(u)*u*u));
       return v/u;
     };
-    return n === undefined ? scalar() : jStat.create(n,m,scalar);
+    return n ? jStat.create(n,m,scalar) : scalar();
   },
   randg:(shape,n,m)=>{
-    if(m===undefined) m=n;
+    if(!m) m=n;
     if(!shape) shape=1;
     const random = () => (jStat._random_fn ?? Math.random)();
     const scalar = () => {
@@ -714,7 +734,7 @@ Object.assign(jStat, {
       do { u=random(); } while(u===0);
       return Math.pow(u,1/original)*a1*v;
     };
-    return n === undefined ? scalar() : jStat.create(n,m,scalar);
+    return n ? jStat.create(n,m,scalar) : scalar();
   },
   ztest:(...args)=>{
     let z, sides;
@@ -768,6 +788,56 @@ Object.assign(jStat, {
   },
 });
 jStat.fn = {
+  push: function(...items) {
+    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const length = rows.push(...items);
+    this[SYNC_ROWS](rows);
+    return length;
+  },
+  sort: function(compareFn) {
+    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    rows.sort(compareFn);
+    this[SYNC_ROWS](rows);
+    return this;
+  },
+  splice: function(...args) {
+    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    const removed = rows.splice(...args);
+    this[SYNC_ROWS](rows);
+    return removed;
+  },
+  slice: function(...args) {
+    const rows = Array.from({ length: this.length }, (_, index) => this[index]);
+    return rows.slice(...args);
+  },
+  alter: function(callback) {
+    jStat.alter(this.toArray(), callback);
+    return this;
+  },
+  cumsum: function(fullbool, callback) {
+    if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
+    const calculate = () => {
+      if (this.length > 1) {
+        const rows = fullbool === true ? this.toArray() : jStat.transpose(this.toArray());
+        return rows.map(row => jStat.cumsum(row));
+      }
+      return jStat.cumsum(this[0], fullbool);
+    };
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
+    return calculate();
+  },
+  cumprod: function(fullbool, callback) {
+    if (typeof fullbool === "function") { callback = fullbool; fullbool = false; }
+    const calculate = () => {
+      if (this.length > 1) {
+        const rows = fullbool === true ? this.toArray() : jStat.transpose(this.toArray());
+        return rows.map(row => jStat.cumprod(row));
+      }
+      return jStat.cumprod(this[0], fullbool);
+    };
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
+    return calculate();
+  },
   cols: function() { return this[0]?.length || 1; },
   zscore: function(value, sample) { return (value - this.mean()) / this.stdev(sample); },
   ztest: function(value, sides, sample) {
@@ -807,14 +877,59 @@ const vectorInstanceMethods = [
 ];
 for (const method of vectorInstanceMethods) {
   jStat.fn[method] = function(...args) {
-    const data = this.toArray();
-    if (this.length > 1) {
-      const vectors = method === "sumrow" ? data : jStat.transpose(data);
-      return vectors.map(vector => jStat[method](vector, ...args));
-    }
-    return jStat[method](this[0], ...args);
+    let callback;
+    if (typeof args[args.length - 1] === "function") callback = args.pop();
+    const calculate = () => {
+      const data = this.toArray();
+      if (this.length > 1) {
+        const fullbool = typeof args[0] === "boolean" ? args[0] : false;
+        const vectors = method === "sumrow" || fullbool ? data : jStat.transpose(data);
+        const values = vectors.map(vector => jStat[method](vector, ...args));
+        return fullbool ? jStat[method](values.flat()) : values;
+      }
+      return jStat[method](this[0], ...args);
+    };
+    if (callback) { setTimeout(() => callback.call(this, calculate())); return this; }
+    return calculate();
   };
 }
+// Core instance methods generated by jStat 1.9.6 include callback overloads.
+for (const method of ["transpose", "clear", "symmetric", "rows", "cols", "dimensions", "diag", "antidiag"]) {
+  jStat.fn[method] = function(callback) {
+    const calculate = () => {
+      const result = jStat[method](this.toArray());
+      return Array.isArray(result) ? jStat(result) : result;
+    };
+    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
+    return calculate();
+  };
+}
+for (const method of ["row", "col"]) {
+  jStat.fn[method] = function(index, callback) {
+    const calculate = () => jStat(jStat[method](this.toArray(), index));
+    if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
+    return calculate();
+  };
+}
+for (const method of ["add", "divide", "multiply", "subtract", "dot", "pow", "exp", "log", "abs", "norm", "angle"]) {
+  jStat.fn[method] = function(...args) {
+    let callback;
+    if (typeof args[args.length - 1] === "function") callback = args.pop();
+    const calculate = () => {
+      const result = jStat[method](this.toArray(), ...args);
+      return typeof result === "number" ? result : jStat(result);
+    };
+    if (callback) { setTimeout(() => callback.call(this, calculate()), 15); return this; }
+    return calculate();
+  };
+}
+for (const method of ["gammaln", "gammafn", "factorial", "factorialln"]) {
+  jStat.fn[method] = function() {
+    return jStat(jStat.map(this.toArray(), value => jStat[method](value)));
+  };
+}
+jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
+
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
