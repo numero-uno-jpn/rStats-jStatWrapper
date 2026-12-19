@@ -72,7 +72,7 @@ export interface JStatFacade {
   readonly beta: DistributionFacade;
   readonly gamma: DistributionFacade;
   mean(data: NumericData): number;
-  median(data: NumericData): number | undefined;
+  median(data: NumericData): number;
   min(data: NumericData): number | undefined;
   max(data: NumericData): number | undefined;
   range(data: NumericData): number;
