@@ -102,7 +102,7 @@ describe("distribution summary mappings", () => {
     ["laplace", "mean", [0, 1]], ["laplace", "median", [0, 1]], ["laplace", "mode", [0, 1]], ["laplace", "variance", [0, 1]],
     ["pareto", "mean", [1, 3]], ["pareto", "mode", [1, 3]], ["pareto", "variance", [1, 3]],
     ["cauchy", "median", [1, 2]], ["cauchy", "mode", [1, 2]],
-    ["uniform", "mean", [-1, 3]], ["uniform", "median", [-1, 3]], ["uniform", "mode", [-1, 3]], ["uniform", "variance", [-1, 3]],
+    ["uniform", "mean", [-1, 3]], ["uniform", "median", [-1, 3]], ["uniform", "variance", [-1, 3]],
     ["invgamma", "mean", [3, 2]], ["invgamma", "mode", [3, 2]], ["invgamma", "variance", [3, 2]],
     ["kumaraswamy", "mean", [2, 3]], ["kumaraswamy", "median", [2, 3]], ["kumaraswamy", "mode", [2, 3]],
   ];
@@ -121,7 +121,8 @@ describe("distribution summary mappings", () => {
     expect(jStat.kumaraswamy.variance(a, b)).toBeCloseTo(secondMoment - mean * mean, 12);
   });
 
-  it("represents the undefined Arcsine mode as NaN", () => {
+  it("represents non-unique Uniform and Arcsine modes as NaN", () => {
+    expect(Number.isNaN(jStat.uniform.mode(-1, 3))).toBe(true);
     expect(Number.isNaN(jStat.arcsine.mode(0, 1))).toBe(true);
   });
 
