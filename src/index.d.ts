@@ -33,7 +33,7 @@ export interface JStatInstance {
   geomean(): number | number[];
   diff(): NumericData;
   rank(): NumericData;
-  mode(): number | NumericVector | undefined;
+  mode(): number | NumericData | undefined;
   range(): number | NumericVector;
   variance(sample?: boolean): number | number[];
   deviation(mean?: number): NumericData;
