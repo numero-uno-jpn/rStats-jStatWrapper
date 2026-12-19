@@ -45,6 +45,41 @@ describe("distribution parameter mappings against jStat 1.9.6", () => {
   }
 });
 
+describe("distribution samplers and injected randomness", () => {
+  const samples = [
+    ["beta", [2, 3]],
+    ["centralF", [5, 10]],
+    ["cauchy", [0, 1]],
+    ["chisquare", [5]],
+    ["exponential", [2]],
+    ["gamma", [3, 2]],
+    ["invgamma", [3, 2]],
+    ["laplace", [0, 1]],
+    ["lognormal", [0.2, 0.5]],
+    ["normal", [1, 2]],
+    ["studentt", [5]],
+    ["weibull", [2, 3]],
+    ["uniform", [-1, 3]],
+    ["triangular", [0, 1, 0.3]],
+    ["arcsine", [0, 1]],
+  ];
+
+  it.each(samples)("%s.sample uses the injected random source", (name, parameters) => {
+    jStat.setRandom(() => 0.25);
+    const distribution = jStat[name];
+    const expected = distribution.inv(0.25, ...parameters);
+    expect(distribution.sample(3, ...parameters)).toEqual([expected, expected, expected]);
+    jStat.setRandom(Math.random);
+  });
+
+  it("uses the injected random source for all Poisson sampler variants", () => {
+    jStat.setRandom(() => 0.25);
+    expect(jStat.poisson.sample(3, 4)).toEqual([jStat.poisson.sampleSmall(4), jStat.poisson.sampleSmall(4), jStat.poisson.sampleSmall(4)]);
+    expect(jStat.poisson.sampleSmall(4)).toBe(jStat.poisson.sampleLarge(4));
+    jStat.setRandom(Math.random);
+  });
+});
+
 describe("distribution summary mappings", () => {
   const summaries = [
     ["normal", "mean", [1, 2]], ["normal", "variance", [1, 2]],
