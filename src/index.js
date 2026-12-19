@@ -746,39 +746,13 @@ Object.assign(jStat, {
   erf:x=>R.erf(x), erfc:x=>R.erfc(x), erfcinv:p=>R.erfcinv(p),
   randn:(n,m)=>{
     if(m===undefined) m=n;
-    const random = () => (jStat._random_fn ?? Math.random)();
-    const scalar = () => {
-      let u,v,x,y,q;
-      do {
-        u=random();
-        v=1.7156*(random()-0.5);
-        x=u-0.449871;
-        y=Math.abs(v)+0.386595;
-        q=x*x+y*(0.196*y-0.25472*x);
-      } while(q>0.27597 && (q>0.27846 || v*v>-4*Math.log(u)*u*u));
-      return v/u;
-    };
+    const scalar = () => R.qnorm(sampleProbability());
     return n === undefined ? scalar() : jStat.create(n,m,scalar);
   },
   randg:(shape,n,m)=>{
     if(m===undefined) m=n;
     if(!shape) shape=1;
-    const random = () => (jStat._random_fn ?? Math.random)();
-    const scalar = () => {
-      const original=shape;
-      const alpha=shape<1?shape+1:shape;
-      const a1=alpha-1/3;
-      const a2=1/Math.sqrt(9*a1);
-      let x,v,u;
-      do {
-        do { x=jStat.randn(); v=1+a2*x; } while(v<=0);
-        v=v*v*v;
-        u=random();
-      } while(u>1-0.331*Math.pow(x,4) && Math.log(u)>0.5*x*x+a1*(1-v+Math.log(v)));
-      if(alpha===original) return a1*v;
-      do { u=random(); } while(u===0);
-      return Math.pow(u,1/original)*a1*v;
-    };
+    const scalar = () => R.qgamma(sampleProbability(),shape);
     return n === undefined ? scalar() : jStat.create(n,m,scalar);
   },
   ztest:(...args)=>{
