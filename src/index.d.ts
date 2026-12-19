@@ -71,6 +71,29 @@ export interface JStatFacade {
   readonly chisquare: DistributionFacade;
   readonly beta: DistributionFacade;
   readonly gamma: DistributionFacade;
+  readonly cauchy: DistributionFacade;
+  readonly exponential: DistributionFacade;
+  readonly uniform: DistributionFacade;
+  readonly weibull: DistributionFacade;
+  readonly lognormal: DistributionFacade;
+  readonly binomial: DistributionFacade;
+  readonly negbin: DistributionFacade;
+  readonly hypgeom: DistributionFacade;
+  readonly poisson: DistributionFacade & {
+    sampleSmall?(lambda: number): number;
+    sampleLarge?(lambda: number): number;
+  };
+  readonly tukey: DistributionFacade;
+  readonly noncentralt: DistributionFacade;
+  readonly triangular: DistributionFacade;
+  readonly arcsine: DistributionFacade;
+  readonly laplace: DistributionFacade;
+  readonly pareto: DistributionFacade;
+  readonly invgamma: DistributionFacade;
+  readonly kumaraswamy: DistributionFacade;
+  readonly models: {
+    ols(design: NumericMatrix, response: NumericVector): OLSResult;
+  };
   mean(data: NumericData): number;
   median(data: NumericData): number;
   min(data: NumericData): number | undefined;
