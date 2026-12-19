@@ -200,7 +200,7 @@ describe("independent closed-form distribution references", () => {
 
   it("matches Gamma(shape=3, scale=2) closed forms", () => {
     expect(jStat.gamma.pdf(2, 3, 2)).toBeCloseTo(Math.exp(-1) / 4, 12);
-    expect(jStat.gamma.cdf(2, 3, 2)).toBeCloseTo(1 - 2 / Math.E, 12);
+    expect(jStat.gamma.cdf(2, 3, 2)).toBeCloseTo(1 - 2.5 / Math.E, 12);
   });
 
   it("matches Exponential(rate=2) closed forms", () => {
