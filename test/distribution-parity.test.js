@@ -238,10 +238,17 @@ describe("data-bound distribution method parity", () => {
 
   it.each(cases)("%s evaluates bound data using the static parameter mapping", (name, parameters, values) => {
     const bound = jStat(values)[name](...parameters);
-    for (const method of ["pdf", "cdf"]) {
+    for (const method of ["pdf", "cdf", "inv"]) {
       if (typeof jStat[name][method] !== "function") continue;
       const expected = values.map(value => jStat[name][method](value, ...parameters));
       compare(bound[method](), expected);
+
+      const matrixValues = [[values[0], values[1]], [values[1], values[0]]];
+      const matrixBound = jStat(matrixValues)[name](...parameters);
+      const matrixExpected = matrixValues.map(row =>
+        row.map(value => jStat[name][method](value, ...parameters))
+      );
+      expect(matrixBound[method]()).toEqual(matrixExpected);
     }
     for (const method of ["mean", "median", "mode", "variance"]) {
       if (typeof jStat[name][method] !== "function") continue;
