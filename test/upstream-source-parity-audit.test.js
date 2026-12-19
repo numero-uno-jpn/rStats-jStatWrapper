@@ -28,6 +28,15 @@ describe("jStat 1.9.6 source-parity audit: matrix cumulative operations", () => 
     }
   });
 
+  it("matches column-wise vector summaries for degenerate matrix orientations", () => {
+    for (const data of [[[1], [2], [3]], [[1, 2, 3]]]) {
+      for (const method of ["sum", "mean", "variance", "stdev", "min", "max"]) {
+        expect(jStat(data)[method]()).toEqual(reference(data)[method]());
+      }
+    }
+    expect(jStat([[1, 2], [3, 4]]).sum(true)).toBe(reference([[1, 2], [3, 4]]).sum(true));
+  });
+
   it("preserves row-wise cumulative behavior when fullbool is true", () => {
     expect(jStat([[1, 2], [3, 4]]).cumsum(true)).toEqual([[1, 3], [3, 7]]);
     expect(jStat([[1, 2], [3, 4]]).cumprod(true)).toEqual([[1, 2], [3, 12]]);
