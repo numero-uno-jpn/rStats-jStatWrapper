@@ -16,6 +16,27 @@ describe("jStat core shape compatibility", () => {
     expect(matrix.toArray()).toEqual([[1, 2], [3, 4]]);
   });
 
+  it("applies constructor mapping callbacks and clones existing instances", () => {
+    const vector = jStat([1, 2, 3], (value, row, column) => value + row + column);
+    expect(vector.toArray()).toEqual([1, 3, 5]);
+    const matrix = jStat([[1, 2], [3, 4]], value => value * 2);
+    expect(matrix.toArray()).toEqual([[2, 4], [6, 8]]);
+    const clone = jStat(matrix);
+    expect(clone.toArray()).toEqual(matrix.toArray());
+    expect(clone).not.toBe(matrix);
+  });
+
+  it("matches matrix map mutation semantics", () => {
+    const original = [[1, 2], [3, 4]];
+    const changed = jStat.map(original, value => value * 3, true);
+    expect(changed).toBe(original);
+    expect(original).toEqual([[3, 6], [9, 12]]);
+    const copySource = [1, 2, 3];
+    const copied = jStat.map(copySource, value => value + 1, false);
+    expect(copied).toEqual([2, 3, 4]);
+    expect(copySource).toEqual([1, 2, 3]);
+  });
+
   it("matches jStat matrix dimensions and selection shapes", () => {
     const a = [[1, 2, 3], [4, 5, 6]];
     expect(jStat.rows(a)).toBe(2);
