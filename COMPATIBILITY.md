@@ -17,6 +17,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   `exp`, `log`, and `abs` results.
 - Descriptive statistics and all inventoried distribution summary methods, including explicit tests for corrected
   Uniform and Arcsine modes, Weibull variance precision, and the intentional chi-square/Pareto/Kumaraswamy differences.
+- Gamma, beta, factorial/combinatoric, and error special functions, with both jStat parity checks and independent
+  mathematical reference values.
 - z/t statistics and p-value overloads, Tukey q statistics, PCA orientation, QR factorization, Runge–Kutta, natural
   cubic spline interpolation, and Richardson extrapolation.
 - Regression matrix builders, least-squares fits, residuals, and instance-only test helpers.
@@ -28,7 +30,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run passes 506 tests across 10 test files and the TypeScript typecheck. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run passes 512 tests across 10 test files and the TypeScript typecheck. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
