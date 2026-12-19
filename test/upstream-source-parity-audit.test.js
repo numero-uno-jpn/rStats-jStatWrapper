@@ -34,6 +34,20 @@ describe("jStat 1.9.6 source-parity audit: instance mutation and native array me
     expect(instance.toArray()).toEqual([[2, 4], [6, 8]]);
   });
 
+  it("inherits array iteration and mutation methods from the jStat prototype", () => {
+    const instance = jStat([[1], [2], [3]]);
+    const visited = [];
+    instance.forEach(row => visited.push(row[0]));
+    expect(visited).toEqual([1, 2, 3]);
+    expect(instance.filter(row => row[0] > 1)).toEqual([[2], [3]]);
+    expect(instance.map(value => value * 2).toArray()).toEqual([[2], [4], [6]]);
+    expect(instance.pop()).toEqual([3]);
+    expect(instance.unshift([0])).toBe(3);
+    expect(instance.reverse()).toBe(instance);
+    expect(instance.toArray()).toEqual([[2], [1], [0]]);
+    expect([...instance]).toEqual([[2], [1], [0]]);
+  });
+
   it("exposes native array-like slice, push, sort, and splice behavior", () => {
     const instance = jStat([[3], [1], [2]]);
     const sliced = instance.slice(1);
