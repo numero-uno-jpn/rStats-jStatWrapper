@@ -641,11 +641,6 @@ for (const name of distributionNames) {
     return target;
   };
   jStat[name] = Distribution;
-  jStat.fn[name] = function(a, b, c) {
-    const instance = Distribution(a, b, c);
-    instance.data = this;
-    return instance;
-  };
 }
 
 Object.assign(jStat, {
@@ -790,6 +785,13 @@ jStat.fn = {
   oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
   twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
 };
+for (const name of distributionNames) {
+  jStat.fn[name] = function(a, b, c) {
+    const instance = jStat[name](a, b, c);
+    instance.data = this;
+    return instance;
+  };
+}
 const vectorInstanceMethods = [
   "sum", "sumsqrd", "sumsqerr", "sumrow", "product", "min", "max", "unique", "mean",
   "meansqerr", "geomean", "median", "diff", "rank", "mode", "range", "variance",
