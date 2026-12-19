@@ -188,6 +188,9 @@ describe("callable distribution constructors and bound instances", () => {
     const matrix = [[9, 9], [9, 9]];
     expect(normal.sample(matrix)).toBe(matrix);
     expect(matrix).toEqual([[0, 0], [0, 0]]);
+    const instanceTarget = jStat([9, 9]);
+    expect(normal.sample(instanceTarget)).toBe(instanceTarget);
+    expect(instanceTarget.toArray()).toEqual([0, 0]);
     jStat.setRandom(Math.random);
   });
 
