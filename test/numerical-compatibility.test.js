@@ -50,8 +50,14 @@ describe("additional numerical compatibility", () => {
     expect(scores[0]).toHaveLength(4);
   });
 
-  it("provides natural cubic spline interpolation at knots", () => {
-    expect(jStat.cubic_spline([0, 1, 2, 3], [0, 1, 0, 1], 1)).toBeCloseTo(1, 12);
+  it("provides natural cubic spline interpolation at knots and between them", () => {
+    const x = [0, 1, 2, 3], y = [0, 1, 0, 1];
+    expect(jStat.cubic_spline(x, y, 1)).toBeCloseTo(1, 12);
+    expect(jStat.cubic_spline(x, y, 0.5)).toBeCloseTo(0.75, 12);
+  });
+
+  it("keeps jStat's explicitly unimplemented Gaussian quadrature method explicit", () => {
+    expect(() => jStat.gauss_quadrature()).toThrow(/not yet implemented/);
   });
 
   it("matches the incomplete-beta continued fraction helper", () => {
