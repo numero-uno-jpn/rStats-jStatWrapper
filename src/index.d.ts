@@ -248,8 +248,11 @@ export interface JStatFacade {
   buildymatrix(values: NumericVector): NumericMatrix;
   buildjymatrix(values: NumericData | JStatInstance): JStatInstance;
   matrixmult(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
+  matrixsubtract(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
   xtranspx(data: NumericMatrix): NumericMatrix;
   xtranspxinv(data: NumericMatrix): NumericMatrix;
+  aug(a: NumericMatrix, b: NumericData): NumericMatrix;
+  jMatYBar(response: NumericVector): number;
   jMatYBar(response: NumericVector): number;
   regress(design: NumericMatrix, response: NumericVector): NumericVector;
   regresst(design: NumericMatrix, response: NumericVector): OLSResult;
