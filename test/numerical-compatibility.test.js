@@ -78,6 +78,8 @@ describe("additional numerical compatibility", () => {
   it("interpolates with Hermite and Lagrange methods", () => {
     expect(jStat.hermite([0, 1], [0, 1], [1, 1], 0.5)).toBeCloseTo(0.5, 10);
     expect(jStat.lagrange([0, 1], [0, 1], 0.5)).toBeCloseTo(0.5, 10);
+    expect(jStat.lagrange([0, 1], [0, 1], 2)).toBeCloseTo(2, 10);
+    expect(jStat.lagrange([0, 1, 2], [0, 1, 4], [0.5, 3])).toEqual([0.25, 9]);
   });
 
   it("integrates a polynomial with the Romberg and Simpson compatibility methods", () => {
