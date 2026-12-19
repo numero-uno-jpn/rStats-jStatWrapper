@@ -70,7 +70,7 @@ Object.assign(jStat, {
     const out = asMatrix(a).map(row => ids.map(j => row[j]));
     return out;
   },
-  cola: (a, index) => Array.isArray(index) ? index.map(j => asMatrix(a).map(row => row[j])) : asMatrix(a).map(row => row[index]),
+  cola: (a, index) => jStat.col(a, index).map(row => row[0]),
   diag: a => asMatrix(a).map((r, i) => [r[i]]),
   antidiag: a => {
     const rows = asMatrix(a);
@@ -124,8 +124,54 @@ Object.assign(jStat, {
     else for (let x = start; x > end; x += step) out.push(x);
     return out;
   },
-  slice: (a, r0, r1, c0, c1) => a.slice(r0, r1).map(r => r.slice(c0, c1)),
-  sliceAssign: (a, r0, r1, c0, c1, value) => { for(let i=r0;i<r1;i++) for(let j=c0;j<c1;j++) a[i][j]=value[i-r0][j-c0]; return a; },
+  slice: (a, rcSlice = {}) => {
+    const take = (values, spec = {}) => {
+      let start = spec.start || 0, end = spec.end || values.length, step = spec.step || 1;
+      if (start < 0) start += values.length;
+      if (end < 0) end += values.length;
+      const out = [];
+      if (step === 0 || (start < end && step < 0) || (start > end && step > 0)) return out;
+      if (step > 0) for (let i = start; i < end; i += step) out.push(values[i]);
+      else for (let i = start; i > end; i += step) out.push(values[i]);
+      return out;
+    };
+    const row = rcSlice.row, col = rcSlice.col;
+    if (typeof row === "number") {
+      if (typeof col === "number") return a[row][col];
+      return take(a[row], col || {});
+    }
+    if (typeof col === "number") return take(jStat.cola(a, col), row || {});
+    return take(a, row || {}).map(values => take(values, col || {}));
+  },
+  sliceAssign: (a, rcSlice, value) => {
+    const indices = (length, spec = {}) => {
+      const list = Array.from({length}, (_, i) => i);
+      let start = spec.start || 0, end = spec.end || length, step = spec.step || 1;
+      if (start < 0) start += length;
+      if (end < 0) end += length;
+      const out = [];
+      if (step === 0 || (start < end && step < 0) || (start > end && step > 0)) return out;
+      if (step > 0) for (let i=start;i<end;i+=step) out.push(list[i]);
+      else for (let i=start;i>end;i+=step) out.push(list[i]);
+      return out;
+    };
+    const row = rcSlice.row, col = rcSlice.col;
+    if (typeof row === "number" && typeof col === "number") { a[row][col] = value; return a; }
+    if (typeof row === "number") {
+      const cols = indices(a[row].length, col || {});
+      cols.forEach((j, i) => { a[row][j] = value[i]; });
+      return a;
+    }
+    if (typeof col === "number") {
+      const rows = indices(a.length, row || {});
+      rows.forEach((i, j) => { a[i][col] = value[j]; });
+      return a;
+    }
+    const rows = indices(a.length, row || {}), cols = indices(a[0].length, col || {});
+    const values = Array.isArray(value[0]) ? value : [value];
+    rows.forEach((i, ri) => cols.forEach((j, ci) => { a[i][j] = values[ri][ci]; }));
+    return a;
+  },
   copy: a => a.map(r => Array.isArray(r) ? r.slice() : r),
   setRandom: fn => {
     if (typeof fn !== "function") throw new TypeError("fn is not a function");
