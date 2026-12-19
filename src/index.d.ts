@@ -102,7 +102,7 @@ export interface DistributionInstance {
   pdf(x?: number | NumericData): number | NumericData;
   cdf(x?: number | NumericData): number | NumericData;
   inv?(p?: number | NumericData): number | NumericData;
-  sample?(target?: NumericData): number | NumericData;
+  sample?(target?: NumericData | JStatInstance): number | NumericData | JStatInstance;
   mean?(): number;
   median?(): number;
   mode?(): number;
