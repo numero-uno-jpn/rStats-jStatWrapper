@@ -36,8 +36,20 @@ describe("core helpers against jStat 1.9.6", () => {
     ["arange invalid direction", () => jStat.arange(1, 5, -1), () => reference.arange(1, 5, -1)],
     ["calcRdx", () => jStat.utils.calcRdx(1.2, 5.6), () => reference.utils.calcRdx(1.2, 5.6)],
     ["copy", () => jStat.copy(A), () => reference.copy(A)],
+    ["slice matrix", () => jStat.slice(A, { row: { end: 2 }, col: { start: 1 } }), () => reference.slice(A, { row: { end: 2 }, col: { start: 1 } })],
+    ["slice row", () => jStat.slice(A, { row: 1, col: { start: 1 } }), () => reference.slice(A, { row: 1, col: { start: 1 } })],
+    ["slice column", () => jStat.slice(A, { row: { start: 1 }, col: 1 }), () => reference.slice(A, { row: { start: 1 }, col: 1 })],
+    ["slice cell", () => jStat.slice(A, { row: 1, col: 2 }), () => reference.slice(A, { row: 1, col: 2 })],
     ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
   ];
+
+  it("matches sliceAssign mutation semantics", () => {
+    const actual = A.map(row => row.slice());
+    const expected = A.map(row => row.slice());
+    expect(jStat.sliceAssign(actual, { row: { start: 1 }, col: { start: 1 } }, [[0, 0], [0, 0]])).toEqual(
+      reference.sliceAssign(expected, { row: { start: 1 }, col: { start: 1 } }, [[0, 0], [0, 0]])
+    );
+  });
 
   for (const [name, actual, expected] of cases) {
     it(name, () => expect(actual()).toEqual(expected()));
