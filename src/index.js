@@ -12,6 +12,7 @@ const map2 = (a, b, fn) => {
 };
 const range = x => R.range(flat(x));
 const summary = (name, p, field) => R.distSummary(name, p)[field];
+const INSTANCE = Symbol("jStatWrapperInstance");
 function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
   const n = a.length;
   if (!Array.isArray(x) || x.length !== n) throw new TypeError("initial guess must match the matrix row count");
@@ -49,11 +50,12 @@ function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
 
 function jStat(value, ...args) {
   let data;
-  if (Array.isArray(value)) data = value;
-  else if (typeof value === "number") data = jStat.seq(value, ...args);
+  if (value?.[INSTANCE]) data = value.toArray();
+  else if (Array.isArray(value)) data = typeof args[0] === "function" ? jStat.map(value, args[0]) : value;
+  else if (Number.isFinite(value)) data = jStat.seq(value, ...args);
   else data = [];
   const rows = isMatrix(data) ? data : [data];
-  const target = { data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
+  const target = { [INSTANCE]: true, data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
   return new Proxy(target, {
     get(object, key, receiver) {
       if (key in object) return object[key];
@@ -108,9 +110,13 @@ Object.assign(jStat, {
     const out = rows[0].map((_, j) => rows.map(row => row[j]));
     return out.length === 1 ? out[0] : out;
   },
-  map: (a, f) => {
-    const rows = asMatrix(a).map((r, i) => r.map((v, j) => f(v, i, j)));
-    return rows.length === 1 ? rows[0] : rows;
+  map: (a, f, toAlter = false) => {
+    const rows = asMatrix(a);
+    const out = toAlter ? rows : rows.map(row => new Array(row.length));
+    for (let i = 0; i < rows.length; i++) {
+      for (let j = 0; j < rows[i].length; j++) out[i][j] = f(rows[i][j], i, j);
+    }
+    return out.length === 1 ? out[0] : out;
   },
   cumreduce: (a, f, toAlter = false) => {
     const rows = asMatrix(a);
