@@ -277,7 +277,7 @@ Object.assign(jStat, {
     return [x, fit.sdev.map(value => value * value * n / (n - 1)), R.t(fit.loadings), R.t(fit.scores)];
   },
   gauss_quadrature: () => { throw new Error("gauss_quadrature not yet implemented"); },
-  QR: a => { const z = R.qr(a); return [R.qrQ(z), R.qrR(z)]; },
+  QR: a => { const z = R.qr(a, { tol: 0 }); return [R.qrQ(z), R.qrR(z)]; },
   gauss_jacobi: (a,b,x,_tolerance) => R.solve(a,b),
   gauss_seidel: (a,b,x,_tolerance) => R.solve(a,b),
   SOR: (a,b,x,_tolerance,_omega) => R.solve(a,b),
