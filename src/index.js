@@ -606,8 +606,10 @@ for (const name of distributionNames) {
     Distribution.prototype[method] = function(x) {
       const args = parameters(this);
       if (x === undefined && this.data !== undefined) x = valuesOf(this.data);
-      if (Array.isArray(x)) return x.map(value => Distribution[method](value, ...args));
-      return Distribution[method](x, ...args);
+      const evaluate = value => Array.isArray(value)
+        ? value.map(evaluate)
+        : Distribution[method](value, ...args);
+      return evaluate(x);
     };
   }
   for (const method of ["mean", "median", "mode", "variance"]) {
