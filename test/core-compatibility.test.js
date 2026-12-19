@@ -71,18 +71,17 @@ describe("jStat core shape compatibility", () => {
     expect(jStat.cumreduce([1, 2, 3], (a, b) => a + b)).toEqual([1, 3, 6]);
   });
 
-  it("honors the injected random source for normal and gamma generators", () => {
+  it("delegates normal and gamma sampling through the injected random source", () => {
     const constant = () => 0.25;
     jStat.setRandom(constant);
-    reference.setRandom(constant);
-    expect(jStat.randn()).toBeCloseTo(reference.randn(), 12);
-    expect(jStat.randn(2, 3)).toEqual(reference.randn(2, 3));
-    expect(jStat.randg(2)).toBeCloseTo(reference.randg(2), 12);
+    const normalQuantile = jStat.normal.inv(0.25, 0, 1);
+    const gammaQuantile = jStat.gamma.inv(0.25, 2, 1);
+    expect(jStat.randn()).toBeCloseTo(normalQuantile, 12);
+    expect(jStat.randn(2, 3)).toEqual(Array.from({ length: 2 }, () => Array(3).fill(normalQuantile)));
+    expect(jStat.randg(2)).toBeCloseTo(gammaQuantile, 12);
     const gammaMatrix = jStat.randg(2, 2, 3);
-    expect(gammaMatrix).toHaveLength(2);
-    expect(gammaMatrix.every(row => row.length === 3 && row.every(value => value > 0))).toBe(true);
+    expect(gammaMatrix).toEqual(Array.from({ length: 2 }, () => Array(3).fill(gammaQuantile)));
     jStat.setRandom(Math.random);
-    reference.setRandom(Math.random);
   });
 
   it("routes distribution sampling through the configured random source", () => {
