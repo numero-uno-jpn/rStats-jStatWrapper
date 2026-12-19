@@ -1,0 +1,36 @@
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
+
+describe("descriptive statistics parity", () => {
+  const x = [1, 2, 2, 4, 5, 7];
+  const y = [2, 1, 4, 3, 7, 8];
+
+  it("matches dispersion and location summaries", () => {
+    for (const name of ["mean", "median", "variance", "stdev", "min", "max", "range", "meandev", "meddev", "coeffvar"]) {
+      expect(jStat[name](x)).toBeCloseTo(reference[name](x), 7);
+    }
+    expect(jStat.variance(x, true)).toBeCloseTo(reference.variance(x, true), 12);
+    expect(jStat.stdev(x, true)).toBeCloseTo(reference.stdev(x, true), 12);
+    expect(jStat.quartiles(x)).toEqual(reference.quartiles(x));
+    expect(jStat.quantiles(x, [0.25, 0.5, 0.75])).toEqual(reference.quantiles(x, [0.25, 0.5, 0.75]));
+    expect(jStat.percentile(x, 0.5)).toBeCloseTo(reference.percentile(x, 0.5), 12);
+  });
+
+  it("matches ranks, modes, histograms, and cumulative operations", () => {
+    expect(jStat.rank(x)).toEqual(reference.rank(x));
+    expect(jStat.mode(x)).toEqual(reference.mode(x));
+    expect(jStat.histogram(x, 3)).toEqual(reference.histogram(x, 3));
+    expect(jStat.cumsum(x)).toEqual(reference.cumsum(x));
+    expect(jStat.cumprod(x)).toEqual(reference.cumprod(x));
+    expect(jStat.diff(x)).toEqual(reference.diff(x));
+  });
+
+  it("matches covariance and correlation measures", () => {
+    expect(jStat.covariance(x, y)).toBeCloseTo(reference.covariance(x, y), 12);
+    expect(jStat.corrcoeff(x, y)).toBeCloseTo(reference.corrcoeff(x, y), 12);
+    expect(jStat.spearmancoeff(x, y)).toBeCloseTo(reference.spearmancoeff(x, y), 12);
+  });
+});
