@@ -54,7 +54,6 @@ describe("distribution samplers and injected randomness", () => {
     ["exponential", [2]],
     ["gamma", [3, 2]],
     ["invgamma", [3, 2]],
-    ["laplace", [0, 1]],
     ["lognormal", [0.2, 0.5]],
     ["normal", [1, 2]],
     ["studentt", [5]],
@@ -69,6 +68,12 @@ describe("distribution samplers and injected randomness", () => {
     const distribution = jStat[name];
     const expected = distribution.inv(0.25, ...parameters);
     expect(distribution.sample(3, ...parameters)).toEqual([expected, expected, expected]);
+    jStat.setRandom(Math.random);
+  });
+
+  it("uses the injected random source for Laplace sampling", () => {
+    jStat.setRandom(() => 0.25);
+    expect(jStat.laplace.sample(3, 0, 1)).toEqual(Array(3).fill(-Math.log(2)));
     jStat.setRandom(Math.random);
   });
 
