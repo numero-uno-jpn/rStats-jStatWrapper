@@ -540,7 +540,7 @@ Object.assign(jStat, {
     const data = flat(meanOrData);
     return (value - R.mean(data)) / jStat.stdev(data, Boolean(sdOrSample));
   },
-  significant: (p,alpha=0.05) => p<alpha,
+  significant: (p,alpha) => p<alpha,
 });
 
 const dist = (pdf, cdf, inv, sample, fields) => ({
@@ -632,7 +632,8 @@ for (const name of distributionNames) {
   for (const method of ["pdf", "cdf", "inv"]) {
     Distribution.prototype[method] = function(x) {
       const args = parameters(this);
-      if (x === undefined && this.data !== undefined) x = valuesOf(this.data);
+      if (!x && x !== 0) x = valuesOf(this.data);
+      if (x?.[INSTANCE]) x = valuesOf(x);
       const evaluate = value => Array.isArray(value)
         ? value.map(evaluate)
         : Distribution[method](value, ...args);
@@ -858,8 +859,18 @@ jStat.fn = {
   },
   normalci: function(value, alpha) { return jStat.normalci(value, alpha, this.toArray()); },
   tci: function(value, alpha) { return jStat.tci(value, alpha, this.toArray()); },
-  oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
-  twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
+  oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>{
+    if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
+      throw new Error("Proportions should be greater than 0 and less than 1");
+    }
+    return R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue;
+  },
+  twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>{
+    if (p1 > 1 || p2 > 1 || p1 <= 0 || p2 <= 0) {
+      throw new Error("Proportions should be greater than 0 and less than 1");
+    }
+    return R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue;
+  },
 };
 for (const name of distributionNames) {
   jStat.fn[name] = function(a, b, c) {
