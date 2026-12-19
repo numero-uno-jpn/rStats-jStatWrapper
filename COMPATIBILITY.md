@@ -20,6 +20,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   through one-argument `extend` retain their inferred types.
 - The overloaded `row` helper now has distinct scalar, vector, and matrix return types for numeric and index-array
   selections, matching its runtime shape behavior.
+- The public `jStat.fn` prototype is typed from known `JStatInstance` members (plus its constructor), rather than
+  exposing an unrestricted `any`-valued method record.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
