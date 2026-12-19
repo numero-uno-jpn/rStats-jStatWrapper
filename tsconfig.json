@@ -9,5 +9,10 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.js", "src/**/*.d.ts", "test/**/*.js"]
+  "include": [
+    "src/**/*.js",
+    "src/**/*.d.ts",
+    "test/**/*.js",
+    "type-tests/**/*.ts"
+  ]
 }
