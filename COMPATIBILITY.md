@@ -4,7 +4,7 @@ The target is the public API of **jStat 1.9.6**. The canonical API inventory and
 [rStats.js](https://github.com/numero-uno-jpn/rStats.js/blob/main/test/fixtures/jstat-api.json) and
 [its jStat migration guide](https://github.com/numero-uno-jpn/rStats.js/blob/main/docs/migrating-from-jstat.md).
 
-**Pre-release status:** all 307 inventoried public API paths are represented. The current suite contains 784 tests across 16 files; TypeScript checking, package packing, clean-install smoke testing, and benchmark correctness checks have passed. The implementation has also been reviewed against the pinned jStat 1.9.6 source commit. This is substantial verification, but it is not a claim of complete drop-in behavioral parity. See [SOURCE_AUDIT.md](./SOURCE_AUDIT.md) for the source-level audit.
+**0.1.0 release assessment:** suitable for an initial public preview, with the limitations below clearly disclosed. All 307 inventoried public API paths are represented. The suite contains 784 tests across 16 files; TypeScript checking, package packing, clean-install smoke testing, and benchmark correctness checks have passed. The implementation has also been reviewed against the pinned jStat 1.9.6 source commit. This is not a claim of complete drop-in behavioral parity. See [SOURCE_AUDIT.md](./SOURCE_AUDIT.md) for the source-level audit.
 
 ## Verified areas
 
@@ -39,14 +39,14 @@ A correctness-checked run on a GitHub-hosted runner (2026-12-19; Node v22.24.0; 
 
 This is one cloud-runner observation over three operations, not a representative multi-machine benchmark. It does not measure the user's own hardware and must not be generalized to other workloads.
 
-## Known limitations and release blockers
+## Known limitations
 
-- The API inventory checks that all 307 paths exist; it does not establish complete semantic parity for every overload, callback, mutation mode, malformed input, and edge case.
+- The API inventory checks that all 307 paths exist; it does not establish complete semantic parity for every overload, callback, mutation mode, malformed input, and edge case. Users should treat 0.1.x as an early compatibility release and validate their own usage.
 - Independent numerical references cover 21 representative cases, not every distribution formula or every summary statistic. Probability invariants and CDF/quantile round trips are complementary checks, not independent proofs of all formulas.
 - Only selected invalid-parameter and out-of-range probability cases have been exercised. Parameter-domain behavior is not exhaustive.
 - Performance has been measured on one GitHub-hosted machine for only three workloads. The large mean and matrix-multiplication differences versus jStat primarily point to rStats.js core performance and require separate investigation.
 - `gauss_quadrature` remains unimplemented, as it is in jStat 1.9.6. `romberg` and `simpson` currently delegate to rStats.js adaptive integration, so the numerical method differs from the legacy algorithm even when the integral agrees.
-- The package remains unpublished. The current audit decision is **NO-GO for npm publication** until the behavioral, independent-numerics, and multi-machine benchmark gaps above have been addressed.
+- The current audit decision is **GO for a public 0.1.0 preview**, not for a claim of complete jStat drop-in parity or a 1.0.0 stability commitment. Further behavioral and independent-numerics coverage, and broader benchmarking, should continue after the initial release.
 
 ## Intentional differences from jStat 1.9.6
 

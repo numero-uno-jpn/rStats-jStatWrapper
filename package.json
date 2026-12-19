@@ -16,7 +16,8 @@
     "src",
     "README.md",
     "COMPATIBILITY.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "test": "vitest run",
@@ -51,5 +52,8 @@
     "compatibility",
     "numerical-computing"
   ],
-  "types": "./src/index.d.ts"
+  "types": "./src/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
 }

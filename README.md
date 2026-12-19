@@ -4,11 +4,11 @@ A compatibility facade for applications migrating from **jStat 1.9.6** to **rSta
 
 The wrapper preserves jStat-style names and argument order where practical, while delegating statistical calculations to rStats.js. It is not a fork of jStat and does not copy its numerical implementation.
 
-> Status: pre-release compatibility layer. All 307 inventoried public API paths are represented; 784 automated tests across 16 files, TypeScript checks, package dry-run, and clean-install smoke tests pass. Full behavioral parity is not claimed. See [COMPATIBILITY.md](./COMPATIBILITY.md) for verified scope, known differences, and release blockers. This package has not been published to npm.
+> Status: initial 0.1.x public-preview candidate. All 307 inventoried public API paths are represented; 784 automated tests across 16 files, TypeScript checks, package dry-run, and clean-install smoke tests pass. Full behavioral parity is not claimed. See [COMPATIBILITY.md](./COMPATIBILITY.md) for verified scope and known differences. npm publication is the remaining release operation.
 
 ## Installation
 
-This package has not yet been published to npm. The following is the intended installation command after publication:
+After the initial npm publication, install with:
 
 ```sh
 npm install @numero-uno-jpn/rstats-jstat-wrapper @numero-uno-jpn/rstats

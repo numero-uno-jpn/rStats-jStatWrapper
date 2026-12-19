@@ -314,3 +314,11 @@ The source review does not make the release decision more permissive: 307 path p
 - Moved the 23-distribution facade, its shared constructor/prototype bridge, and distribution instance binding into `src/distributions.js`.
 - Moved the legacy regression matrix helpers, OLS compatibility result adaptation, and `jStat.models.ols` registration into `src/regression.js`.
 - Kept the main entry point responsible for constructing the facade and installing the adapters. Both modules receive the existing rStats.js functions and shared conversion helpers; they do not duplicate numerical implementations or create a second public entry point.
+
+
+## npm 0.1.0 publication preparation (2026-12-19)
+
+- Reassessed the remaining coverage and benchmark gaps as limitations to disclose, not reasons to block an explicitly early 0.1.x public preview. Do not describe this release as complete jStat drop-in parity or a 1.0.0 stability commitment.
+- Added the jStat 1.9.6 MIT copyright and permission notice for compatibility code derived from the upstream implementation.
+- Added that notice to the npm package allowlist and configured scoped publication as public in `publishConfig`.
+- Updated README and compatibility status to describe the intended initial public-preview release. Actual npm publication still requires the maintainer's npm authentication.
