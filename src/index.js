@@ -276,8 +276,10 @@ Object.assign(jStat, {
   diff: x => R.diff(flat(x)),
   rank: x => R.rank(flat(x)),
   mode: x => {
-    const values = R.modes(flat(x)).value;
-    return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
+    const data = flat(x);
+    if (!data.length) return NaN;
+    const values = R.modes(data).value;
+    return values.length === 1 ? values[0] : values;
   },
   range: x => { const values = flat(x); if (!values.length) return NaN; const r=range(values); return r[1]-r[0]; },
   variance: (x, sample = false) => jStat.sumsqerr(x) / (flat(x).length - (sample ? 1 : 0)),
