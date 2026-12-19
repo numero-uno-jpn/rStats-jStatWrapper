@@ -452,8 +452,8 @@ Object.assign(jStat, {
     const values = isMatrix(a) ? a[0] : a;
     return Math.pow(R.sum(values.map(value => Math.abs(value) ** p)), 1 / p);
   },
-  angle: (a,b) => Math.acos(jStat.dot(unwrap(a),unwrap(b))/(jStat.norm(unwrap(a))*jStat.norm(unwrap(b))),
-  aug: (a,b) => a.map((r,i)=>[...r,...(Array.isArray(b[i])?b[i]:[b[i]])]),
+  angle: (a,b) => Math.acos(jStat.dot(unwrap(a),unwrap(b))/(jStat.norm(unwrap(a))*jStat.norm(unwrap(b)))),
+  aug: (a,b) => unwrap(a).map((r,i)=>[...r,...(Array.isArray(unwrap(b)[i])?unwrap(b)[i]:[unwrap(b)[i]])]),
   inv: a => R.solve(unwrap(a)),
   det: a => R.det(unwrap(a)),
   gauss_elimination: (a,b) => {
