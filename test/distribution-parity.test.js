@@ -122,6 +122,54 @@ describe("continuous distribution quantile round trips", () => {
   });
 });
 
+describe("valid-parameter distribution probability invariants", () => {
+  const cases = [
+    ["normal", [0, 1], [-3, -1, 0, 1, 3]],
+    ["studentt", [5], [-3, -1, 0, 1, 3]],
+    ["centralF", [5, 10], [0.1, 0.5, 1, 2, 5]],
+    ["chisquare", [5], [0.1, 0.5, 1, 2, 5]],
+    ["beta", [2, 3], [0.05, 0.2, 0.5, 0.8, 0.95]],
+    ["gamma", [3, 2], [0.1, 0.5, 1, 2, 5]],
+    ["exponential", [2], [0.1, 0.5, 1, 2, 5]],
+    ["uniform", [0, 1], [-0.5, 0, 0.5, 1, 1.5]],
+    ["cauchy", [0, 1], [-3, -1, 0, 1, 3]],
+    ["weibull", [2, 3], [0.1, 0.5, 1, 2, 5]],
+    ["lognormal", [0, 1], [0.1, 0.5, 1, 2, 5]],
+    ["binomial", [10, 0.3], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+    ["negbin", [3, 0.4], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+    ["hypgeom", [20, 7, 5], [0, 1, 2, 3, 4, 5]],
+    ["poisson", [4], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+    ["tukey", [4, 20], [0.1, 0.5, 1, 2, 5, 10]],
+    ["noncentralt", [5, 0.5], [-3, -1, 0, 1, 3]],
+    ["triangular", [0, 1, 0.3], [0.05, 0.2, 0.5, 0.8, 0.95]],
+    ["arcsine", [0, 1], [0.05, 0.2, 0.5, 0.8, 0.95]],
+    ["laplace", [0, 1], [-3, -1, 0, 1, 3]],
+    ["pareto", [1, 3], [1.1, 1.5, 2, 3, 5]],
+    ["invgamma", [3, 2], [0.1, 0.5, 1, 2, 5]],
+    ["kumaraswamy", [2, 3], [0.05, 0.2, 0.5, 0.8, 0.95]],
+  ];
+
+  it.each(cases)("%s has a bounded, nondecreasing CDF and nonnegative density", (name, parameters, points) => {
+    const distribution = jStat[name];
+    const probabilities = points.map(x => distribution.cdf(x, ...parameters));
+    probabilities.forEach(p => {
+      expect(Number.isFinite(p)).toBe(true);
+      expect(p).toBeGreaterThanOrEqual(0);
+      expect(p).toBeLessThanOrEqual(1);
+    });
+    for (let i = 1; i < probabilities.length; i++) {
+      expect(probabilities[i]).toBeGreaterThanOrEqual(probabilities[i - 1] - 1e-14);
+    }
+    if (typeof distribution.pdf === "function") {
+      points.forEach(x => {
+        const density = distribution.pdf(x, ...parameters);
+        expect(Number.isFinite(density)).toBe(true);
+        expect(density).toBeGreaterThanOrEqual(0);
+      });
+    }
+  });
+});
+
 describe("distribution samplers and injected randomness", () => {
   const samples = [
     ["beta", [2, 3]],
