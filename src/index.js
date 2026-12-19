@@ -1017,8 +1017,8 @@ jStat.regresst = (x,y,sides)=>{
   const msr=dfRegression>0?ssr/dfRegression:NaN;
   const mse=fit.sigma*fit.sigma;
   const stats=fit.coefTable.estimate.map((coefficient,index)=>{
-    const p=fit.coefTable.pValue[index]!;
-    return [coefficient,fit.coefTable.stdError[index]!,Math.abs(fit.coefTable.tValue[index]!),sides===1?p/2:p];
+    const p=fit.coefTable.pValue[index];
+    return [coefficient,fit.coefTable.stdError[index],Math.abs(fit.coefTable.tValue[index]),sides===1?p/2:p];
   });
   return {
     ...fit,
