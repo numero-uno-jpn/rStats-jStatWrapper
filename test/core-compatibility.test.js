@@ -64,6 +64,8 @@ describe("jStat core shape compatibility", () => {
     expect(jStat.identity(2, 3)).toEqual([[1, 0, 0], [0, 1, 0]]);
     const random = vi.fn(() => 0.25);
     jStat.setRandom(random);
+    expect(jStat.rand()).toBe(0.25);
+    expect(jStat.rand(2)).toEqual([[0.25, 0.25], [0.25, 0.25]]);
     expect(jStat.rand(2, 2)).toEqual([[0.25, 0.25], [0.25, 0.25]]);
     expect(random).toHaveBeenCalledTimes(4);
     jStat.setRandom(Math.random);
