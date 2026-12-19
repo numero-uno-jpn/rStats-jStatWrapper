@@ -283,6 +283,53 @@ describe("independent closed-form distribution references", () => {
   });
 });
 
+describe("distribution default-parameter behavior", () => {
+  it("preserves standard Normal defaults in static and data-bound APIs", () => {
+    const density = 1 / Math.sqrt(2 * Math.PI);
+    expect(jStat.normal.pdf(0)).toBeCloseTo(density, 12);
+    expect(jStat.normal.cdf(0)).toBe(0.5);
+    expect(jStat.normal.inv(0.5)).toBe(0);
+    expect(jStat([0]).normal().pdf()[0]).toBeCloseTo(density, 12);
+  });
+
+  it("preserves Gamma's default unit scale", () => {
+    expect(jStat.gamma.pdf(1, 2)).toBeCloseTo(Math.exp(-1), 12);
+    expect(jStat.gamma.cdf(1, 2)).toBeCloseTo(1 - 2 / Math.E, 12);
+    expect(jStat([1]).gamma(2).pdf()[0]).toBeCloseTo(Math.exp(-1), 12);
+  });
+
+  it("preserves Exponential's default unit rate", () => {
+    expect(jStat.exponential.pdf(1)).toBeCloseTo(Math.exp(-1), 12);
+    expect(jStat.exponential.cdf(1)).toBeCloseTo(1 - Math.exp(-1), 12);
+    expect(jStat.exponential.inv(0.5)).toBeCloseTo(Math.LN2, 12);
+  });
+
+  it("preserves Uniform's default interval [0, 1]", () => {
+    expect(jStat.uniform.pdf(0.5)).toBe(1);
+    expect(jStat.uniform.cdf(0.5)).toBe(0.5);
+    expect(jStat.uniform.inv(0.5)).toBe(0.5);
+    expect(jStat([0.5]).uniform().pdf()[0]).toBe(1);
+  });
+
+  it("preserves standard Cauchy defaults", () => {
+    expect(jStat.cauchy.pdf(0)).toBeCloseTo(1 / Math.PI, 12);
+    expect(jStat.cauchy.cdf(0)).toBe(0.5);
+    expect(jStat.cauchy.inv(0.5)).toBeCloseTo(0, 12);
+  });
+
+  it("preserves standard lognormal defaults", () => {
+    expect(jStat.lognormal.pdf(1)).toBeCloseTo(1 / Math.sqrt(2 * Math.PI), 12);
+    expect(jStat.lognormal.cdf(1)).toBe(0.5);
+    expect(jStat.lognormal.inv(0.5)).toBeCloseTo(1, 12);
+  });
+
+  it("preserves standard Laplace defaults", () => {
+    expect(jStat.laplace.pdf(0)).toBeCloseTo(0.5, 12);
+    expect(jStat.laplace.cdf(0)).toBe(0.5);
+    expect(jStat([0]).laplace().pdf()[0]).toBeCloseTo(0.5, 12);
+  });
+});
+
 describe("distribution samplers and injected randomness", () => {
   const samples = [
     ["beta", [2, 3]],
