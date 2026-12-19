@@ -1,4 +1,3 @@
-/// <reference types="node" />
 export interface JStatFacade {
   (data: number[] | number[][]): JStatFacade & { data: number[] | number[][]; length?: number };
   [key: string]: any;
