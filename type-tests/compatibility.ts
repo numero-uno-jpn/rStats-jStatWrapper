@@ -13,5 +13,8 @@ const spline: number = jStat.cubic_spline([0, 1, 2], [0, 1, 0], 0.5);
 const mapped = jStat([1, 2, 3], value => value * 2);
 const cloned = jStat(mapped);
 const mappedInPlace = jStat.map(data, value => value + 1, true);
+const zStatistic: number = mapped.zscore(4);
+const tStatistic: number = mapped.tscore(4);
+const confidenceInterval: [number, number] = mapped.tci(4, 0.05);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval];
