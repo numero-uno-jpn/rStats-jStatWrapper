@@ -48,6 +48,14 @@ describe("core helpers against jStat 1.9.6", () => {
     ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
   ];
 
+  it("matches utility type predicates", () => {
+    for (const value of [1, 0, -2, 1.5, NaN, Infinity, "1", null, [], {}]) {
+      expect(jStat.utils.isNumber(value)).toBe(reference.utils.isNumber(value));
+      expect(jStat.utils.isFunction(value)).toBe(reference.utils.isFunction(value));
+      expect(jStat.utils.isArray(value)).toBe(reference.utils.isArray(value));
+    }
+  });
+
   it("returns a fresh flattened vector", () => {
     const values = [1, 2, 3];
     const converted = jStat.utils.toVector(values);
