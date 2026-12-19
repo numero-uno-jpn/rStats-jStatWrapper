@@ -159,8 +159,8 @@ jStat.chisquare = dist((x,df)=>R.dchisq(x,df),(x,df)=>R.pchisq(x,df),(p,df)=>R.q
 jStat.beta = dist((x,a,b)=>R.dbeta(x,a,b),(x,a,b)=>R.pbeta(x,a,b),(p,a,b)=>R.qbeta(p,a,b),(n,a,b)=>R.rbeta(n,a,b),{
   mean:(a,b)=>a/(a+b),median:(a,b)=>R.qbeta(.5,a,b),mode:(a,b)=>(a-1)/(a+b-2),variance:(a,b)=>a*b/((a+b)**2*(a+b+1))
 });
-jStat.gamma = dist((x,scale,shape)=>R.dgamma(x,shape,{scale}),(x,scale,shape)=>R.pgamma(x,shape,{scale}),(p,scale,shape)=>R.qgamma(p,shape,{scale}),(n,scale,shape)=>R.rgamma(n,shape,{scale}),{
-  mean:(s,k)=>s*k,mode:(s,k)=>Math.max(0,(k-1)*s),variance:(s,k)=>k*s*s
+jStat.gamma = dist((x,shape,scale=1)=>R.dgamma(x,shape,{scale}),(x,shape,scale=1)=>R.pgamma(x,shape,{scale}),(p,shape,scale=1)=>R.qgamma(p,shape,{scale}),(n,shape,scale=1)=>R.rgamma(n,shape,{scale}),{
+  mean:(shape,scale=1)=>shape*scale,mode:(shape,scale=1)=>Math.max(0,(shape-1)*scale),variance:(shape,scale=1)=>shape*scale*scale
 });
 jStat.exponential = dist((x,rate=1)=>R.dexp(x,{rate}),(x,rate=1)=>R.pexp(x,{rate}),(p,rate=1)=>R.qexp(p,{rate}),(n,rate=1)=>R.rexp(n,{rate}),{
   mean:(r=1)=>1/r,median:(r=1)=>Math.log(2)/r,mode:()=>0,variance:(r=1)=>1/(r*r)
