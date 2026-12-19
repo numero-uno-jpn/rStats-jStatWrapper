@@ -56,7 +56,8 @@ function lagrangeValues(x, y, query) {
     return numerator / denominator;
   });
 }
-function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
+function iterativeLinearSolve(a, b, x, tolerance, method, omega) {
+  if (method === "sor" && !Number.isFinite(omega)) throw new TypeError("SOR requires a finite relaxation parameter");
   const n = a.length;
   if (!Array.isArray(x) || x.length !== n) throw new TypeError("initial guess must match the matrix row count");
   if (a.some(row => row.length !== n)) throw new RangeError("iterative solver requires a square matrix");
