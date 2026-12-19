@@ -17,6 +17,8 @@ describe("descriptive statistics parity", () => {
     expect(jStat.quartiles(x)).toEqual(reference.quartiles(x));
     expect(jStat.quantiles(x, [0.25, 0.5, 0.75])).toEqual(reference.quantiles(x, [0.25, 0.5, 0.75]));
     expect(jStat.percentile(x, 0.5)).toBeCloseTo(reference.percentile(x, 0.5), 12);
+    expect(jStat.skewness(x)).toBeCloseTo(reference.skewness(x), 7);
+    expect(jStat.kurtosis(x)).toBeCloseTo(reference.kurtosis(x), 7);
   });
 
   it("matches ranks, modes, histograms, and cumulative operations", () => {
