@@ -17,7 +17,7 @@ describe("matrix instance compatibility", () => {
     expect(actual.multiply(other).toArray()).toEqual(expected.multiply(other).toArray());
     expect(actual.divide(other).toArray()).toEqual(expected.divide(other).toArray());
     expect(actual.det()).toBeCloseTo(reference.det(matrix), 12);
-    const actualInverse = actual.inv().toArray(), expectedInverse = expected.inv().toArray();
+    const actualInverse = actual.inv().toArray(), expectedInverse = reference.inv(matrix);
     actualInverse.forEach((row, i) => row.forEach((value, j) => {
       expect(value).toBeCloseTo(expectedInverse[i][j], 10);
     }));
