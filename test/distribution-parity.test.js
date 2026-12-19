@@ -318,8 +318,27 @@ describe("distribution samplers and injected randomness", () => {
     }
   });
 
-  it("rejects random-source values outside the half-open unit interval", () => {
-    jStat.setRandom(() => 1);
+  it("keeps every exposed inverse-transform sampler finite at the zero RNG endpoint", () => {
+    const cases = [
+      ["beta", [2, 3]], ["centralF", [5, 10]], ["cauchy", [0, 1]],
+      ["chisquare", [5]], ["exponential", [2]], ["gamma", [3, 2]],
+      ["invgamma", [3, 2]], ["lognormal", [0.2, 0.5]], ["normal", [0, 1]],
+      ["studentt", [5]], ["weibull", [2, 3]], ["uniform", [-1, 3]],
+      ["triangular", [0, 1, 0.3]], ["arcsine", [0, 1]], ["laplace", [0, 1]],
+      ["poisson", [4]],
+    ];
+    jStat.setRandom(() => 0);
+    try {
+      for (const [name, parameters] of cases) {
+        expect(Number.isFinite(jStat[name].sample(...parameters)), name).toBe(true);
+      }
+    } finally {
+      jStat.setRandom(Math.random);
+    }
+  });
+
+  it.each([1, -0.1, NaN, Infinity])("rejects invalid random-source value %s", value => {
+    jStat.setRandom(() => value);
     try {
       expect(() => jStat.normal.sample(0, 1)).toThrow(RangeError);
     } finally {
