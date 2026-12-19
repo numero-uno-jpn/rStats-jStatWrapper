@@ -56,6 +56,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Added regression coverage for continuous and discrete constructors, bound vector/matrix evaluation, constructor identity, moment methods, and scalar/in-place sampling. Added corresponding callable TypeScript declarations.
 - Compatibility note: this step restores constructor and instance method shape. The precise per-distribution sampling algorithms and availability of every discrete sampler still require separate signature/parity review.
 - The first CI run exposed an initialization-order defect: the constructor bridge attempted to attach methods to `jStat.fn` before that prototype object was created. The bridge registration was moved to immediately after prototype initialization. The initial failed runs are retained as audit evidence; the corrected HEAD must pass a fresh full CI run before this step is marked verified.
+- The next CI run passed 521 tests and exposed one overly strict exact-equality assertion in the new vector-bound PDF test (a one-ULP floating-point difference). The assertion now uses a 14-digit numerical tolerance; this is a test correction, not a numerical implementation change.
 
 ## Remaining work
 
