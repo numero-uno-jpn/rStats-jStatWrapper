@@ -293,7 +293,10 @@ Object.assign(jStat, {
     return values.length ? R.quantile(values, [0.25,0.5,0.75], { type: 1 }) : [undefined, undefined, undefined];
   },
   quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
-  percentile: (x, p, exclusive = false) => R.quantile(flat(x), p, { type: exclusive ? 6 : 7 }),
+  percentile: (x, p, exclusive = false) => {
+    const values = flat(x);
+    return values.length ? R.quantile(values, p, { type: exclusive ? 6 : 7 })[0] : undefined;
+  },
   percentileOfScore: (x, score, kind) => {
     const values = flat(x);
     if (!values.length) return NaN;
