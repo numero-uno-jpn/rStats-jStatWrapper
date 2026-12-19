@@ -233,7 +233,9 @@ export interface JStatFacade {
   exp(data: NumericData): NumericData;
   log(data: NumericData): NumericData;
   abs(data: NumericData): NumericData;
-  pow(data: NumericData | number, power: NumericData | number): NumericData | number;
+  pow(data: NumericData, power: NumericData | number): NumericData;
+  pow(data: number, power: NumericData): NumericData;
+  pow(data: number, power: number): number;
   variance(data: NumericData, sample?: boolean): number;
   pooledvariance(groups: NumericMatrix): number;
   pooledstdev(groups: NumericMatrix): number;
@@ -262,7 +264,8 @@ export interface JStatFacade {
   symmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
   row(data: NumericData, index: number | number[]): number | number[] | number[][];
-  rowa(data: NumericData, index: number): number | number[];
+  rowa(data: NumericMatrix, index: number): number[];
+  rowa(data: NumericVector, index: number): number;
   col(data: NumericMatrix, index: number | number[]): number[][];
   cola(data: NumericMatrix, index: number): number[];
   diag(data: NumericMatrix): number[][];
