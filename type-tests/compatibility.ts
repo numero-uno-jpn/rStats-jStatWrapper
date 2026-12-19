@@ -36,8 +36,8 @@ const randomMatrix: NumericMatrix = jStat.rand(2, 3);
 const randomNormal: number = jStat.randn();
 const flattened: number[] = jStat.utils.toVector(data);
 const vectorInstance = jStat([1, 2, 3]);
-const vectorRanks: NumericVector = vectorInstance.rank();
-const vectorQuartiles: Array<number | undefined> = vectorInstance.quartiles();
+const vectorRanks: NumericData = vectorInstance.rank();
+const vectorQuartiles = vectorInstance.quartiles();
 const matrixHistogram: NumericData = jStat(data).histogram(4);
 const vectorProduct: number | number[] = vectorInstance.product();
 
