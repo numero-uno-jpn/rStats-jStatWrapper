@@ -1112,7 +1112,7 @@ jStat.sst = (y,yAverage)=>{
 jStat.ssr = (x,y)=>{
   if (typeof y === "number") return R.sum(flat(unwrap(x)).map(value=>(value-y)**2));
   const fit=fitDesign(x,y);
-  const mean=R.mean(flat(unwrap(y)));
+  const mean=fit.intercept?R.mean(flat(unwrap(y))):0;
   return R.sum(fit.fittedValues.map(value=>(value-mean)**2));
 };
 jStat.sse = (x,y)=>{
