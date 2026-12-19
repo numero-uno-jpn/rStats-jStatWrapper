@@ -976,27 +976,83 @@ jStat.fn.randn = function(...args) { return jStat(jStat.randn(...args)); };
 jStat.prototype = jStat.fn;
 jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
-jStat.buildxmatrix = (...predictors) => predictors.map(x => [1, ...x]);
-jStat.builddxmatrix = predictors => predictors.map(x => [1, ...x]);
-jStat.buildjxmatrix = matrix => jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix);
-jStat.buildymatrix = values => asMatrix(jStat.transpose(values));
+jStat.buildxmatrix = (...predictors) => jStat(predictors.map(x => [1, ...x]));
+jStat.builddxmatrix = predictors => jStat(predictors.map(x => [1, ...x]));
+jStat.buildjxmatrix = matrix => jStat(jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix));
+jStat.buildymatrix = values => jStat(values).transpose();
 jStat.buildjymatrix = matrix => jStat(matrix.toArray ? matrix.toArray() : matrix).transpose();
-jStat.matrixmult = (a,b)=>R.matMul(a,b);
-jStat.xtranspx = a=>R.crossprod(a);
-jStat.xtranspxinv = a=>R.solve(R.crossprod(a));
-const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
-jStat.jMatYBar = y=>R.mean(flat(unwrap(y)));
+jStat.matrixmult = (a,b)=>jStat(R.matMul(unwrap(a),unwrap(b)));
+jStat.xtranspx = a=>jStat(R.crossprod(unwrap(a)));
+jStat.xtranspxinv = a=>R.solve(R.crossprod(unwrap(a)));
+jStat.jMatYBar = function(x,beta) {
+  if (arguments.length > 1) return jStat(R.matMul(unwrap(x),unwrap(beta)));
+  return R.mean(flat(unwrap(x)));
+};
 const fitDesign = (x,y) => R.lm(unwrap(x),unwrap(y),{intercept:false});
-jStat.residuals = (x,y)=>fitDesign(x,y).residuals;
-jStat.regress = (x,y)=>fitDesign(x,y).coefficients;
+jStat.residuals = (x,y)=>{
+  const values = unwrap(x), fitted = unwrap(y);
+  if (!Array.isArray(values[0])) return jStat(values.map((value,index)=>value-fitted[index]));
+  return jStat(fitDesign(values,fitted).residuals);
+};
+jStat.regress = (x,y)=>{
+  const coefficients = fitDesign(x,y).coefficients;
+  return x?.[INSTANCE] || y?.[INSTANCE] ? jStat(coefficients) : coefficients;
+};
 jStat.regresst = (x,y)=>{
   const fit=fitDesign(x,y);
-  return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
+  const values=flat(unwrap(y));
+  const fitted=fit.fittedValues;
+  const residuals=fit.residuals;
+  const mean=R.mean(values);
+  const sst=R.sum(values.map(value=>(value-mean)**2));
+  const ssr=R.sum(fitted.map(value=>(value-mean)**2));
+  const sse=R.sum(residuals.map(value=>value*value));
+  const n=values.length, p=fit.coefficients.length;
+  const dfRegression=p-1, dfResidual=n-p;
+  const msr=ssr/dfRegression, mse=sse/dfResidual;
+  const fratio=msr/mse;
+  const covariance=R.solve(R.crossprod(unwrap(x)));
+  const stats=fit.coefficients.map((coefficient,index)=>{
+    const standardError=Math.sqrt(mse*Math.abs(covariance[index][index]));
+    const t=Math.abs(coefficient/standardError);
+    const probability=2*R.pt(-t,n-p-1);
+    return [coefficient,standardError,t,probability];
+  });
+  return {
+    ...fit,
+    coef:fit.coefficients,
+    R2:fit.rSquared,
+    t:{t:fit.coefTable.tValue},
+    yBar:jStat(fitted),
+    regress:jStat(fit.coefficients),
+    stats,
+    anova:{
+      residuals:jStat(residuals),ssr,msr,sse,mse,sst,mst:sst/(n-1),
+      r2:sst===0?NaN:1-sse/sst,fratio,
+      pvalue:R.pf(fratio,dfRegression,dfResidual,{lowerTail:false}),
+      rmse:Math.sqrt(mse),
+      r2adj:1-mse/(sst/(n-1)),
+    },
+  };
 };
-jStat.sst = y=>{const values=flat(unwrap(y));return R.variance(values)*(values.length-1);};
-jStat.ssr = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.fittedValues.map(v=>(v-R.mean(flat(y)))**2));};
-jStat.sse = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.residuals.map(v=>v*v));};
-jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
+jStat.sst = (y,yAverage)=>{
+  const values=flat(unwrap(y));
+  const mean=yAverage===undefined?R.mean(values):yAverage;
+  return R.sum(values.map(value=>(value-mean)**2));
+};
+jStat.ssr = (x,y)=>{
+  if (typeof y === "number") return R.sum(flat(unwrap(x)).map(value=>(value-y)**2));
+  const fit=fitDesign(x,y);
+  const mean=R.mean(flat(unwrap(y)));
+  return R.sum(fit.fittedValues.map(value=>(value-mean)**2));
+};
+jStat.sse = (x,y)=>{
+  const values=unwrap(x), second=unwrap(y);
+  if (!Array.isArray(values[0])) return R.sum(values.map((value,index)=>(value-second[index])**2));
+  const residuals=fitDesign(values,second).residuals;
+  return R.sum(residuals.map(value=>value*value));
+};
+jStat.matrixsubtract = (a,b)=>jStat(jStat.subtract(unwrap(a),unwrap(b)));
 
 // jStat's random source is shared by its core random matrix generator.
 jStat._random_fn = Math.random;
