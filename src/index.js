@@ -350,7 +350,12 @@ Object.assign(jStat, {
     return [mean-z*sigma/Math.sqrt(n),mean+z*sigma/Math.sqrt(n)];
   },
   tci:(mean,alpha,x)=>{const a=flat(x),se=R.sd(a)/Math.sqrt(a.length),q=R.qt(1-alpha/2,a.length-1);return [mean-q*se,mean+q*se];},
-  models:{ols:(y,x)=>R.lm(x,y)},
+  models:{
+    ols:(y,x)=>{
+      const fit=R.lm(x,y,{intercept:false});
+      return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
+    }
+  },
 });
 jStat.fn = {
   anovaftes: (...groups)=>jStat.anovaftest(...groups),
@@ -358,16 +363,25 @@ jStat.fn = {
   twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
 };
 jStat.models = jStat.models;
+jStat.buildxmatrix = (...predictors) => predictors.map(x => [1, ...x]);
+jStat.builddxmatrix = predictors => predictors.map(x => [1, ...x]);
+jStat.buildjxmatrix = matrix => jStat.builddxmatrix(matrix.toArray ? matrix.toArray() : matrix);
+jStat.buildymatrix = values => asMatrix(jStat.transpose(values));
+jStat.buildjymatrix = matrix => jStat(matrix.toArray ? matrix.toArray() : matrix).transpose();
 jStat.matrixmult = (a,b)=>R.matMul(a,b);
 jStat.xtranspx = a=>R.crossprod(a);
 jStat.xtranspxinv = a=>R.solve(R.crossprod(a));
 jStat.jMatYBar = y=>R.mean(flat(y));
-jStat.residuals = (x,y)=>R.lm(x,y).residuals;
-jStat.regress = (x,y)=>R.lm(x,y).coefficients;
-jStat.regresst = (x,y)=>R.lm(x,y);
+const fitDesign = (x,y) => R.lm(x,y,{intercept:false});
+jStat.residuals = (x,y)=>fitDesign(x,y).residuals;
+jStat.regress = (x,y)=>fitDesign(x,y).coefficients;
+jStat.regresst = (x,y)=>{
+  const fit=fitDesign(x,y);
+  return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
+};
 jStat.sst = y=>R.variance(flat(y))*(flat(y).length-1);
-jStat.ssr = (x,y)=>{const m=R.lm(x,y);return R.sum(m.fitted.map(v=>(v-R.mean(flat(y)))**2));};
-jStat.sse = (x,y)=>{const m=R.lm(x,y);return R.sum(m.residuals.map(v=>v*v));};
+jStat.ssr = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.fittedValues.map(v=>(v-R.mean(flat(y)))**2));};
+jStat.sse = (x,y)=>{const m=fitDesign(x,y);return R.sum(m.residuals.map(v=>v*v));};
 jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
 
 // jStat's random source is shared by its core random matrix generator.
