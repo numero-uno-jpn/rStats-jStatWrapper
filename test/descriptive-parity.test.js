@@ -40,6 +40,7 @@ describe("descriptive statistics parity", () => {
     expect(Number.isNaN(jStat.range([]))).toBe(Number.isNaN(reference.range([])));
     expect(jStat.median([])).toBe(reference.median([]));
     expect(jStat.mode([])).toBe(reference.mode([]));
+    expect(jStat.quartiles([])).toEqual(reference.quartiles([]));
   });
 
   it("matches singleton sum-of-squares and variance edge cases", () => {
