@@ -1,4 +1,4 @@
-import jStat, { type JStatInstance, type NumericData, type NumericMatrix, type NumericVector, type OLSResult } from "../src/index.js";
+import jStat, { type JStatInstance, type NumericData, type NumericMatrix, type NumericVector, type OLSResult, type DistributionInstance } from "../src/index.js";
 
 const data: NumericMatrix = [[1, 2], [3, 4]];
 const instance: JStatInstance = jStat(data);
@@ -35,6 +35,16 @@ const regression: number[] = jStat.regress(data, [1, 2]);
 const tukey: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2, 3], [2, 3, 4]]);
 const weibullCdf: number = jStat.weibull.cdf(2, 3, 4);
 const poissonSample: number = jStat.poisson.sample!(4);
+const distributionInstances: DistributionInstance[] = [
+  jStat.beta(), jStat.centralF(), jStat.cauchy(), jStat.chisquare(), jStat.exponential(),
+  jStat.gamma(), jStat.invgamma(), jStat.kumaraswamy(), jStat.laplace(), jStat.lognormal(),
+  jStat.noncentralt(), jStat.normal(), jStat.pareto(), jStat.studentt(), jStat.weibull(),
+  jStat.uniform(), jStat.binomial(), jStat.negbin(), jStat.hypgeom(), jStat.poisson(),
+  jStat.triangular(), jStat.tukey(), jStat.arcsine(),
+];
+const tukeyProbability: number = jStat.tukey.cdf(1, 3, 10);
+// @ts-expect-error jStat 1.9.6 does not expose a Tukey PDF.
+jStat.tukey.pdf(1, 3, 10);
 const model: OLSResult = jStat.models.ols([1, 2], data);
 const instanceModel: OLSResult = jStat.models.ols(jStat([1, 2]), jStat(data));
 const instanceCoefficients: number[] = jStat.regress(jStat(data), jStat([1, 2]));
@@ -62,4 +72,4 @@ const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
 
-void [average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
+void [distributionInstances, tukeyProbability, average, instanceDensity, boundDensity, scalarSample, filledSample, customQuantiles, instanceQuantiles, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened, vectorRanks, vectorQuartiles, matrixHistogram, vectorProduct, sumOfSquares, cumulative, matrixProduct, constructed, sequence, range, copied, instanceModel, instanceCoefficients, transposedInstance, inverseInstance, instanceDeterminant, symmetric];
