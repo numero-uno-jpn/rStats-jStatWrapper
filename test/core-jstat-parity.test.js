@@ -31,6 +31,8 @@ describe("core helpers against jStat 1.9.6", () => {
     ["ones", () => jStat.ones(2, 3), () => reference.ones(2, 3)],
     ["identity", () => jStat.identity(2, 3), () => reference.identity(2, 3)],
     ["seq", () => jStat.seq(1, 5, 5), () => reference.seq(1, 5, 5)],
+    ["seq descending", () => jStat.seq(5, 1, 5), () => reference.seq(5, 1, 5)],
+    ["seq callback", () => jStat.seq(1, 5, 5, (v, i) => v + i), () => reference.seq(1, 5, 5, (v, i) => v + i)],
     ["arange", () => jStat.arange(5), () => reference.arange(5)],
     ["arange descending", () => jStat.arange(5, 1, -1), () => reference.arange(5, 1, -1)],
     ["arange invalid direction", () => jStat.arange(1, 5, -1), () => reference.arange(1, 5, -1)],
