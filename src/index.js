@@ -245,7 +245,7 @@ Object.assign(jStat, {
   abs: a => matrix(a).map(r=>r.map(Math.abs)),
   norm: a => Math.sqrt(R.sum(flat(a).map(v=>v*v))),
   angle: (a,b) => Math.acos(jStat.dot(a,b)/(jStat.norm(a)*jStat.norm(b))),
-  aug: (a,b) => a.map((r,i)=>[...r,...b[i]]),
+  aug: (a,b) => a.map((r,i)=>[...r,...(Array.isArray(b[i])?b[i]:[b[i]])]),
   inv: a => R.solve(a),
   det: a => R.det(a),
   gauss_elimination: (a,b) => {
