@@ -685,7 +685,7 @@ Object.assign(jStat, {
   },
   models:{
     ols:(y,x)=>{
-      const fit=R.lm(x,y,{intercept:false});
+      const fit=R.lm(unwrap(x),unwrap(y),{intercept:false});
       return {...fit,coef:fit.coefficients,R2:fit.rSquared,t:{t:fit.coefTable.tValue}};
     }
   },
@@ -743,7 +743,8 @@ jStat.matrixmult = (a,b)=>R.matMul(a,b);
 jStat.xtranspx = a=>R.crossprod(a);
 jStat.xtranspxinv = a=>R.solve(R.crossprod(a));
 jStat.jMatYBar = y=>R.mean(flat(y));
-const fitDesign = (x,y) => R.lm(x,y,{intercept:false});
+const unwrap = value => value && typeof value.toArray === "function" ? value.toArray() : value;
+const fitDesign = (x,y) => R.lm(unwrap(x),unwrap(y),{intercept:false});
 jStat.residuals = (x,y)=>fitDesign(x,y).residuals;
 jStat.regress = (x,y)=>fitDesign(x,y).coefficients;
 jStat.regresst = (x,y)=>{
