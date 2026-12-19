@@ -22,6 +22,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   selections, matching its runtime shape behavior.
 - The public `jStat.fn` prototype is typed from known `JStatInstance` members (plus its constructor), rather than
   exposing an unrestricted `any`-valued method record.
+- A regression test now parses the declaration file and checks it against the API inventory, including generic
+  methods, prototype-only paths, utilities, all distribution methods, and Poisson's extra sampler methods.
 - Callable vector/matrix facade behavior, including indexed own rows, `length`, `toArray()`, constructor mapping callbacks,
   cloning, `instanceof`, mutation semantics, all vector/matrix summary methods, matrix arithmetic/linear-algebra
   instance methods, and instance inference/confidence-interval helpers.
@@ -59,7 +61,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run (HEAD `3f8d598`) passes 709 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run (HEAD `3f8d598`) passes 712 tests across 13 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
