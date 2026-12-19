@@ -40,7 +40,7 @@ function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
     let difference = 0;
     for (let i = 0; i < n; i++) for (let k = 0; k < columns; k++) difference += (next[i][k] - current[i][k]) ** 2;
     current = next;
-    if (tolerance === undefined || Math.sqrt(difference) <= tolerance) {
+    if (!(Math.sqrt(difference) > tolerance)) {
       return xIsMatrix ? current : current.map(row => row[0]);
     }
   }
