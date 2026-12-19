@@ -419,6 +419,7 @@ Object.assign(jStat, {
   add: (a,b) => map2(a,b,(x,y)=>x+y),
   subtract: (a,b) => map2(a,b,(x,y)=>x-y),
   divide: (a,b) => {
+    a=unwrap(a); b=unwrap(b);
     if (Array.isArray(b)) {
       const left = asMatrix(a), right = asMatrix(b);
       const result = R.matMul(left, R.solve(right));
@@ -427,6 +428,7 @@ Object.assign(jStat, {
     return map2(a,b,(x,y)=>x/y);
   },
   multiply: (a,b) => {
+    a=unwrap(a); b=unwrap(b);
     if (Array.isArray(a) && Array.isArray(b) && Array.isArray(a[0]) && Array.isArray(b[0])) {
       const result = R.matMul(a,b);
       return result.length === 1 && result[0].length === 1 ? result[0][0] : result;
