@@ -22,5 +22,8 @@ const inverse: NumericMatrix = jStat.inv(data);
 const determinant: number = jStat.det(data);
 const integral: number = jStat.romberg(x => x * x, 0, 1);
 const interpolation: number[] = jStat.lagrange([0, 1], [0, 1], 0.5);
+const design: NumericMatrix = jStat.buildxmatrix([1, 2], [3, 4]);
+const crossproduct: NumericMatrix = jStat.xtranspx(data);
+const regression: number[] = jStat.regress(data, [1, 2]);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression];
