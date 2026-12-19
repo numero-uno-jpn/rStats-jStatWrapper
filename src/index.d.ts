@@ -261,6 +261,7 @@ export interface JStatFacade {
   clear(data: NumericData): NumericData;
   copy(data: NumericData): NumericData;
   seq(start: number, end: number, length: number, callback?: (value: number, index: number) => number): NumericVector;
+  arange(end: number): NumericVector;
   arange(start: number, end: number, step?: number): NumericVector;
   symmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
@@ -311,9 +312,15 @@ export interface JStatFacade {
   triaLowSolve(a: NumericMatrix, b: NumericData): NumericData;
   lstsq(a: NumericMatrix, b: NumericData): NumericVector;
   qscore(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number): number;
+  qscore(group1: NumericVector, group2: NumericVector, pooledSd: number): number;
   qtest(q: number, totalN: number, groups: number): number;
+  qtest(group1: NumericVector, group2: NumericVector, pooledSd: number, totalN: number, groups: number): number;
+  qtest(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number, totalN: number, groups: number): number;
   zscore(value: number, mean: number, sd: number): number;
+  zscore(value: number, data: NumericVector, sample?: boolean): number;
   ztest(z: number, sides: 1 | 2): number;
+  ztest(value: number, mean: number, sd: number, sides: 1 | 2): number;
+  ztest(value: number, data: NumericVector, sides: 1 | 2, sample?: boolean): number;
   ftest(f: number, df1: number, df2: number): number;
   anovafscore(groups: NumericMatrix): number;
   anovafscore(...groups: NumericVector[]): number;
@@ -323,7 +330,10 @@ export interface JStatFacade {
   tukeyhsd(groups: NumericMatrix): Array<[[number, number], number]>;
   significant(p: number, alpha?: number): boolean;
   tscore(value: number, mean: number, sd: number, n: number): number;
+  tscore(value: number, data: NumericVector): number;
   ttest(t: number, n: number, sides: 1 | 2): number;
+  ttest(value: number, data: NumericVector, sides: 1 | 2): number;
+  ttest(value: number, mean: number, sd: number, n: number, sides: 1 | 2): number;
   buildxmatrix(...predictors: NumericVector[]): NumericMatrix;
   builddxmatrix(predictors: NumericMatrix): NumericMatrix;
   buildjxmatrix(predictors: NumericData | JStatInstance): NumericMatrix;
