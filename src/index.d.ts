@@ -112,7 +112,7 @@ export type DistributionFacade = {
   pdf(x: number, ...parameters: number[]): number;
   cdf(x: number, ...parameters: number[]): number;
   inv?(p: number, ...parameters: number[]): number;
-  sample?(n: number, ...parameters: number[]): number[];
+  sample?(...parameters: number[]): number;
   mean?(...parameters: number[]): number;
   median?(...parameters: number[]): number;
   mode?(...parameters: number[]): number;
