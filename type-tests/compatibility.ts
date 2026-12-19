@@ -32,5 +32,8 @@ const model: OLSResult = jStat.models.ols(data, [1, 2]);
 const incompleteGamma: number = jStat.gammap(2, 1.5);
 const incompleteBeta: number = jStat.ibeta(0.4, 2, 3);
 const errorFunction: number = jStat.erfcinv(0.5);
+const randomMatrix: NumericMatrix = jStat.rand(2, 3);
+const randomNormal: number = jStat.randn();
+const flattened: number[] = jStat.utils.toVector(data);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model, incompleteGamma, incompleteBeta, errorFunction, randomMatrix, randomNormal, flattened];
