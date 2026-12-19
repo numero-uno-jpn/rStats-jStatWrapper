@@ -54,10 +54,10 @@ Object.assign(jStat, {
     toVector: x => flat(x),
     calcRdx: x => Math.pow(10, Math.floor(Math.log10(Math.abs(x || 1)))),
   },
-  rows: a => isMatrix(a) ? a.length : 1,
-  cols: a => isMatrix(a) ? a[0].length : (a?.length ?? 0),
+  rows: a => a.length || 1,
+  cols: a => a[0]?.length || 1,
   dimensions: a => ({ rows: jStat.rows(a), cols: jStat.cols(a) }),
-  row: (a, i) => Array.isArray(i) ? i.map(k => jStat.row(a, k)) : (isMatrix(a) ? a[i] : a),
+  row: (a, i) => Array.isArray(i) ? i.map(k => jStat.row(a, k)) : a[i],
   rowa: (a, i) => jStat.row(a, i),
   col: (a, index) => {
     const ids = Array.isArray(index) ? index : [index];
@@ -103,7 +103,7 @@ Object.assign(jStat, {
   symmetric: a => a.length === (a[0]?.length ?? 0) && a.every((r, i) => r.every((v, j) => v === a[j]?.[i])),
   clear: a => jStat.alter(a, () => 0),
   seq: (a, b, n, f) => {
-    const values = Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+    const values = n <= 0 ? [] : n === 1 ? [a] : Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
     return typeof f === "function" ? values.map(f) : values;
   },
   arange: (a, b, step = 1) => { const out=[]; for(let x=a; step>0?x<b:x>b; x+=step) out.push(x); return out; },
@@ -114,7 +114,11 @@ Object.assign(jStat, {
     if (typeof fn !== "function") throw new TypeError("fn is not a function");
     jStat._random_fn = fn;
   },
-  extend: (target, source) => Object.assign(target, source),
+  extend: (...args) => {
+    if (args.length === 1) { Object.assign(jStat, args[0]); return jStat; }
+    const [target, ...sources] = args;
+    return Object.assign(target, ...sources);
+  },
   sum: x => R.sum(flat(x)),
   sumsqrd: x => R.sum(flat(x).map(v => v*v)),
   sumsqerr: x => R.variance(flat(x)) * (flat(x).length - 1),
