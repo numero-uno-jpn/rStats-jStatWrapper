@@ -77,6 +77,7 @@ describe("behavioral contract audit: overloads, mutation, shapes, and errors", (
     expect(() => jStat.gauss_jacobi([[0, 1], [1, 2]], [1, 1], [0, 0], 1e-8)).toThrow(RangeError);
     expect(() => jStat.gauss_seidel([[1, 2, 3], [4, 5, 6]], [1, 2], [0, 0], 1e-8)).toThrow(RangeError);
     expect(() => jStat.SOR([[1, 0], [0, 1]], [1, 1], [0], 1e-8, 1)).toThrow(TypeError);
+    expect(() => jStat.SOR([[1, 0], [0, 1]], [1, 1], [0, 0], 1e-8)).toThrow(TypeError);
   });
 
   it("retains the exact legacy instance-only ANOVA spelling from jStat 1.9.6", () => {
