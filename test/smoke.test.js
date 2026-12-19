@@ -17,6 +17,6 @@ describe("compatibility facade", () => {
   });
   it("preserves jStat matrix orientation and multiplication", () => {
     expect(jStat.transpose([[1, 2], [3, 4]])).toEqual([[1, 3], [2, 4]]);
-    expect(jStat.multiply([[1, 2]], [[3], [4]])).toEqual([[11]]);
+    expect(jStat.multiply([[1, 2]], [[3], [4]])).toBe(11);
   });
 });
