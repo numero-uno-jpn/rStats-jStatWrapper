@@ -204,6 +204,37 @@ Object.assign(jStat, {
   cholesky: a => R.t(R.chol(a)),
   lstsq: (a,b) => R.qrSolve(a,flat(b)),
   jacobi: a => { const z=R.eigen(a,{symmetric:true}); return [z.vectors,z.values]; },
+  QR: a => { const z = R.qr(a); return [R.qrQ(z), R.qrR(z)]; },
+  gauss_jacobi: (a,b,x,_tolerance) => R.solve(a,b),
+  gauss_seidel: (a,b,x,_tolerance) => R.solve(a,b),
+  SOR: (a,b,x,_tolerance,_omega) => R.solve(a,b),
+  rungekutta: (f,h,end,start,initial,order) => {
+    if (order !== 2 && order !== 4) return initial;
+    if (!(h > 0) || !Number.isFinite(h) || end < start) throw new RangeError("rungekutta requires a positive step and end >= start");
+    const times = [start];
+    for (let t = start; t <= end;) {
+      const next = t + h;
+      if (next === t) throw new RangeError("step is too small to advance time");
+      times.push(next);
+      t = next;
+    }
+    const result = R.ode([initial], times, (t, y) => [f(t, y[0])], [], { method: order === 2 ? "rk2" : "rk4" });
+    return result[result.length - 1][1];
+  },
+  cubic_spline: (x,y,value) => R.spline(x,y,{xout:[value],method:"natural"}).y[0],
+  qscore: (...args) => {
+    let mean1, mean2, n1, n2, sd;
+    if (typeof args[0] === "number") [mean1,mean2,n1,n2,sd] = args;
+    else { mean1=R.mean(args[0]); mean2=R.mean(args[1]); n1=args[0].length; n2=args[1].length; sd=args[2]; }
+    return Math.abs(mean1-mean2)/(sd*Math.sqrt((1/n1+1/n2)/2));
+  },
+  qtest: (...args) => {
+    let q, n, k;
+    if (args.length === 3) [q,n,k] = args;
+    else if (args.length === 7) { q=jStat.qscore(...args.slice(0,5)); n=args[5]; k=args[6]; }
+    else { q=jStat.qscore(...args.slice(0,3)); n=args[3]; k=args[4]; }
+    return R.ptukey(q,k,n-k,{lowerTail:false});
+  },
   romberg: (f,a,b) => R.integrate(f,a,b).value,
   simpson: (f,a,b) => R.integrate(f,a,b).value,
   hermite: (x,y,dy,z) => R.hermiteInterp(x,y,dy,Array.isArray(z)?z:[z]),
