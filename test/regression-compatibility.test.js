@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import jStat from "../src/index.js";
+
+describe("regression compatibility", () => {
+  const x = [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]];
+  const y = [3.1, 4.9, 7.2, 8.8, 11.1];
+
+  it("builds the design and response matrices with jStat orientation", () => {
+    expect(jStat.buildxmatrix([1, 2, 3], [4, 5, 6])).toEqual([[1, 1, 2, 3], [1, 4, 5, 6]]);
+    expect(jStat.builddxmatrix([[1, 2], [3, 4]])).toEqual([[1, 1, 2], [1, 3, 4]]);
+    expect(jStat.buildymatrix([5, 6, 7])).toEqual([[5], [6], [7]]);
+  });
+
+  it("fits the supplied jStat design matrix without adding a second intercept", () => {
+    const fit = jStat.models.ols(y, x);
+    expect(fit.coef).toHaveLength(2);
+    expect(fit.coef[0]).toBeCloseTo(1, 1);
+    expect(fit.coef[1]).toBeCloseTo(2, 1);
+    expect(fit.R2).toBeGreaterThan(0.99);
+    expect(fit.t.t).toHaveLength(2);
+    expect(jStat.regress(x, y)).toEqual(fit.coefficients);
+    expect(jStat.residuals(x, y)).toEqual(fit.residuals);
+    expect(jStat.sse(x, y)).toBeCloseTo(fit.residuals.reduce((sum, v) => sum + v * v, 0), 12);
+  });
+});
