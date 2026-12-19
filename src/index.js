@@ -248,8 +248,16 @@ Object.assign(jStat, {
   aug: (a,b) => a.map((r,i)=>[...r,...b[i]]),
   inv: a => R.solve(a),
   det: a => R.det(a),
-  gauss_elimination: (a,b) => R.solve(a,b),
-  gauss_jordan: (a,b) => R.solve(a,b),
+  gauss_elimination: (a,b) => {
+    const rhs = Array.isArray(b[0]) ? b.map(row => row[row.length - 1]) : b;
+    return R.solve(a, rhs);
+  },
+  gauss_jordan: (a,b) => {
+    const solution = R.solve(a,b);
+    const values = Array.isArray(solution[0]) ? solution : solution.map(value => [value]);
+    const n = a.length;
+    return a.map((_, i) => [...Array.from({length:n}, (_, j) => i === j ? 1 : 0), ...values[i]]);
+  },
   triaUpSolve: (a,b) => R.backsolve(a,b),
   triaLowSolve: (a,b) => R.forwardsolve(a,b),
   lu: a => { const z=R.lu(a); return [z.L,z.U]; },
