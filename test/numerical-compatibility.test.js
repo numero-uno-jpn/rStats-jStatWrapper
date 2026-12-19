@@ -98,6 +98,14 @@ describe("additional numerical compatibility", () => {
     expect(jStat.ttest(4, 3, 2, 5, 2)).toBeCloseTo(reference.ttest(4, 3, 2, 5, 2), 9);
   });
 
+  it("matches one-way ANOVA F-statistic and p-value overloads", () => {
+    const groups = [[2, 3, 4], [4, 5, 6], [7, 8, 9]];
+    expect(jStat.anovafscore(groups)).toBeCloseTo(reference.anovafscore(groups), 10);
+    expect(jStat.anovaftest(groups)).toBeCloseTo(reference.anovaftest(groups), 10);
+    expect(jStat.anovaftest(5.2, 2, 12)).toBeCloseTo(reference.anovaftest(5.2, 2, 12), 10);
+    expect(jStat.ftest(5.2, 2, 12)).toBeCloseTo(reference.ftest(5.2, 2, 12), 10);
+  });
+
   it("matches normal and t confidence-interval overloads", () => {
     const sample = [2, 3, 5, 7, 11];
     expect(jStat.normalci(4, 0.05, 2, 25)).toEqual(reference.normalci(4, 0.05, 2, 25));
