@@ -61,6 +61,8 @@ describe("descriptive statistics parity", () => {
     const groups = [[1, 2, 3], [2, 3, 4]];
     expect(jStat.pooledvariance(groups)).toBeCloseTo(reference.pooledvariance(groups), 12);
     expect(jStat.pooledstdev(groups)).toBeCloseTo(reference.pooledstdev(groups), 12);
+    expect(Number.isNaN(jStat.pooledvariance([]))).toBe(Number.isNaN(reference.pooledvariance([])));
+    expect(Number.isNaN(jStat.pooledvariance([[1]]))).toBe(Number.isNaN(reference.pooledvariance([[1]])));
   });
 
   it("matches covariance and correlation measures", () => {
