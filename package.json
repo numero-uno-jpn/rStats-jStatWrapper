@@ -39,7 +39,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/numero-uno-jpn/rStats-jStatWrapper.git"
+    "url": "git+https://github.com/numero-uno-jpn/rStats-jStatWrapper.git"
   },
   "bugs": {
     "url": "https://github.com/numero-uno-jpn/rStats-jStatWrapper/issues"
