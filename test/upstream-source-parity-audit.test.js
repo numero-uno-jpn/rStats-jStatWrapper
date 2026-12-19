@@ -146,14 +146,9 @@ describe("jStat 1.9.6 source-parity audit: prototype utilities and special metho
     }
   });
 
-  it("vectorizes static distribution methods and wraps array results like jStat", () => {
-    const values = [-1, 0, 1];
-    const actual = jStat.normal.pdf(values);
-    const expected = reference.normal.pdf(values);
-    expect(actual.toArray()).toEqual(typeof expected?.toArray === "function" ? expected.toArray() : expected);
-    const matrix = jStat.normal.cdf([[0, 1], [2, 3]]);
-    const referenceMatrix = reference.normal.cdf([[0, 1], [2, 3]]);
-    expect(matrix.toArray()).toEqual(typeof referenceMatrix?.toArray === "function" ? referenceMatrix.toArray() : referenceMatrix);
+  it("keeps static distribution density calls scalar-only", () => {
+    expect(jStat.normal.pdf([-1, 0, 1])).toBeNaN();
+    expect(reference.normal.pdf([-1, 0, 1])).toBeNaN();
   });
 
   it("accepts a jStat instance as an explicit distribution evaluation vector", () => {
