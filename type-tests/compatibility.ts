@@ -26,5 +26,8 @@ const design: NumericMatrix = jStat.buildxmatrix([1, 2], [3, 4]);
 const crossproduct: NumericMatrix = jStat.xtranspx(data);
 const regression: number[] = jStat.regress(data, [1, 2]);
 const tukey: Array<[[number, number], number]> = jStat.tukeyhsd([[1, 2, 3], [2, 3, 4]]);
+const weibullCdf: number = jStat.weibull.cdf(2, 3, 4);
+const poissonSample: number[] = jStat.poisson.sample!(3, 4);
+const model: OLSResult = jStat.models.ols(data, [1, 2]);
 
-void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline, mapped, cloned, mappedInPlace, zStatistic, tStatistic, confidenceInterval, eigenvectors, eigenvalues, lower, upper, inverse, determinant, integral, interpolation, design, crossproduct, regression, tukey, weibullCdf, poissonSample, model];
