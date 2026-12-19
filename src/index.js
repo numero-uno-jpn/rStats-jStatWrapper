@@ -122,6 +122,32 @@ function jStat(value, ...args) {
       };
       return member;
     },
+    set(object, key, value, receiver) {
+      if (key === "length") {
+        rows.length = value;
+        for (const ownKey of Object.keys(object)) {
+          if (/^(0|[1-9]\d*)$/.test(ownKey) && Number(ownKey) >= rows.length) delete object[ownKey];
+        }
+        data = rows.length > 1 ? rows : rows[0];
+        object.data = data;
+        return Reflect.set(object, key, value, receiver);
+      }
+      if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) {
+        rows[Number(key)] = value;
+        data = rows.length > 1 ? rows : rows[0];
+        object.data = data;
+        if (rows.length > object.length) object.length = rows.length;
+      }
+      return Reflect.set(object, key, value, receiver);
+    },
+    deleteProperty(object, key) {
+      if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) {
+        delete rows[Number(key)];
+        data = rows.length > 1 ? rows : rows[0];
+        object.data = data;
+      }
+      return Reflect.deleteProperty(object, key);
+    },
   });
 }
 
@@ -872,7 +898,7 @@ jStat.fn = {
     }
     return R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue;
   },
-};
+});
 for (const name of distributionNames) {
   jStat.fn[name] = function(a, b, c) {
     const instance = jStat[name](a, b, c);
