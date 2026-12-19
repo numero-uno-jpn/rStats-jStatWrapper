@@ -280,3 +280,6 @@ jStat.matrixsubtract = (a,b)=>jStat.subtract(a,b);
 
 // jStat's random source is shared by its core random matrix generator.
 jStat._random_fn = Math.random;
+
+export { jStat };
+export default jStat;
