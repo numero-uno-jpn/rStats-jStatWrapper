@@ -565,7 +565,7 @@ jStat.kumaraswamy = {pdf:(x,a,b)=>R.dkumar(x,a,b),cdf:(x,a,b)=>R.pkumar(x,a,b),i
 
 Object.assign(jStat, {
   gammaln: x=>R.lgamma(x), loggam:x=>R.lgamma(x), gammafn:x=>R.gamma(x),
-  gammap:(a,x)=>R.gamma(a)*R.gammainc(x,a).lower,
+  gammap:(a,x)=>R.gamma(a)*R.pgamma(x,a),
   lowRegGamma:(a,x)=>R.pgamma(x,a), gammapinv:(p,a)=>R.qgamma(p,a),
   factorialln:n=>R.lfactorial(n), factorial:n=>R.factorial(n),
   combination:(n,k)=>R.choose(n,k), combinationln:(n,k)=>R.lchoose(n,k), permutation:(n,k)=>R.perm(n,k),
