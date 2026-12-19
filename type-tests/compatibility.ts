@@ -1,4 +1,4 @@
-import jStat, { type JStatInstance, type NumericMatrix, type OLSResult } from "../src/index.js";
+import jStat, { type JStatInstance, type NumericData, type NumericMatrix, type NumericVector, type OLSResult } from "../src/index.js";
 
 const data: NumericMatrix = [[1, 2], [3, 4]];
 const instance: JStatInstance = jStat(data);
