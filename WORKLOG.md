@@ -82,6 +82,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Test inputs cover continuous and discrete supports, noncentral-t, bounded distributions, and Tukey's CDF-only interface. This validates argument order and parameter forwarding through `jStat(data).distribution(...parameters)`, beyond merely checking that methods exist.
 - The first CI run found three false-positive failures in the new bound-method test: it compared bound wrapper results directly with jStat's numerical implementation at 11 decimal places. That mixed two separate contracts (parameter forwarding and numerical parity), and the observed differences were approximately 2e-9 for central-F, noncentral-t, and Student-t densities. Existing static distribution tests already cover numerical parity. The bound-instance test now compares each bound result with the wrapper's own static method, isolating parameter forwarding; no numerical tolerance was weakened and no production algorithm was changed.
 - A fresh CI run is required to verify this correction.
+- A further source review found that the data-bound PDF/CDF/quantile adapter mapped only one array level. That handled vectors but passed matrix rows as scalar arguments, so matrix-valued distribution evaluation was not actually supported despite the constructor accepting matrix-bound data. The evaluator now recursively maps nested arrays. The all-distribution parity test now checks PDF, CDF, and inverse-CDF forwarding for both vectors and 2×2 matrices against the wrapper's static methods.
 
 ## Remaining work
 
