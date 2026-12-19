@@ -29,6 +29,7 @@ describe("descriptive statistics parity", () => {
     expect(jStat.histogram(x, 3)).toEqual(reference.histogram(x, 3));
     expect(jStat.histogram(x)).toEqual(reference.histogram(x));
     expect(jStat.histogram([])).toEqual(reference.histogram([]));
+    expect(jStat.histogram([3, 3, 3])).toEqual([3, 0, 0, 0]);
     expect(jStat.percentileOfScore(x, 2)).toBe(reference.percentileOfScore(x, 2));
     expect(jStat.percentileOfScore(x, 2, "strict")).toBe(reference.percentileOfScore(x, 2, "strict"));
     expect(jStat.cumsum(x)).toEqual(reference.cumsum(x));
