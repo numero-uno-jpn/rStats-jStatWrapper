@@ -16,8 +16,12 @@ method in the facade does not yet mean that its full jStat contract has been ver
 - Core matrix shape helpers and transformations, including mutating `map` and `sliceAssign` behavior, tested against jStat 1.9.6.
 - Matrix division and multiplication return shapes, row-wise dot products, first-row matrix norms, and vector-preserving
   `exp`, `log`, and `abs` results.
-- Descriptive statistics and all inventoried distribution summary methods, including explicit tests for corrected
-  Uniform and Arcsine modes, boundary moments, Weibull variance precision, and the intentional chi-square/Pareto/Kumaraswamy differences.
+- Descriptive statistics and distribution summary methods, including explicit tests for corrected Uniform and Arcsine
+  modes, boundary moments, Weibull variance precision, and the intentional chi-square/Pareto/Kumaraswamy differences.
+- All 23 jStat distribution constructors are callable with or without `new`; their constructor identity and generated
+  instance method slots are checked against jStat 1.9.6. Data-bound instances are checked for all 23 distributions.
+- Data-bound distribution PDF, CDF, and inverse-CDF argument forwarding is tested for all 23 distributions on both
+  vectors and 2×2 matrices. Available moment methods are checked against the corresponding wrapper static methods.
 - Gamma, beta, factorial/combinatoric, and error special functions, with both jStat parity checks and independent
   mathematical reference values.
 - z/t statistics and p-value overloads, Tukey q statistics, PCA orientation, QR factorization, Runge–Kutta, natural
@@ -31,14 +35,15 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run passes 518 tests across 10 test files and the TypeScript typecheck. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run (HEAD `3f8d598`) passes 591 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
 - Full behavioral parity for every public method, including exact defaults, overloads, callback behavior, mutation behavior,
   return shapes, and edge cases.
-- Distribution parameter mappings and summary methods still need a complete audit. Do not rely on all distribution
-  summary methods until that audit is complete.
+- Distribution parameter mappings and summary formulas still need broader independent mathematical reference checks,
+  especially for support boundaries, invalid parameters, and limiting cases. The current vector/matrix instance tests
+  verify parameter forwarding to the static facade; they do not independently prove each distribution formula.
 - Error behavior and edge cases require systematic tests.
 - The TypeScript declarations provide useful types for common core methods, but the remaining public API needs a more complete type model.
 - Broader independent numerical reference coverage and performance benchmarks remain to be added.
