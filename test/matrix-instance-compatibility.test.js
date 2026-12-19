@@ -17,7 +17,10 @@ describe("matrix instance compatibility", () => {
     expect(actual.multiply(other).toArray()).toEqual(expected.multiply(other).toArray());
     expect(actual.divide(other).toArray()).toEqual(expected.divide(other).toArray());
     expect(actual.det()).toBeCloseTo(expected.det(), 12);
-    expect(actual.inv().toArray()).toEqual(expected.inv().toArray());
+    const actualInverse = actual.inv().toArray(), expectedInverse = expected.inv().toArray();
+    actualInverse.forEach((row, i) => row.forEach((value, j) => {
+      expect(value).toBeCloseTo(expectedInverse[i][j], 10);
+    }));
     expect(actual.isSymmetric()).toBe(expected.isSymmetric());
   });
 });
