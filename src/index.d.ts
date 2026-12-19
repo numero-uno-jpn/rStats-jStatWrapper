@@ -99,6 +99,7 @@ export interface JStatInstance {
 }
 
 export interface DistributionInstance {
+  readonly data?: JStatInstance;
   pdf(x?: number | NumericData): number | NumericData;
   cdf(x?: number | NumericData): number | NumericData;
   inv?(p?: number | NumericData): number | NumericData;
