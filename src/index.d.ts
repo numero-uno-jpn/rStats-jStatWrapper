@@ -109,7 +109,7 @@ export interface DistributionInstance {
   variance?(): number;
 }
 export type DistributionFacade = {
-  pdf?(x: number, ...parameters: number[]): number;
+  pdf(x: number, ...parameters: number[]): number;
   cdf(x: number, ...parameters: number[]): number;
   inv?(p: number, ...parameters: number[]): number;
   sample?(...parameters: number[]): number;
@@ -118,6 +118,7 @@ export type DistributionFacade = {
   mode?(...parameters: number[]): number;
   variance?(...parameters: number[]): number;
 } & ((a?: number, b?: number, c?: number) => DistributionInstance);
+export type TukeyFacade = Omit<DistributionFacade, "pdf"> & ((a?: number, b?: number, c?: number) => DistributionInstance);
 
 export interface OLSResult {
   coef: number[];
@@ -151,7 +152,7 @@ export interface JStatFacade {
     sampleSmall?(lambda: number): number;
     sampleLarge?(lambda: number): number;
   };
-  readonly tukey: DistributionFacade;
+  readonly tukey: TukeyFacade;
   readonly noncentralt: DistributionFacade;
   readonly triangular: DistributionFacade;
   readonly arcsine: DistributionFacade;
