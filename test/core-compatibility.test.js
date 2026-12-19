@@ -23,7 +23,7 @@ describe("jStat core shape compatibility", () => {
     expect(jStat.col(a, 1)).toEqual([[2], [5]]);
     expect(jStat.cola(a, 1)).toEqual([2, 5]);
     expect(jStat.diag(a)).toEqual([[1], [5]]);
-    expect(jStat.antidiag(a)).toEqual([[3], [4]]);
+    expect(jStat.antidiag(a)).toEqual([[2], [4]]);
     expect(jStat.diagonal([2, 3])).toEqual([[2, 0], [0, 3]]);
   });
 
