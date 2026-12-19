@@ -34,7 +34,7 @@ describe("independent distribution references: additional families", () => {
 
 describe("invalid distribution parameters never produce plausible finite probabilities", () => {
   const cases = [
-    ["normal zero scale", () => jStat.normal.pdf(0, 0, 0)],
+    ["normal negative scale", () => jStat.normal.pdf(0, 0, -1)],
     ["Student-t zero degrees of freedom", () => jStat.studentt.pdf(0, 0)],
     ["central-F zero numerator degrees of freedom", () => jStat.centralF.pdf(1, 0, 5)],
     ["beta negative shape", () => jStat.beta.pdf(0.5, -1, 2)],
