@@ -433,9 +433,12 @@ export interface JStatFacade {
   gauss_jacobi(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number): NumericData;
   gauss_seidel(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number): NumericData;
   SOR(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number, omega?: number): NumericData;
-  triaUpSolve(a: NumericMatrix, b: NumericData): NumericData;
-  triaLowSolve(a: NumericMatrix, b: NumericData): NumericData;
-  lstsq(a: NumericMatrix, b: NumericData): NumericVector;
+  triaUpSolve(a: NumericMatrix | JStatInstance, b: NumericVector | JStatInstance): NumericVector;
+  triaUpSolve(a: NumericMatrix | JStatInstance, b: NumericMatrix | JStatInstance): NumericMatrix;
+  triaLowSolve(a: NumericMatrix | JStatInstance, b: NumericVector | JStatInstance): NumericVector;
+  triaLowSolve(a: NumericMatrix | JStatInstance, b: NumericMatrix | JStatInstance): NumericMatrix;
+  lstsq(a: NumericMatrix | JStatInstance, b: NumericVector | JStatInstance): NumericVector;
+  lstsq(a: NumericMatrix | JStatInstance, b: NumericMatrix | JStatInstance): NumericMatrix;
   qscore(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number): number;
   qscore(group1: NumericVector, group2: NumericVector, pooledSd: number): number;
   qtest(q: number, totalN: number, groups: number): number;
