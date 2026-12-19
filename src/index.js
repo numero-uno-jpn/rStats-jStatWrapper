@@ -79,7 +79,7 @@ Object.assign(jStat, {
     isArray: Array.isArray,
     isFunction: x => typeof x === "function",
     isNumber: Number.isFinite,
-    toVector: x => flat(x),
+    toVector: x => flat(x).slice(),
     calcRdx: (n, m) => {
       const value = n > m ? n : m;
       return Math.pow(10, 17 - ~~(Math.log(Math.abs(value)) * Math.LOG10E));
