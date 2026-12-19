@@ -59,6 +59,8 @@ The current successful GitHub Actions run passes 516 tests across 10 test files 
   at zero; the wrapper returns meaningful counts instead.
 - `jacobi` uses rStats.js's symmetric eigensolver rather than jStat's approximate Jacobi rotations; eigenvalue order
   and last-bit results can differ.
+- The unpivoted LU adapter throws on a zero pivot instead of returning non-finite factors; it does not silently switch
+  to a pivoted algorithm because that would change jStat's factor ordering.
 - `lagrange` uses rStats.js barycentric interpolation inside the node range and a normalized barycentric fallback for
   polynomial extrapolation outside it.
 - jStat 1.9.6 marks its regression and regression-summary implementation as unfinished; this wrapper delegates OLS to
