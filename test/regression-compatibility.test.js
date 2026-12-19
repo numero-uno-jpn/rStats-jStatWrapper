@@ -1,5 +1,8 @@
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
 
 describe("regression compatibility", () => {
   const x = [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]];
@@ -13,9 +16,13 @@ describe("regression compatibility", () => {
 
   it("supports jStat instance-only test helpers", () => {
     const groups = [[2, 3, 4], [4, 5, 6], [7, 8, 9]];
-    expect(jStat(groups).anovaftes()).toBeCloseTo(jStat.anovaftest(groups), 12);
+    expect(jStat(groups).anovafscore()).toBeCloseTo(reference(groups).anovafscore(), 10);
+    expect(jStat(groups).anovaftes()).toBeCloseTo(reference(groups).anovaftes(), 10);
     expect(jStat(groups).oneSidedDifferenceOfProportions(0.45, 60, 0.3, 50)).toBeCloseTo(
-      jStat.fn.oneSidedDifferenceOfProportions(0.45, 60, 0.3, 50), 12
+      reference(groups).oneSidedDifferenceOfProportions(0.45, 60, 0.3, 50), 8
+    );
+    expect(jStat(groups).twoSidedDifferenceOfProportions(0.45, 60, 0.3, 50)).toBeCloseTo(
+      reference(groups).twoSidedDifferenceOfProportions(0.45, 60, 0.3, 50), 8
     );
   });
 
