@@ -45,6 +45,7 @@ The current successful GitHub Actions run passes 494 tests across 10 test files 
 - The Pareto median uses the distribution's mathematical median, not jStat's incorrect `scale * shape * sqrt(2)` expression.
 - Kumaraswamy variance is calculated rather than throwing jStat's "variance not yet implemented" error.
 - Uniform and Arcsine modes are reported as `NaN` (no unique finite mode) rather than throwing jStat's "mode is not yet implemented" error.
+- The Uniform median is the mathematical midpoint; jStat 1.9.6's implementation calls its vector mean with scalar arguments and returns an invalid result.
 - `gauss_quadrature` remains unimplemented, as it is in jStat 1.9.6.
 - Random samples are generated through the configured random source using inverse-CDF sampling for supported distributions.
   The distribution is preserved, but seeded sample sequences are not guaranteed to be bit-for-bit identical to jStat.
