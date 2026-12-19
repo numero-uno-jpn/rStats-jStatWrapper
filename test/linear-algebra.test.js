@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { createRequire } from "node:module";
 import jStat from "../src/index.js";
+
+const jStatReference = createRequire(import.meta.url)("jstat").jStat;
 
 describe("linear algebra compatibility", () => {
   it("matches inverse, determinant, and direct linear solves", () => {
@@ -12,6 +15,15 @@ describe("linear algebra compatibility", () => {
     expect(identity[1][0]).toBeCloseTo(0, 12);
     expect(identity[1][1]).toBeCloseTo(1, 12);
     expect(jStat.gauss_elimination(a, [6, 8])).toEqual([1, 2]);
+  });
+
+  it("matches jStat Householder reduction", () => {
+    const a = [[4, 1, 2], [1, 3, 0], [2, 0, 5]];
+    const actual = jStat.householder(a);
+    const expected = jStatReference.householder(a);
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) {
+      expect(actual[i][k]).toBeCloseTo(expected[i][k], 8);
+    }
   });
 
   it("returns a lower-triangular Cholesky factor", () => {
