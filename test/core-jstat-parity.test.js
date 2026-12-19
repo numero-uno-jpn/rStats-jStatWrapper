@@ -63,6 +63,31 @@ describe("core helpers against jStat 1.9.6", () => {
     expect(converted).not.toBe(values);
   });
 
+  it("matches mutating alter, clear, map, and cumulative-reduce semantics", () => {
+    const callback = (value, row, column) => value + row + column;
+    const actualAlter = A.map(row => row.slice());
+    const expectedAlter = A.map(row => row.slice());
+    expect(jStat.alter(actualAlter, callback)).toEqual(reference.alter(expectedAlter, callback));
+    expect(actualAlter).toEqual(expectedAlter);
+
+    const actualMap = A.map(row => row.slice());
+    const expectedMap = A.map(row => row.slice());
+    expect(jStat.map(actualMap, callback, true)).toEqual(reference.map(expectedMap, callback, true));
+    expect(actualMap).toEqual(expectedMap);
+
+    const actualReduce = A.map(row => row.slice());
+    const expectedReduce = A.map(row => row.slice());
+    expect(jStat.cumreduce(actualReduce, (a, b) => a + b, true)).toEqual(
+      reference.cumreduce(expectedReduce, (a, b) => a + b, true)
+    );
+    expect(actualReduce).toEqual(expectedReduce);
+
+    const actualClear = A.map(row => row.slice());
+    const expectedClear = A.map(row => row.slice());
+    expect(jStat.clear(actualClear)).toEqual(reference.clear(expectedClear));
+    expect(actualClear).toEqual(expectedClear);
+  });
+
   it("matches sliceAssign mutation and return semantics", () => {
     const actual = A.map(row => row.slice());
     const expected = A.map(row => row.slice());
