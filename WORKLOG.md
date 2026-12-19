@@ -179,6 +179,14 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
 - Updated `COMPATIBILITY.md` with the prototype typing change.
 
+## Completed audit step: automated TypeScript API inventory regression test
+
+- Added `test/typescript-api-inventory.test.js`, which reads the canonical jStat 1.9.6 API fixture and inspects the public declaration text to guard root-level methods, prototype-only methods, utility members, distribution methods, and Poisson's extra sampler methods.
+- The first test harness attempted to load the TypeScript compiler API at runtime, but the installed TypeScript 7 package did not expose the expected namespace in this Node test context. Replaced that dependency with a small balanced-block declaration reader; the test now uses no compiler-runtime API.
+- The first successful parser run identified two parser-model corrections: generic `extend<T>` declarations must be recognized, and Poisson's `sampleSmall`/`sampleLarge` methods are declared in its distribution-specific extension rather than the shared facade.
+- After those corrections, CI passed all 712 tests across 13 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` with the automated declaration-inventory guard and current test count.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
