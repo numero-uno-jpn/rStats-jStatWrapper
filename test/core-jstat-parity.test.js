@@ -1,0 +1,42 @@
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+import jStat from "../src/index.js";
+
+const reference = createRequire(import.meta.url)("jstat").jStat;
+
+describe("core helpers against jStat 1.9.6", () => {
+  const A = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+  const vector = [2, 4, 6, 8];
+
+  const cases = [
+    ["rows", () => jStat.rows(A), () => reference.rows(A)],
+    ["cols", () => jStat.cols(A), () => reference.cols(A)],
+    ["dimensions", () => jStat.dimensions(A), () => reference.dimensions(A)],
+    ["vector rows", () => jStat.rows(vector), () => reference.rows(vector)],
+    ["vector cols", () => jStat.cols(vector), () => reference.cols(vector)],
+    ["row", () => jStat.row(A, 1), () => reference.row(A, 1)],
+    ["multiple rows", () => jStat.row(A, [0, 2]), () => reference.row(A, [0, 2])],
+    ["col", () => jStat.col(A, 1), () => reference.col(A, 1)],
+    ["multiple cols", () => jStat.col(A, [0, 2]), () => reference.col(A, [0, 2])],
+    ["cola", () => jStat.cola(A, 1), () => reference.cola(A, 1)],
+    ["diag", () => jStat.diag(A), () => reference.diag(A)],
+    ["antidiag", () => jStat.antidiag(A), () => reference.antidiag(A)],
+    ["diagonal", () => jStat.diagonal([2, 3, 4]), () => reference.diagonal([2, 3, 4])],
+    ["transpose", () => jStat.transpose(A), () => reference.transpose(A)],
+    ["map", () => jStat.map(A, (v, i, k) => v + i + k), () => reference.map(A, (v, i, k) => v + i + k)],
+    ["cumreduce", () => jStat.cumreduce(A, (a, b) => a + b), () => reference.cumreduce(A, (a, b) => a + b)],
+    ["create", () => jStat.create(2, 3, (i, k) => i + k), () => reference.create(2, 3, (i, k) => i + k)],
+    ["create square overload", () => jStat.create(2, (i, k) => i + k), () => reference.create(2, (i, k) => i + k)],
+    ["zeros", () => jStat.zeros(2, 3), () => reference.zeros(2, 3)],
+    ["ones", () => jStat.ones(2, 3), () => reference.ones(2, 3)],
+    ["identity", () => jStat.identity(2, 3), () => reference.identity(2, 3)],
+    ["seq", () => jStat.seq(1, 5, 5), () => reference.seq(1, 5, 5)],
+    ["arange", () => jStat.arange(5), () => reference.arange(5)],
+    ["copy", () => jStat.copy(A), () => reference.copy(A)],
+    ["symmetric", () => jStat.symmetric([[1, 2], [2, 3]]), () => reference.symmetric([[1, 2], [2, 3]])],
+  ];
+
+  for (const [name, actual, expected] of cases) {
+    it(name, () => expect(actual()).toEqual(expected()));
+  }
+});
