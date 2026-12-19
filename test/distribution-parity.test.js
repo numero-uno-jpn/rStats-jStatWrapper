@@ -289,13 +289,13 @@ describe("distribution default-parameter behavior", () => {
     expect(jStat.normal.pdf(0)).toBeCloseTo(density, 12);
     expect(jStat.normal.cdf(0)).toBe(0.5);
     expect(jStat.normal.inv(0.5)).toBe(0);
-    expect(jStat([0]).normal().pdf()[0]).toBeCloseTo(density, 12);
+    expect(jStat([0]).normal().pdf().toArray()[0]).toBeCloseTo(density, 12);
   });
 
   it("preserves Gamma's default unit scale", () => {
     expect(jStat.gamma.pdf(1, 2)).toBeCloseTo(Math.exp(-1), 12);
     expect(jStat.gamma.cdf(1, 2)).toBeCloseTo(1 - 2 / Math.E, 12);
-    expect(jStat([1]).gamma(2).pdf()[0]).toBeCloseTo(Math.exp(-1), 12);
+    expect(jStat([1]).gamma(2).pdf().toArray()[0]).toBeCloseTo(Math.exp(-1), 12);
   });
 
   it("preserves Exponential's default unit rate", () => {
@@ -308,7 +308,7 @@ describe("distribution default-parameter behavior", () => {
     expect(jStat.uniform.pdf(0.5)).toBe(1);
     expect(jStat.uniform.cdf(0.5)).toBe(0.5);
     expect(jStat.uniform.inv(0.5)).toBe(0.5);
-    expect(jStat([0.5]).uniform().pdf()[0]).toBe(1);
+    expect(jStat([0.5]).uniform().pdf().toArray()[0]).toBe(1);
   });
 
   it("preserves standard Cauchy defaults", () => {
@@ -326,7 +326,7 @@ describe("distribution default-parameter behavior", () => {
   it("preserves standard Laplace defaults", () => {
     expect(jStat.laplace.pdf(0)).toBeCloseTo(0.5, 12);
     expect(jStat.laplace.cdf(0)).toBe(0.5);
-    expect(jStat([0]).laplace().pdf()[0]).toBeCloseTo(0.5, 12);
+    expect(jStat([0]).laplace().pdf().toArray()[0]).toBeCloseTo(0.5, 12);
   });
 });
 
@@ -494,7 +494,7 @@ describe("callable distribution constructors and bound instances", () => {
 
   it("binds vector and matrix data through jStat instances", () => {
     const values = jStat([0, 1, 2]).normal(0, 1);
-    values.pdf().forEach((value, index) => expect(value).toBeCloseTo(reference.normal.pdf(index, 0, 1), 14));
+    values.pdf().toArray().forEach((value, index) => expect(value).toBeCloseTo(reference.normal.pdf(index, 0, 1), 14));
     const matrix = jStat([[0, 1], [2, 3]]).normal(0, 1);
     expect(matrix.cdf()).toHaveLength(2);
     expect(matrix.cdf()[1][1]).toBeCloseTo(reference.normal.cdf(3, 0, 1), 12);
