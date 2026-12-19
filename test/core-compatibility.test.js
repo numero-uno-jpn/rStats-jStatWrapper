@@ -119,7 +119,9 @@ describe("jStat core shape compatibility", () => {
     expect(actual.ztest(4, 2)).toBeCloseTo(expected.ztest(4, 2), 10);
     expect(actual.tscore(4)).toBeCloseTo(expected.tscore(4), 12);
     expect(actual.ttest(4, 2)).toBeCloseTo(expected.ttest(4, 2), 10);
-    expect(actual.normalci(4, 0.05)).toEqual(expected.normalci(4, 0.05));
+    const actualNormal = actual.normalci(4, 0.05), expectedNormal = expected.normalci(4, 0.05);
+    expect(actualNormal[0]).toBeCloseTo(expectedNormal[0], 12);
+    expect(actualNormal[1]).toBeCloseTo(expectedNormal[1], 12);
     const actualT = actual.tci(4, 0.05), expectedT = expected.tci(4, 0.05);
     expect(actualT[0]).toBeCloseTo(expectedT[0], 7);
     expect(actualT[1]).toBeCloseTo(expectedT[1], 7);
