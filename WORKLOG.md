@@ -101,6 +101,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - These are internal consistency checks between each distribution's CDF and inverse CDF; they complement, but do not replace, independent reference-value checks of the underlying formulas.
 - Updated `COMPATIBILITY.md` with the verified scope and current test count.
 
+## Completed audit step: probability invariants for all distributions
+
+- Added representative valid-parameter grids for all 23 distributions. Tests check that CDF values are finite and stay in [0, 1], CDF values are nondecreasing across ordered evaluation points, and every exposed PDF/PMF is finite and nonnegative.
+- The grid includes continuous, discrete, bounded, and noncentral distributions; Tukey is checked for CDF invariants and correctly has no PDF assertion because the API does not expose one.
+- CI passed all 677 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
+- Updated `COMPATIBILITY.md` to describe the property coverage and current test count. These checks use mathematical probability invariants, not jStat as the sole oracle.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
