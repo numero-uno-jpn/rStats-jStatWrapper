@@ -39,6 +39,11 @@ describe("additional numerical compatibility", () => {
     expect(jStat.cubic_spline([0, 1, 2, 3], [0, 1, 0, 1], 1)).toBeCloseTo(1, 12);
   });
 
+  it("matches the incomplete-beta continued fraction helper", () => {
+    expect(jStat.betacf(0.25, 2.5, 3.5)).toBeCloseTo(reference.betacf(0.25, 2.5, 3.5), 10);
+    expect(jStat.betacf(0.8, 1.5, 4)).toBeCloseTo(reference.betacf(0.8, 1.5, 4), 10);
+  });
+
   it("matches z and t statistic overloads and tails", () => {
     const sample = [2, 3, 5, 7, 11];
     expect(jStat.zscore(4, 3, 2)).toBeCloseTo(reference.zscore(4, 3, 2), 12);
