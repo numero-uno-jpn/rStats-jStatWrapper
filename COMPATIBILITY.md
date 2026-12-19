@@ -36,6 +36,8 @@ method in the facade does not yet mean that its full jStat contract has been ver
   cubic spline interpolation, and Richardson extrapolation.
 - Regression matrix builders, least-squares fits, residuals, and instance-only test helpers.
 - `setRandom` injection for `rand`, `randn`, `randg`, and every distribution sampler exposed by this wrapper.
+- Inverse-transform samplers validate custom RNG outputs as finite values in [0, 1), and move an exact zero to
+  the smallest positive 53-bit probability so continuous quantiles do not produce infinite samples.
 - Histogram defaults, strict/weak percentile ranks, pooled variance, ANOVA/F-test overloads, Tukey HSD pair tuples,
   and both confidence-interval overloads.
 - Empty-input and singleton edge behavior for descriptive statistics, plus zero-sized random matrix dimensions.
@@ -43,7 +45,7 @@ method in the facade does not yet mean that its full jStat contract has been ver
 The API inventory test checks all 307 public paths recorded for jStat 1.9.6, including the low-level `householder` helper.
 The inventory test checks API presence, not complete semantic parity; each method still needs behavior and edge-case tests.
 
-The current successful GitHub Actions run (HEAD `3f8d598`) passes 696 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
+The current successful GitHub Actions run (HEAD `3f8d598`) passes 702 tests across 12 test files, the TypeScript typecheck, `npm pack --dry-run`, and the benchmark syntax check. CI remains the executable verification gate; a queued or running workflow is not a passing test result.
 
 ## Known limitations and remaining work
 
