@@ -656,7 +656,10 @@ Object.assign(jStat, {
   anovaftest:(...groups)=>typeof groups[0]==="number"
     ? R.pf(groups[0],groups[1],groups[2],{lowerTail:false})
     : R.aovSummary(R.aov(groups.length===1?groups[0]:groups)).table[0][4],
-  tukeyhsd:groups=>R.TukeyHSD(groups),
+  tukeyhsd:groups=>{
+    const result = R.TukeyHSD(groups);
+    return result.i.map((group, index) => [[result.j[index] - 1, group - 1], result.pAdj[index]]);
+  },
   normalci:(mean,alpha,sigma,n)=>{
     if(Array.isArray(sigma)) { n=sigma.length; sigma=jStat.stdev(sigma); }
     const z=Math.abs(R.qnorm(alpha/2));
