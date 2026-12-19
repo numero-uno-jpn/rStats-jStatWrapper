@@ -156,7 +156,8 @@ Object.assign(jStat, {
     }
     return values;
   },
-  arange: (start, end, step = 1) => {
+  arange: (start, end, step) => {
+    step = step || 1;
     if (end === undefined) { end = start; start = 0; }
     if (start === end || step === 0 || (start < end && step < 0) || (start > end && step > 0)) return [];
     const out = [];
