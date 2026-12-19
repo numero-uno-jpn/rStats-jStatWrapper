@@ -181,4 +181,11 @@ describe("jStat core shape compatibility", () => {
     expect(actualT[0]).toBeCloseTo(expectedT[0], 7);
     expect(actualT[1]).toBeCloseTo(expectedT[1], 7);
   });
+
+  it("exposes the correctly named instance ANOVA test method", () => {
+    const groups = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+    const actual = jStat(groups), expected = reference(groups);
+    expect(actual.anovaftest()).toBeCloseTo(expected.anovaftest(), 12);
+    expect(actual.anovaftes).toBeUndefined();
+  });
 });
