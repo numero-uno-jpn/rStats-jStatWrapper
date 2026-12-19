@@ -62,6 +62,15 @@ export interface JStatFacade {
   median(data: NumericData): number;
   sum(data: NumericData): number;
   product(data: NumericData): number;
+  add(a: NumericData, b: NumericData | number): NumericData;
+  subtract(a: NumericData, b: NumericData | number): NumericData;
+  multiply(a: NumericData, b: NumericData | number): NumericData | number;
+  divide(a: NumericData, b: NumericData | number): NumericData | number;
+  dot(a: NumericData, b: NumericData): number | number[];
+  norm(data: NumericData, p?: number): number;
+  exp(data: NumericData): NumericData;
+  log(data: NumericData): NumericData;
+  abs(data: NumericData): NumericData;
   variance(data: NumericData, sample?: boolean): number;
   stdev(data: NumericData, sample?: boolean): number;
   rows(data: NumericData): number;
