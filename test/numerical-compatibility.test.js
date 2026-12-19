@@ -117,6 +117,13 @@ describe("additional numerical compatibility", () => {
     const actual = jStat.tukeyhsd(groups), expected = reference.tukeyhsd(groups);
     expect(actual.map(result => result[0])).toEqual(expected.map(result => result[0]));
     actual.forEach((result, index) => expect(result[1]).toBeCloseTo(expected[index][1], 8));
+    const unbalanced = [[1, 2], [2, 3, 4], [4, 5, 6, 7]];
+    const actualUnbalanced = jStat.tukeyhsd(unbalanced);
+    const expectedUnbalanced = reference.tukeyhsd(unbalanced);
+    expect(actualUnbalanced.map(result => result[0])).toEqual(expectedUnbalanced.map(result => result[0]));
+    actualUnbalanced.forEach((result, index) => {
+      expect(result[1]).toBeCloseTo(expectedUnbalanced[index][1], 8);
+    });
   });
 
   it("matches one-way ANOVA F-statistic and p-value overloads", () => {
