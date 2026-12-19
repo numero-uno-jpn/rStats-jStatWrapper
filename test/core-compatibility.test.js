@@ -96,6 +96,8 @@ describe("jStat core shape compatibility", () => {
     const vector = jStat([1, 2, 3]);
     expect(vector.mean()).toBe(2);
     expect(vector).toBeInstanceOf(jStat);
+    expect(vector[0]).toEqual([1, 2, 3]);
+    expect(Object.keys(vector)).toContain("0");
     expect(vector.constructor).toBe(jStat);
     expect(Object.getPrototypeOf(vector)).toBe(jStat.fn);
     expect(jStat([[1, 2], [3, 4]]).transpose().toArray()).toEqual([[1, 3], [2, 4]]);
