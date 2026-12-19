@@ -253,9 +253,15 @@ Object.assign(jStat, {
   quartiles: x => R.quantile(flat(x), [0.25,0.5,0.75], { type: 1 }),
   quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
   percentile: (x, p, exclusive = false) => R.quantile(flat(x), p, { type: exclusive ? 6 : 7 }),
-  percentileOfScore: (x, score) => R.ecdf(flat(x))(score),
-  histogram: (x, bins = 10) => {
+  percentileOfScore: (x, score, kind) => {
     const values = flat(x);
+    return kind === "strict"
+      ? R.mean(values.map(value => value < score ? 1 : 0))
+      : R.ecdf(values)(score);
+  },
+  histogram: (x, bins = 4) => {
+    const values = flat(x);
+    if (bins === 0) bins = 4;
     if (!Number.isInteger(bins) || bins < 1) throw new RangeError("bins must be a positive integer");
     const [min, max] = R.range(values);
     if (min === max) {
