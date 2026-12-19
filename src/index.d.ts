@@ -134,7 +134,7 @@ export interface JStatFacade {
   (data: NumericData, map?: (value: number, row: number, column: number) => number): JStatInstance;
   (instance: JStatInstance): JStatInstance;
   (from: number, to: number, length: number, map?: (value: number, index: number) => number): JStatInstance;
-  readonly fn: Record<string, (...args: any[]) => any>;
+  readonly fn: Partial<JStatInstance> & { constructor: JStatFacade };
   readonly normal: DistributionFacade;
   readonly studentt: DistributionFacade;
   readonly centralF: DistributionFacade;
