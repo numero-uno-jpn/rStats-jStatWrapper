@@ -93,6 +93,12 @@ export interface JStatFacade {
   sliceAssign(data: NumericMatrix, selection: SliceSpec, value: NumericData | number): NumericMatrix;
   richardson(xValues: NumericVector, fValues: NumericVector, x: number, step: number): NumericVector;
   rungekutta(f: (t: number, y: number) => number, step: number, end: number, start: number, initial: number, order: 2 | 4): number;
+  gauss_jacobi(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number): NumericData;
+  gauss_seidel(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number): NumericData;
+  SOR(a: NumericMatrix, b: NumericData, initial: NumericData, tolerance?: number, omega?: number): NumericData;
+  triaUpSolve(a: NumericMatrix, b: NumericData): NumericData;
+  triaLowSolve(a: NumericMatrix, b: NumericData): NumericData;
+  lstsq(a: NumericMatrix, b: NumericData): NumericVector;
   qscore(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number): number;
   qtest(q: number, totalN: number, groups: number): number;
   zscore(value: number, mean: number, sd: number): number;
