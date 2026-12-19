@@ -412,7 +412,7 @@ export interface JStatFacade {
   aug(a: NumericMatrix, b: NumericData): NumericMatrix;
   jMatYBar(response: NumericVector | JStatInstance): number;
   jMatYBar(design: NumericMatrix | JStatInstance, coefficients: NumericMatrix | JStatInstance): JStatInstance;
-  regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector | JStatInstance;
+  regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): JStatInstance;
   regresst(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance, sides?: 1 | 2): RegressionSummaryResult;
   residuals(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): JStatInstance;
   residuals(observed: NumericVector | JStatInstance, fitted: NumericVector | JStatInstance): JStatInstance;
