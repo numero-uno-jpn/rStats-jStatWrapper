@@ -815,7 +815,7 @@ Object.assign(jStat, {
     }
   },
 });
-jStat.fn = {
+jStat.fn = Object.assign(Object.create(Array.prototype), {
   push: function(...items) {
     const rows = Array.from({ length: this.length }, (_, index) => this[index]);
     const length = rows.push(...items);
