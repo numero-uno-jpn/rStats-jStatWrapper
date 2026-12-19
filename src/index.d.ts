@@ -176,6 +176,25 @@ export interface OLSResult {
   residuals: number[];
   fittedValues: number[];
 }
+export interface RegressionSummaryResult extends OLSResult {
+  yBar: JStatInstance;
+  regress: JStatInstance;
+  stats: number[][];
+  anova: {
+    residuals: JStatInstance;
+    ssr: number;
+    msr: number;
+    sse: number;
+    mse: number;
+    sst: number;
+    mst: number;
+    r2: number;
+    fratio: number;
+    pvalue: number;
+    rmse: number;
+    r2adj: number;
+  };
+}
 
 export interface JStatFacade {
   (data: NumericData, map?: (value: number, row: number, column: number) => number): JStatInstance;
@@ -381,22 +400,26 @@ export interface JStatFacade {
   ttest(t: number, n: number, sides: 1 | 2): number;
   ttest(value: number, data: NumericVector, sides: 1 | 2): number;
   ttest(value: number, mean: number, sd: number, n: number, sides: 1 | 2): number;
-  buildxmatrix(...predictors: NumericVector[]): NumericMatrix;
-  builddxmatrix(predictors: NumericMatrix): NumericMatrix;
-  buildjxmatrix(predictors: NumericData | JStatInstance): NumericMatrix;
-  buildymatrix(values: NumericVector): NumericMatrix;
+  buildxmatrix(...predictors: NumericVector[]): JStatInstance;
+  builddxmatrix(predictors: NumericMatrix): JStatInstance;
+  buildjxmatrix(predictors: NumericData | JStatInstance): JStatInstance;
+  buildymatrix(values: NumericVector): JStatInstance;
   buildjymatrix(values: NumericData | JStatInstance): JStatInstance;
-  matrixmult(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
-  matrixsubtract(a: NumericMatrix, b: NumericMatrix): NumericMatrix;
-  xtranspx(data: NumericMatrix): NumericMatrix;
+  matrixmult(a: NumericMatrix | JStatInstance, b: NumericMatrix | JStatInstance): JStatInstance;
+  matrixsubtract(a: NumericMatrix | JStatInstance, b: NumericMatrix | JStatInstance): JStatInstance;
+  xtranspx(data: NumericMatrix | JStatInstance): JStatInstance;
   xtranspxinv(data: NumericMatrix): NumericMatrix;
   aug(a: NumericMatrix, b: NumericData): NumericMatrix;
   jMatYBar(response: NumericVector | JStatInstance): number;
-  regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
-  regresst(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): OLSResult;
-  residuals(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector;
-  sst(response: NumericVector | JStatInstance): number;
+  jMatYBar(design: NumericMatrix | JStatInstance, coefficients: NumericMatrix | JStatInstance): JStatInstance;
+  regress(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): NumericVector | JStatInstance;
+  regresst(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): RegressionSummaryResult;
+  residuals(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): JStatInstance;
+  residuals(observed: NumericVector | JStatInstance, fitted: NumericVector | JStatInstance): JStatInstance;
+  sst(response: NumericVector | JStatInstance, average?: number): number;
+  ssr(fitted: NumericVector | JStatInstance, average: number): number;
   ssr(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
+  sse(observed: NumericVector | JStatInstance, fitted: NumericVector | JStatInstance): number;
   sse(design: NumericMatrix | JStatInstance, response: NumericVector | JStatInstance): number;
 }
 
