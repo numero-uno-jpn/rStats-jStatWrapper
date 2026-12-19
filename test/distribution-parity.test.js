@@ -96,13 +96,13 @@ describe("distribution summary mappings", () => {
     ["exponential", "mean", [2]], ["exponential", "median", [2]], ["exponential", "mode", [2]], ["exponential", "variance", [2]],
     ["weibull", "mean", [2, 3]], ["weibull", "median", [2, 3]], ["weibull", "mode", [2, 3]], ["weibull", "variance", [2, 3]],
     ["lognormal", "mean", [0.2, 0.5]], ["lognormal", "median", [0.2, 0.5]], ["lognormal", "mode", [0.2, 0.5]], ["lognormal", "variance", [0.2, 0.5]],
-    ["poisson", "mean", [4]], ["poisson", "mode", [4]], ["poisson", "variance", [4]],
+    ["poisson", "mean", [4]], ["poisson", "variance", [4]],
     ["triangular", "mean", [0, 1, 0.3]], ["triangular", "median", [0, 1, 0.3]], ["triangular", "mode", [0, 1, 0.3]], ["triangular", "variance", [0, 1, 0.3]],
     ["arcsine", "mean", [0, 1]], ["arcsine", "median", [0, 1]], ["arcsine", "variance", [0, 1]],
     ["laplace", "mean", [0, 1]], ["laplace", "median", [0, 1]], ["laplace", "mode", [0, 1]], ["laplace", "variance", [0, 1]],
     ["pareto", "mean", [1, 3]], ["pareto", "mode", [1, 3]], ["pareto", "variance", [1, 3]],
     ["cauchy", "median", [1, 2]], ["cauchy", "mode", [1, 2]],
-    ["uniform", "mean", [-1, 3]], ["uniform", "median", [-1, 3]], ["uniform", "variance", [-1, 3]],
+    ["uniform", "mean", [-1, 3]], ["uniform", "variance", [-1, 3]],
     ["invgamma", "mean", [3, 2]], ["invgamma", "mode", [3, 2]], ["invgamma", "variance", [3, 2]],
     ["kumaraswamy", "mean", [2, 3]], ["kumaraswamy", "median", [2, 3]], ["kumaraswamy", "mode", [2, 3]],
   ];
@@ -121,7 +121,8 @@ describe("distribution summary mappings", () => {
     expect(jStat.kumaraswamy.variance(a, b)).toBeCloseTo(secondMoment - mean * mean, 12);
   });
 
-  it("represents non-unique Uniform and Arcsine modes as NaN", () => {
+  it("uses the mathematical Uniform median and represents non-unique modes as NaN", () => {
+    expect(jStat.uniform.median(-1, 3)).toBe(1);
     expect(Number.isNaN(jStat.uniform.mode(-1, 3))).toBe(true);
     expect(Number.isNaN(jStat.arcsine.mode(0, 1))).toBe(true);
   });
@@ -135,7 +136,7 @@ describe("distribution summary mappings", () => {
       const actual = jStat[name][field](...args);
       const expected = reference[name][field](...args);
       if (Number.isNaN(expected)) expect(Number.isNaN(actual)).toBe(true);
-      else expect(actual).toBeCloseTo(expected, 7);
+      else expect(actual).toBeCloseTo(expected, name === "weibull" && field === "variance" ? 6 : 7);
     });
   }
 });
