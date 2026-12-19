@@ -45,6 +45,61 @@ describe("distribution parameter mappings against jStat 1.9.6", () => {
   }
 });
 
+describe("distribution support-boundary CDF behavior", () => {
+  const cases = [
+    ["normal lower tail", () => jStat.normal.cdf(-Infinity, 0, 1), 0],
+    ["normal upper tail", () => jStat.normal.cdf(Infinity, 0, 1), 1],
+    ["Student-t lower tail", () => jStat.studentt.cdf(-Infinity, 5), 0],
+    ["Student-t upper tail", () => jStat.studentt.cdf(Infinity, 5), 1],
+    ["central-F below support", () => jStat.centralF.cdf(-1, 5, 10), 0],
+    ["central-F upper tail", () => jStat.centralF.cdf(Infinity, 5, 10), 1],
+    ["chi-square below support", () => jStat.chisquare.cdf(-1, 5), 0],
+    ["chi-square upper tail", () => jStat.chisquare.cdf(Infinity, 5), 1],
+    ["beta lower endpoint", () => jStat.beta.cdf(0, 2, 3), 0],
+    ["beta upper endpoint", () => jStat.beta.cdf(1, 2, 3), 1],
+    ["gamma below support", () => jStat.gamma.cdf(-1, 3, 2), 0],
+    ["gamma upper tail", () => jStat.gamma.cdf(Infinity, 3, 2), 1],
+    ["exponential below support", () => jStat.exponential.cdf(-1, 2), 0],
+    ["exponential upper tail", () => jStat.exponential.cdf(Infinity, 2), 1],
+    ["uniform lower endpoint", () => jStat.uniform.cdf(0, 0, 1), 0],
+    ["uniform upper endpoint", () => jStat.uniform.cdf(1, 0, 1), 1],
+    ["Cauchy lower tail", () => jStat.cauchy.cdf(-Infinity, 0, 1), 0],
+    ["Cauchy upper tail", () => jStat.cauchy.cdf(Infinity, 0, 1), 1],
+    ["Weibull below support", () => jStat.weibull.cdf(-1, 2, 3), 0],
+    ["Weibull upper tail", () => jStat.weibull.cdf(Infinity, 2, 3), 1],
+    ["lognormal below support", () => jStat.lognormal.cdf(0, 0, 1), 0],
+    ["lognormal upper tail", () => jStat.lognormal.cdf(Infinity, 0, 1), 1],
+    ["binomial below support", () => jStat.binomial.cdf(-1, 10, 0.3), 0],
+    ["binomial at maximum", () => jStat.binomial.cdf(10, 10, 0.3), 1],
+    ["negative-binomial below support", () => jStat.negbin.cdf(-1, 3, 0.4), 0],
+    ["negative-binomial upper tail", () => jStat.negbin.cdf(Infinity, 3, 0.4), 1],
+    ["hypergeometric below support", () => jStat.hypgeom.cdf(-1, 20, 7, 5), 0],
+    ["hypergeometric at maximum", () => jStat.hypgeom.cdf(5, 20, 7, 5), 1],
+    ["Poisson below support", () => jStat.poisson.cdf(-1, 4), 0],
+    ["Poisson upper tail", () => jStat.poisson.cdf(Infinity, 4), 1],
+    ["Tukey lower endpoint", () => jStat.tukey.cdf(0, 4, 20), 0],
+    ["Tukey upper tail", () => jStat.tukey.cdf(Infinity, 4, 20), 1],
+    ["noncentral-t lower tail", () => jStat.noncentralt.cdf(-Infinity, 5, 0.5), 0],
+    ["noncentral-t upper tail", () => jStat.noncentralt.cdf(Infinity, 5, 0.5), 1],
+    ["triangular lower endpoint", () => jStat.triangular.cdf(0, 0, 1, 0.3), 0],
+    ["triangular upper endpoint", () => jStat.triangular.cdf(1, 0, 1, 0.3), 1],
+    ["arcsine lower endpoint", () => jStat.arcsine.cdf(0, 0, 1), 0],
+    ["arcsine upper endpoint", () => jStat.arcsine.cdf(1, 0, 1), 1],
+    ["Laplace lower tail", () => jStat.laplace.cdf(-Infinity, 0, 1), 0],
+    ["Laplace upper tail", () => jStat.laplace.cdf(Infinity, 0, 1), 1],
+    ["Pareto below scale", () => jStat.pareto.cdf(0.9, 1, 3), 0],
+    ["Pareto upper tail", () => jStat.pareto.cdf(Infinity, 1, 3), 1],
+    ["inverse-Gamma lower endpoint", () => jStat.invgamma.cdf(0, 3, 2), 0],
+    ["inverse-Gamma upper tail", () => jStat.invgamma.cdf(Infinity, 3, 2), 1],
+    ["Kumaraswamy lower endpoint", () => jStat.kumaraswamy.cdf(0, 2, 3), 0],
+    ["Kumaraswamy upper endpoint", () => jStat.kumaraswamy.cdf(1, 2, 3), 1],
+  ];
+
+  it.each(cases)("%s", (_label, evaluate, expected) => {
+    expect(evaluate()).toBe(expected);
+  });
+});
+
 describe("distribution samplers and injected randomness", () => {
   const samples = [
     ["beta", [2, 3]],
