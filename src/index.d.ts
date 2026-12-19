@@ -172,8 +172,8 @@ export interface JStatFacade {
     toVector(data: NumericData): NumericVector;
   };
   setRandom(source: () => number): void;
-  extend(source: Partial<JStatFacade>): JStatFacade;
-  extend<T extends object>(target: T, ...sources: Partial<T>[]): T;
+  extend(source: object): JStatFacade;
+  extend<T extends object>(target: T, ...sources: object[]): T;
   rand(): number;
   rand(rows: number, columns?: number): NumericMatrix;
   randn(): number;
@@ -261,8 +261,8 @@ export interface JStatFacade {
   arange(start: number, end: number, step?: number): NumericVector;
   symmetric(data: NumericMatrix): boolean;
   dimensions(data: NumericData): { rows: number; cols: number };
-  row(data: NumericData, index: number | number[]): number[] | number[][];
-  rowa(data: NumericData, index: number): number[];
+  row(data: NumericData, index: number | number[]): number | number[] | number[][];
+  rowa(data: NumericData, index: number): number | number[];
   col(data: NumericMatrix, index: number | number[]): number[][];
   cola(data: NumericMatrix, index: number): number[];
   diag(data: NumericMatrix): number[][];
