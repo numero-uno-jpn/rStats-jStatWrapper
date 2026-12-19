@@ -34,6 +34,7 @@ describe("core helpers against jStat 1.9.6", () => {
     ["seq descending", () => jStat.seq(5, 1, 5), () => reference.seq(5, 1, 5)],
     ["seq callback", () => jStat.seq(1, 5, 5, (v, i) => v + i), () => reference.seq(1, 5, 5, (v, i) => v + i)],
     ["arange", () => jStat.arange(5), () => reference.arange(5)],
+    ["arange zero step", () => jStat.arange(1, 4, 0), () => reference.arange(1, 4, 0)],
     ["arange descending", () => jStat.arange(5, 1, -1), () => reference.arange(5, 1, -1)],
     ["arange invalid direction", () => jStat.arange(1, 5, -1), () => reference.arange(1, 5, -1)],
     ["calcRdx", () => jStat.utils.calcRdx(1.2, 5.6), () => reference.utils.calcRdx(1.2, 5.6)],
