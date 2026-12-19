@@ -63,6 +63,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 
 - Compared static sampler signatures against jStat 1.9.6 `distribution.js`. jStat's static `distribution.sample(...parameters)` returns one scalar observation; the wrapper incorrectly treated the first parameter as a requested sample count for most distributions.
 - Changed the shared distribution factory and custom samplers (Poisson, triangular, arcsine, Laplace, inverse-Gamma) to the scalar jStat signature. Distribution-instance `sample(array)` now generates the required number of scalar draws and mutates the supplied vector/matrix in place; no custom count argument is inserted into the distribution parameters.
+- The first sampler CI exposed legacy wrapper tests that had encoded the incorrect count-first convention (`normal.sample(3)` as three draws). Updated those tests to the actual jStat 1.9.6 scalar signature; array generation is tested only through the distribution instance method.
 - Updated parity tests to check scalar sampling with injected randomness and to distinguish the static scalar API from the instance array-filling API. CI verification is pending.
 
 ## Remaining work
