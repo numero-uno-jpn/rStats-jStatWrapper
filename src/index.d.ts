@@ -109,7 +109,7 @@ export interface DistributionInstance {
   variance?(): number;
 }
 export type DistributionFacade = {
-  pdf(x: number, ...parameters: number[]): number;
+  pdf?(x: number, ...parameters: number[]): number;
   cdf(x: number, ...parameters: number[]): number;
   inv?(p: number, ...parameters: number[]): number;
   sample?(...parameters: number[]): number;
