@@ -1,0 +1,50 @@
+import { describe, expect, it, vi } from "vitest";
+import jStat from "../src/index.js";
+
+describe("jStat core shape compatibility", () => {
+  it("preserves vector and matrix constructor shape", () => {
+    const vector = jStat([1, 2, 3]);
+    expect(vector.length).toBe(1);
+    expect(vector[0]).toEqual([1, 2, 3]);
+    expect(vector.toArray()).toEqual([1, 2, 3]);
+    const matrix = jStat([[1, 2], [3, 4]]);
+    expect(matrix.length).toBe(2);
+    expect(matrix[1]).toEqual([3, 4]);
+    expect(matrix.toArray()).toEqual([[1, 2], [3, 4]]);
+  });
+
+  it("matches jStat matrix dimensions and selection shapes", () => {
+    const a = [[1, 2, 3], [4, 5, 6]];
+    expect(jStat.rows(a)).toBe(2);
+    expect(jStat.cols(a)).toBe(3);
+    expect(jStat.dimensions(a)).toEqual({ rows: 2, cols: 3 });
+    expect(jStat.row(a, 1)).toEqual([4, 5, 6]);
+    expect(jStat.row(a, [0, 1])).toEqual(a);
+    expect(jStat.col(a, 1)).toEqual([[2], [5]]);
+    expect(jStat.cola(a, 1)).toEqual([2, 5]);
+    expect(jStat.diag(a)).toEqual([[1], [5]]);
+    expect(jStat.antidiag(a)).toEqual([[3], [4]]);
+    expect(jStat.diagonal([2, 3])).toEqual([[2, 0], [0, 3]]);
+  });
+
+  it("matches vector and matrix map, transpose, and cumulative reduction", () => {
+    expect(jStat.map([1, 2], (v) => v * 2)).toEqual([2, 4]);
+    expect(jStat.map([[1, 2], [3, 4]], (v) => v + 1)).toEqual([[2, 3], [4, 5]]);
+    expect(jStat.transpose([[1, 2, 3]])).toEqual([[1], [2], [3]]);
+    expect(jStat.cumreduce([1, 2, 3], (a, b) => a + b)).toEqual([1, 3, 6]);
+  });
+
+  it("supports rectangular identity matrices and random source injection", () => {
+    expect(jStat.identity(2, 3)).toEqual([[1, 0, 0], [0, 1, 0]]);
+    const random = vi.fn(() => 0.25);
+    jStat.setRandom(random);
+    expect(jStat.rand(2, 2)).toEqual([[0.25, 0.25], [0.25, 0.25]]);
+    expect(random).toHaveBeenCalledTimes(4);
+    jStat.setRandom(Math.random);
+  });
+
+  it("supports instance methods and array conversion", () => {
+    expect(jStat([1, 2, 3]).mean()).toBe(2);
+    expect(jStat([[1, 2], [3, 4]]).transpose().toArray()).toEqual([[1, 3], [2, 4]]);
+  });
+});
