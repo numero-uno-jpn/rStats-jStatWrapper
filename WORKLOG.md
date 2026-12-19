@@ -74,7 +74,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Added data-bound constructor checks for every distribution name.
 - Corrected the static TypeScript facade so Tukey alone omits the static `pdf` member (it exposes CDF and inverse CDF but no PDF); other distributions retain a required static PDF declaration.
 - Added compile-time checks for all 23 callable constructors and an expected type error for `jStat.tukey.pdf`.
-- CI verification is pending.
+- Final CI passed all 568 tests, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax check. This step is verified.
 
 ## Remaining work
 
