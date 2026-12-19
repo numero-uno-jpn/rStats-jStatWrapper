@@ -33,6 +33,16 @@ describe("descriptive statistics parity", () => {
     expect(jStat.diff(x)).toEqual(reference.diff(x));
   });
 
+  it("matches singleton sum-of-squares and variance edge cases", () => {
+    const singleton = [7];
+    expect(jStat.sumsqerr(singleton)).toBe(reference.sumsqerr(singleton));
+    expect(jStat.meansqerr(singleton)).toBe(reference.meansqerr(singleton));
+    expect(jStat.variance(singleton)).toBe(reference.variance(singleton));
+    expect(jStat.stdev(singleton)).toBe(reference.stdev(singleton));
+    expect(Number.isNaN(jStat.variance(singleton, true))).toBe(Number.isNaN(reference.variance(singleton, true)));
+    expect(Number.isNaN(jStat.stdev(singleton, true))).toBe(Number.isNaN(reference.stdev(singleton, true)));
+  });
+
   it("matches pooled variance and pooled standard deviation", () => {
     const groups = [[1, 2, 3], [2, 3, 4]];
     expect(jStat.pooledvariance(groups)).toBeCloseTo(reference.pooledvariance(groups), 12);
