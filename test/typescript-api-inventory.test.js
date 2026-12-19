@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/jstat-api.json", import.meta.url), "utf8"));
