@@ -1,43 +1,38 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
-const ts = createRequire(import.meta.url)("typescript");
 import { describe, expect, it } from "vitest";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/jstat-api.json", import.meta.url), "utf8"));
-const declarationPath = fileURLToPath(new URL("../src/index.d.ts", import.meta.url));
-const declarationText = readFileSync(declarationPath, "utf8");
-const source = ts.createSourceFile(declarationPath, declarationText, ts.ScriptTarget.Latest, true);
+const declaration = readFileSync(new URL("../src/index.d.ts", import.meta.url), "utf8");
 
-const findInterface = name => source.statements.find(
-  statement => ts.isInterfaceDeclaration(statement) && statement.name.text === name
-);
-const findTypeAlias = name => source.statements.find(
-  statement => ts.isTypeAliasDeclaration(statement) && statement.name.text === name
-);
-const memberNames = node => new Set(node.members
-  .map(member => member.name && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))
-    ? member.name.text
-    : undefined)
-  .filter(Boolean));
+function extractBlock(text, marker) {
+  const markerIndex = text.indexOf(marker);
+  if (markerIndex < 0) throw new Error(`Declaration marker not found: ${marker}`);
+  const open = text.indexOf("{", markerIndex);
+  if (open < 0) throw new Error(`Opening brace not found after: ${marker}`);
+  let depth = 0;
+  for (let index = open; index < text.length; index++) {
+    if (text[index] === "{") depth++;
+    else if (text[index] === "}" && --depth === 0) return text.slice(open + 1, index);
+  }
+  throw new Error(`Unclosed declaration block: ${marker}`);
+}
 
-const facade = findInterface("JStatFacade");
-const instance = findInterface("JStatInstance");
-const distribution = findTypeAlias("DistributionFacade");
-const utils = facade.members.find(member =>
-  member.name && ts.isIdentifier(member.name) && member.name.text === "utils"
-)?.type;
-const distributionMembers = memberNames(distribution.type.types[0]);
-const facadeMembers = memberNames(facade);
-const instanceMembers = memberNames(instance);
-const utilityMembers = memberNames(utils);
+const hasMember = (block, name) => {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|\\n)\\s*(?:readonly\\s+)?${escaped}(?:\\s*\\?|\\s*:|\\s*\\()`).test(block);
+};
+
+const facade = extractBlock(declaration, "export interface JStatFacade");
+const instance = extractBlock(declaration, "export interface JStatInstance");
+const distribution = extractBlock(declaration, "export type DistributionFacade =");
+const utils = extractBlock(facade, "utils:");
 
 describe("TypeScript declaration inventory", () => {
   it("declares every root-level public jStat API path", () => {
     const rootNames = [...new Set(Object.values(fixture.groups).flat()
       .filter(path => path.startsWith("jStat.") && !path.startsWith("jStat.fn."))
       .map(path => path.split(".")[1]))];
-    expect(rootNames.filter(name => !facadeMembers.has(name))).toEqual([]);
+    expect(rootNames.filter(name => !hasMember(facade, name))).toEqual([]);
   });
 
   it("declares all inventoried prototype-only and utility members", () => {
@@ -47,16 +42,15 @@ describe("TypeScript declaration inventory", () => {
     const utilityNames = [...new Set(fixture.groups.core
       .filter(path => path.startsWith("jStat.utils."))
       .map(path => path.slice("jStat.utils.".length)))];
-    expect(prototypeNames.filter(name => !instanceMembers.has(name))).toEqual([]);
-    expect(utilityNames.filter(name => !utilityMembers.has(name))).toEqual([]);
+    expect(prototypeNames.filter(name => !hasMember(instance, name))).toEqual([]);
+    expect(utilityNames.filter(name => !hasMember(utils, name))).toEqual([]);
   });
 
   it("declares every inventoried distribution method", () => {
-    const paths = fixture.groups.distribution;
-    const missing = paths.filter(path => {
+    const missing = fixture.groups.distribution.filter(path => {
       const [, distributionName, method] = path.split(".");
       if (distributionName === "tukey" && method === "pdf") return false;
-      return !distributionMembers.has(method);
+      return !hasMember(distribution, method);
     });
     expect(missing).toEqual([]);
   });
