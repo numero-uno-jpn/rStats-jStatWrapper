@@ -6,5 +6,9 @@ const average: number = instance.mean();
 const transposed: JStatInstance = instance.transpose();
 const dimensions: { rows: number; cols: number } = jStat.dimensions(data);
 const density: number = jStat.normal.pdf(0, 0, 1);
+const reduced: NumericMatrix = jStat.householder(data);
+const sliced = jStat.slice(data, { row: { start: 0 }, col: { end: 1 } });
+const histogram: number[] = jStat.histogram([1, 2, 2, 3], 2);
+const spline: number = jStat.cubic_spline([0, 1, 2], [0, 1, 0], 0.5);
 
-void [average, transposed, dimensions, density];
+void [average, transposed, dimensions, density, reduced, sliced, histogram, spline];
