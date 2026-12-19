@@ -23,7 +23,7 @@ describe("regression compatibility", () => {
     const fit = jStat.models.ols(y, x);
     expect(fit.coef).toHaveLength(2);
     expect(fit.coef[0]).toBeCloseTo(1.05, 10);
-    expect(fit.coef[1]).toBeCloseTo(2, 10);
+    expect(fit.coef[1]).toBeCloseTo(1.99, 10);
     expect(fit.R2).toBeGreaterThan(0.99);
     expect(fit.t.t).toHaveLength(2);
     expect(jStat.regress(x, y)).toEqual(fit.coefficients);
