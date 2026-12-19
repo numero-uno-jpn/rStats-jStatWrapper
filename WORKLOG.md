@@ -155,7 +155,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - Added compile-time examples for the instance-only ANOVA/proportion-test methods and every utility member.
 - Re-ran the nested inventory comparison: no missing declarations were found in these groups.
 - CI passed all 709 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This step is verified.
-- Updated `COMPATIBILITY.md` to record the nested declaration coverage. Signature precision and full type safety remain subject to further audit; the facade still has an index signature for unmodeled extension properties.
+- Updated `COMPATIBILITY.md` to record the nested declaration coverage. Subsequent steps remove the facade's permissive index signature and add a regression guard for the inventory.
 
 ## Completed audit step: remove permissive TypeScript facade index signature
 
@@ -189,10 +189,10 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 
 ## Remaining work
 
-1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
-2. Review remaining distribution parameterizations and summary formulas against independent mathematical references, not only jStat; boundary moments are now covered for Gamma, Weibull, Pareto, and inverse Gamma.
-3. Expand TypeScript declarations across the remaining public API paths.
+1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation semantics, return shapes, error behavior, and instance/prototype edge cases still need systematic coverage.
+2. Extend independent numerical references beyond the 19 closed-form cases and audit invalid distribution parameters, limiting cases, and all summary formulas. The current distribution tests are broad but do not prove every formula.
+3. Refine TypeScript signature precision and overloads. All inventoried root-level, utility, prototype-only, and distribution paths are now declared and guarded by an automated inventory test, but some generic signatures remain intentionally broad.
 4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
 5. Track a separate rStats.js core performance investigation: the one GitHub runner smoke run showed a large mean-time gap
    and a matrix-multiply gap versus jStat, while normal CDF was faster. Do not duplicate statistical algorithms in this wrapper.
-6. Do not publish to npm until the remaining audit and release checks are complete.
+6. Add a clean-install smoke test from the packed tarball and complete release checks. Do not publish to npm until the remaining audit and release checks are complete.
