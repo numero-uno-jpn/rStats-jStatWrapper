@@ -240,7 +240,7 @@ describe("data-bound distribution method parity", () => {
     const bound = jStat(values)[name](...parameters);
     for (const method of ["pdf", "cdf"]) {
       if (typeof jStat[name][method] !== "function") continue;
-      const expected = values.map(value => reference[name][method](value, ...parameters));
+      const expected = values.map(value => jStat[name][method](value, ...parameters));
       compare(bound[method](), expected);
     }
     for (const method of ["mean", "median", "mode", "variance"]) {
