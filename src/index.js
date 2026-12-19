@@ -82,7 +82,7 @@ Object.assign(jStat, {
     toVector: x => flat(x),
     calcRdx: (n, m) => {
       const value = n > m ? n : m;
-      return Math.pow(10, 17 - Math.trunc(Math.log10(Math.abs(value))));
+      return Math.pow(10, 17 - ~~(Math.log(Math.abs(value)) * Math.LOG10E));
     },
   },
   rows: a => a.length || 1,
