@@ -72,7 +72,8 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 
 - Expanded constructor/prototype verification from representative Normal and Binomial cases to all 23 distribution constructors, checking callable construction, `instanceof`, and all eight generated instance method slots against jStat 1.9.6.
 - Added data-bound constructor checks for every distribution name.
-- Corrected the shared static TypeScript facade so `pdf` is optional, matching Tukey's actual API (which exposes CDF and inverse CDF but no PDF).
+- Corrected the static TypeScript facade so Tukey alone omits the static `pdf` member (it exposes CDF and inverse CDF but no PDF); other distributions retain a required static PDF declaration.
+- Added compile-time checks for all 23 callable constructors and an expected type error for `jStat.tukey.pdf`.
 - CI verification is pending.
 
 ## Remaining work
