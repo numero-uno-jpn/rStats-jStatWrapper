@@ -19,13 +19,14 @@ function extractBlock(text, marker) {
 
 const hasMember = (block, name) => {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:^|\\n)\\s*(?:readonly\\s+)?${escaped}(?:\\s*\\?|\\s*:|\\s*\\()`).test(block);
+  return new RegExp(`(?:^|\\n)\\s*(?:readonly\\s+)?${escaped}(?:\\s*<|\\s*\\?|\\s*:|\\s*\\()`).test(block);
 };
 
 const facade = extractBlock(declaration, "export interface JStatFacade");
 const instance = extractBlock(declaration, "export interface JStatInstance");
 const distribution = extractBlock(declaration, "export type DistributionFacade =");
 const utils = extractBlock(facade, "utils:");
+const poisson = extractBlock(facade, "readonly poisson:");
 
 describe("TypeScript declaration inventory", () => {
   it("declares every root-level public jStat API path", () => {
@@ -50,6 +51,9 @@ describe("TypeScript declaration inventory", () => {
     const missing = fixture.groups.distribution.filter(path => {
       const [, distributionName, method] = path.split(".");
       if (distributionName === "tukey" && method === "pdf") return false;
+      if (distributionName === "poisson" && (method === "sampleSmall" || method === "sampleLarge")) {
+        return !hasMember(poisson, method);
+      }
       return !hasMember(distribution, method);
     });
     expect(missing).toEqual([]);
