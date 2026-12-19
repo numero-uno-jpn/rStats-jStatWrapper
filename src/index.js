@@ -56,6 +56,7 @@ function jStat(value, ...args) {
   else data = [];
   const rows = isMatrix(data) ? data : [data];
   const target = { [INSTANCE]: true, data, length: rows.length, toArray: () => rows.length === 1 ? rows[0] : rows };
+  if (jStat.fn) Object.setPrototypeOf(target, jStat.fn);
   return new Proxy(target, {
     get(object, key, receiver) {
       if (key in object) return object[key];
@@ -615,6 +616,8 @@ jStat.fn = {
   oneSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{alternative:"greater",correct:false}).pValue,
   twoSidedDifferenceOfProportions:(p1,n1,p2,n2)=>R.propTest([p1*n1,p2*n2],[n1,n2],{correct:false}).pValue,
 };
+jStat.prototype = jStat.fn;
+jStat.fn.constructor = jStat;
 jStat.models = jStat.models;
 jStat.buildxmatrix = (...predictors) => predictors.map(x => [1, ...x]);
 jStat.builddxmatrix = predictors => predictors.map(x => [1, ...x]);
