@@ -263,7 +263,8 @@ Object.assign(jStat, {
       const r = Math.sqrt((alpha * alpha - a[i + 1][i] * alpha) / 2);
       if (r <= Number.EPSILON) continue;
       const w = Array.from({length:m}, (_, k) => [k === i + 1 ? (a[i + 1][i] - alpha) / (2 * r) : k > i + 1 ? a[k][i] / (2 * r) : 0]);
-      const reflector = R.sub(jStat.identity(m), R.matMul(w, R.t(w)).map(row => row.map(value => 2 * value)));
+      const outer = R.matMul(w, R.t(w));
+      const reflector = jStat.identity(m).map((row, r) => row.map((value, c) => value - 2 * outer[r][c]));
       a = R.matMul(reflector, R.matMul(a, reflector));
     }
     return a;
