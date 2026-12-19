@@ -72,6 +72,10 @@ const constructed: NumericMatrix = jStat.create(2, 2, (row, column) => row + col
 const sequence: number[] = jStat.seq(1, 5, 5, (value, index) => value + index);
 const range: number[] = jStat.arange(1, 5, 1);
 const copied: NumericData = jStat.copy(data);
+const scalarRowValue: number = jStat.row([1, 2, 3], 1);
+const selectedVectorRows: number[] = jStat.row([1, 2, 3], [0, 2]);
+const matrixRow: number[] = jStat.row(data, 0);
+const selectedMatrixRows: NumericMatrix = jStat.row(data, [0, 1]);
 const firstRow: number[] = jStat.rowa(data, 0);
 const firstColumn: number[] = jStat.cola(data, 0);
 const pooledVariance: number = jStat.pooledvariance([[1, 2], [3, 4]]);
