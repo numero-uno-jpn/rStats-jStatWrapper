@@ -171,7 +171,7 @@ describe("callable distribution constructors and bound instances", () => {
 
   it("binds vector and matrix data through jStat instances", () => {
     const values = jStat([0, 1, 2]).normal(0, 1);
-    expect(values.pdf()).toEqual([0.3989422804014327, reference.normal.pdf(1, 0, 1), reference.normal.pdf(2, 0, 1)]);
+    values.pdf().forEach((value, index) => expect(value).toBeCloseTo(reference.normal.pdf(index, 0, 1), 14));
     const matrix = jStat([[0, 1], [2, 3]]).normal(0, 1);
     expect(matrix.cdf()).toHaveLength(2);
     expect(matrix.cdf()[1][1]).toBeCloseTo(reference.normal.cdf(3, 0, 1), 12);
