@@ -200,3 +200,28 @@ describe("callable distribution constructors and bound instances", () => {
     expect(binomial.cdf(5)).toBeCloseTo(reference.binomial.cdf(5, 10, 0.5), 12);
   });
 });
+
+describe("complete distribution constructor inventory", () => {
+  const names = ["beta","centralF","cauchy","chisquare","exponential","gamma","invgamma","kumaraswamy","laplace","lognormal","noncentralt","normal","pareto","studentt","weibull","uniform","binomial","negbin","hypgeom","poisson","triangular","tukey","arcsine"];
+  const methods = ["pdf", "cdf", "inv", "sample", "mean", "median", "mode", "variance"];
+
+  it.each(names)("%s is a callable constructor with the jStat instance prototype", name => {
+    expect(typeof jStat[name]).toBe("function");
+    expect(typeof reference[name]).toBe("function");
+    const actual = jStat[name]();
+    const expected = reference[name]();
+    expect(actual).toBeInstanceOf(jStat[name]);
+    expect(expected).toBeInstanceOf(reference[name]);
+    for (const method of methods) {
+      expect(typeof actual[method]).toBe(typeof expected[method]);
+      expect(typeof jStat[name].prototype[method]).toBe(typeof reference[name].prototype[method]);
+    }
+  });
+
+  it.each(names)("%s can be bound to a jStat data instance", name => {
+    const bound = jStat([0, 1])[name]();
+    expect(bound.data.toArray()).toEqual([0, 1]);
+    expect(typeof bound.pdf).toBe("function");
+    expect(typeof bound.cdf).toBe("function");
+  });
+});
