@@ -909,6 +909,7 @@ for (const method of ["transpose", "clear", "symmetric", "diag", "antidiag"]) {
   jStat.fn[method] = function(callback) {
     const calculate = () => {
       const result = jStat[method](this.toArray());
+      if (method === "clear" && this.length > 1) return this;
       return Array.isArray(result) ? jStat(result) : result;
     };
     if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
@@ -928,10 +929,19 @@ for (const method of ["rows", "cols", "dimensions"]) {
 }
 for (const method of ["row", "col"]) {
   jStat.fn[method] = function(index, callback) {
-    const calculate = () => jStat(jStat[method](this.toArray(), index));
+    const calculate = () => {
+      if (method === "row") {
+        const result = Array.isArray(index) ? index.map(i => this[i]) : this[index];
+        return jStat(result);
+      }
+      return jStat(Array.from({ length: this.length }, (_, i) => [this[i][index]]));
+    };
     if (typeof callback === "function") { setTimeout(() => callback.call(this, calculate())); return this; }
     return calculate();
   };
+}
+for (const method of ["create", "zeros", "ones", "rand", "identity"]) {
+  jStat.fn[method] = function(...args) { return jStat(jStat[method](...args)); };
 }
 for (const method of ["add", "divide", "multiply", "subtract", "dot", "pow", "exp", "log", "abs", "norm", "angle"]) {
   jStat.fn[method] = function(...args) {
