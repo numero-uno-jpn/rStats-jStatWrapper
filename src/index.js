@@ -13,6 +13,39 @@ const map2 = (a, b, fn) => {
 const range = x => R.range(flat(x));
 const summary = (name, p, field) => R.distSummary(name, p)[field];
 const INSTANCE = Symbol("jStatWrapperInstance");
+
+function lagrangeValues(x, y, query) {
+  const min = Math.min(...x), max = Math.max(...x);
+  const outside = query.some(value => value < min || value > max);
+  if (!outside) return R.barylag(x, y, query);
+  const scale = Math.max(1, ...x.map(Math.abs));
+  const nodes = x.map(value => value / scale);
+  const weights = nodes.map((node, i) => {
+    let sign = 1, logMagnitude = 0;
+    for (let j = 0; j < nodes.length; j++) {
+      if (i === j) continue;
+      const difference = node - nodes[j];
+      if (difference === 0) throw new RangeError("Lagrange interpolation nodes must be distinct");
+      sign *= Math.sign(difference);
+      logMagnitude -= Math.log(Math.abs(difference));
+    }
+    return { sign, logMagnitude };
+  });
+  const maxLog = Math.max(...weights.map(weight => weight.logMagnitude));
+  const normalizedWeights = weights.map(weight => weight.sign * Math.exp(weight.logMagnitude - maxLog));
+  return query.map(value => {
+    const point = value / scale;
+    const exact = nodes.indexOf(point);
+    if (exact >= 0) return y[exact];
+    let numerator = 0, denominator = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const term = normalizedWeights[i] / (point - nodes[i]);
+      numerator += term * y[i];
+      denominator += term;
+    }
+    return numerator / denominator;
+  });
+}
 function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
   const n = a.length;
   if (!Array.isArray(x) || x.length !== n) throw new TypeError("initial guess must match the matrix row count");
@@ -435,7 +468,7 @@ Object.assign(jStat, {
     return Array.isArray(z) ? values : values[0];
   },
   lagrange: (x,y,z) => {
-    const values = R.barylag(x,y,Array.isArray(z)?z:[z]);
+    const values = lagrangeValues(x, y, Array.isArray(z) ? z : [z]);
     return Array.isArray(z) ? values : values[0];
   },
   zscore: (value, meanOrData, sdOrSample, _sides) => {
