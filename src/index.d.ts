@@ -27,6 +27,15 @@ export interface DistributionFacade {
   variance?(...parameters: number[]): number;
 }
 
+export interface OLSResult {
+  coef: number[];
+  coefficients: number[];
+  R2: number;
+  t: { t: number[] };
+  residuals: number[];
+  fittedValues: number[];
+}
+
 export interface JStatFacade {
   (data: NumericData): JStatInstance;
   (from: number, to: number, length: number): JStatInstance;
@@ -58,6 +67,21 @@ export interface JStatFacade {
   ones(rows: number, columns?: number): NumericMatrix;
   rand(rows: number, columns?: number): NumericMatrix;
   setRandom(generator: () => number): void;
+  randn(): number;
+  randn(rows: number, columns?: number): NumericMatrix;
+  randg(shape?: number): number;
+  randg(shape: number, rows: number, columns?: number): NumericMatrix;
+  PCA(data: NumericMatrix): [NumericMatrix, number[], NumericMatrix, NumericMatrix];
+  QR(data: NumericMatrix): [NumericMatrix, NumericMatrix];
+  qscore(mean1: number, mean2: number, n1: number, n2: number, pooledSd: number): number;
+  qtest(q: number, totalN: number, groups: number): number;
+  zscore(value: number, mean: number, sd: number): number;
+  ztest(z: number, sides: 1 | 2): number;
+  tscore(value: number, mean: number, sd: number, n: number): number;
+  ttest(t: number, n: number, sides: 1 | 2): number;
+  regress(design: NumericMatrix, response: NumericVector): NumericVector;
+  residuals(design: NumericMatrix, response: NumericVector): NumericVector;
+  models: { ols(response: NumericVector, design: NumericMatrix): OLSResult };
   [key: string]: any;
 }
 
