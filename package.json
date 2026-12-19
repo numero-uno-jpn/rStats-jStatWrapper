@@ -12,13 +12,18 @@
       "default": "./src/index.js"
     }
   },
-  "files": ["src", "README.md", "LICENSE"],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "test:coverage": "vitest run test/coverage.test.js"
+    "typecheck": "tsc --noEmit"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "peerDependencies": {
     "@numero-uno-jpn/rstats": "^1.46.0"
   },
