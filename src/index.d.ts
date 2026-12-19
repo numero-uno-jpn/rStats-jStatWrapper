@@ -32,9 +32,19 @@ export interface JStatInstance {
   reverse(): this;
   forEach(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => void): void;
   filter(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => unknown): Array<number | NumericVector>;
+  find(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => unknown): number | NumericVector | undefined;
+  some(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => unknown): boolean;
+  every(callback: (value: number | NumericVector, index: number, instance: JStatInstance) => unknown): boolean;
+  includes(value: number | NumericVector, fromIndex?: number): boolean;
+  indexOf(value: number | NumericVector, fromIndex?: number): number;
+  join(separator?: string): string;
+  reduce(callback: (previous: number | NumericVector, current: number | NumericVector, index: number, instance: JStatInstance) => number | NumericVector): number | NumericVector;
+  reduce<T>(callback: (previous: T, current: number | NumericVector, index: number, instance: JStatInstance) => T, initialValue: T): T;
   splice(start: number, deleteCount?: number, ...items: Array<number | NumericVector>): Array<number | NumericVector>;
   slice(start?: number, end?: number): Array<number | NumericVector>;
   alter(callback: (value: number, row: number, column: number) => number): this;
+  map(callback: (value: number, row: number, column: number) => number, toAlter?: boolean): JStatInstance;
+  cumreduce(callback: (previous: number, current: number) => number, toAlter?: boolean): JStatInstance;
   cumsum(fullbool?: boolean): NumericData;
   cumsum(callback: (result: NumericData) => void): this;
   cumsum(fullbool: boolean, callback: (result: NumericData) => void): this;
@@ -109,6 +119,8 @@ export interface JStatInstance {
   kurtosis(): number | number[];
   kurtosis(callback: (result: number | number[]) => void): this;
   quantiles(probabilities: NumericVector, alphap?: number, betap?: number): NumericData;
+  quantiles(probabilities: NumericVector, callback: (result: NumericData) => void): this;
+  quantiles(probabilities: NumericVector, alphap: number, callback: (result: NumericData) => void): this;
   quantiles(probabilities: NumericVector, alphap: number, betap: number, callback: (result: NumericData) => void): this;
   zscore(value: number, sample?: boolean): number;
   ztest(value: number, sides: 1 | 2, sample?: boolean): number;
@@ -119,6 +131,7 @@ export interface JStatInstance {
   anovafscore(): number;
   anovaftes(): number;
   percentileOfScore(score: number, kind?: "strict" | "weak"): number | number[];
+  percentileOfScore(score: number, callback: (result: number | number[]) => void): this;
   percentileOfScore(score: number, kind: "strict" | "weak", callback: (result: number | number[]) => void): this;
   beta(a?: number, b?: number, c?: number): DistributionInstance;
   centralF(a?: number, b?: number, c?: number): DistributionInstance;
