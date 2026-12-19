@@ -26,6 +26,7 @@ describe("descriptive statistics parity", () => {
     expect(jStat.rank(x)).toEqual(reference.rank(x));
     expect(jStat.mode(x)).toEqual(reference.mode(x));
     expect(jStat.mode([1, 1, 2, 2])).toEqual(reference.mode([1, 1, 2, 2]));
+    expect(jStat.mode([3, 1, 2])).toEqual(reference.mode([3, 1, 2]));
     expect(jStat.histogram(x, 3)).toEqual(reference.histogram(x, 3));
     expect(jStat.histogram(x)).toEqual(reference.histogram(x));
     expect(jStat.histogram([])).toEqual(reference.histogram([]));
