@@ -33,7 +33,7 @@ The jStat 1.9.6 API inventory is copied to `test/fixtures/jstat-api.json`. The A
 The most recent fully successful CI run before the cleanup-only commit reported:
 
 - 11 test files passed.
-- 515 tests passed.
+- 516 tests passed.
 - `npm pack --dry-run` passed; no npm publication was performed.
 - TypeScript typecheck passed.
 
@@ -46,7 +46,7 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
-2. Review remaining distribution parameterizations and summary formulas against independent mathematical references, not only jStat.
+2. Review remaining distribution parameterizations and summary formulas against independent mathematical references, not only jStat; boundary moments are now covered for Gamma, Weibull, Pareto, and inverse Gamma.
 3. Expand TypeScript declarations across the remaining public API paths.
 4. Run the manual benchmark on controlled local hardware and record a reproducible baseline; do not generalize from one machine.
 5. Do not publish to npm until the remaining audit and release checks are complete.
