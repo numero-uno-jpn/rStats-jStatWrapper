@@ -61,13 +61,13 @@ function jStat(value, ...args) {
     get(object, key, receiver) {
       if (key in object) return object[key];
       if (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key)) return rows[Number(key)];
+      const instanceMember = jStat.fn?.[key];
+      if (typeof instanceMember === "function") return (...methodArgs) => instanceMember.apply(receiver, methodArgs);
       const member = jStat[key];
       if (typeof member === "function") return (...methodArgs) => {
         const result = member(data, ...methodArgs);
         return Array.isArray(result) ? jStat(result) : result;
       };
-      const instanceMember = jStat.fn?.[key];
-      if (typeof instanceMember === "function") return (...methodArgs) => instanceMember.apply(receiver, methodArgs);
       return member;
     },
   });
