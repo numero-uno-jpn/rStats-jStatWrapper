@@ -12,6 +12,41 @@ const map2 = (a, b, fn) => {
 };
 const range = x => R.range(flat(x));
 const summary = (name, p, field) => R.distSummary(name, p)[field];
+function iterativeLinearSolve(a, b, x, tolerance, method, omega = 1) {
+  const n = a.length;
+  if (!Array.isArray(x) || x.length !== n) throw new TypeError("initial guess must match the matrix row count");
+  if (a.some(row => row.length !== n)) throw new RangeError("iterative solver requires a square matrix");
+  const bIsMatrix = Array.isArray(b[0]);
+  const xIsMatrix = Array.isArray(x[0]);
+  const columns = xIsMatrix ? x[0].length : 1;
+  const rhs = Array.from({length:n}, (_, i) => Array.from({length:columns}, (_, k) => bIsMatrix ? b[i][k] : b[i]));
+  let current = xIsMatrix ? x.map(row => row.slice()) : x.map(value => [value]);
+  for (let iteration = 0; iteration < 100000; iteration++) {
+    const next = current.map(row => row.slice());
+    for (let i = 0; i < n; i++) {
+      if (a[i][i] === 0) throw new RangeError("zero diagonal entry in iterative solver");
+      for (let k = 0; k < columns; k++) {
+        let sum = rhs[i][k];
+        for (let j = 0; j < n; j++) {
+          if (j === i) continue;
+          if (method === "jacobi") sum -= a[i][j] * current[j][k];
+          else if (method === "seidel") sum -= a[i][j] * (j < i ? next[j][k] : current[j][k]);
+          else sum -= a[i][j] * (j < i ? next[j][k] : current[j][k]);
+        }
+        const gaussSeidelValue = sum / a[i][i];
+        next[i][k] = method === "sor" ? (1 - omega) * current[i][k] + omega * gaussSeidelValue : gaussSeidelValue;
+      }
+    }
+    let difference = 0;
+    for (let i = 0; i < n; i++) for (let k = 0; k < columns; k++) difference += (next[i][k] - current[i][k]) ** 2;
+    current = next;
+    if (tolerance === undefined || Math.sqrt(difference) <= tolerance) {
+      return xIsMatrix ? current : current.map(row => row[0]);
+    }
+  }
+  throw new Error("iterative solver did not converge within 100000 iterations");
+}
+
 function jStat(value, ...args) {
   let data;
   if (Array.isArray(value)) data = value;
@@ -304,9 +339,9 @@ Object.assign(jStat, {
   },
   gauss_quadrature: () => { throw new Error("gauss_quadrature not yet implemented"); },
   QR: a => { const z = R.qr(a, { tol: 0 }); return [R.qrQ(z), R.qrR(z)]; },
-  gauss_jacobi: (a,b,x,_tolerance) => R.solve(a,b),
-  gauss_seidel: (a,b,x,_tolerance) => R.solve(a,b),
-  SOR: (a,b,x,_tolerance,_omega) => R.solve(a,b),
+  gauss_jacobi: (a,b,x,tolerance) => iterativeLinearSolve(a,b,x,tolerance,"jacobi"),
+  gauss_seidel: (a,b,x,tolerance) => iterativeLinearSolve(a,b,x,tolerance,"seidel"),
+  SOR: (a,b,x,tolerance,omega) => iterativeLinearSolve(a,b,x,tolerance,"sor",omega),
   rungekutta: (f,h,end,start,initial,order) => {
     if (order !== 2 && order !== 4) return initial;
     if (!(h > 0) || !Number.isFinite(h) || end < start) throw new RangeError("rungekutta requires a positive step and end >= start");
