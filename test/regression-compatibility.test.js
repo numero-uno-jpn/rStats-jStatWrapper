@@ -43,7 +43,7 @@ describe("regression compatibility", () => {
     expect(jStat.jMatYBar(jStat(y))).toBeCloseTo(jStat.jMatYBar(y), 12);
     const fitted = [2.9, 5.0, 7.1, 9.0, 11.1];
     const average = y.reduce((sum, value) => sum + value, 0) / y.length;
-    expect(jStat.jMatYBar(jStat(x), jStat([1, 2])).toArray()).toEqual([[3], [5], [7], [9], [11]]);
+    expect(jStat.jMatYBar(jStat(x), jStat([[1], [2]])).toArray()).toEqual([[3], [5], [7], [9], [11]]);
     expect(jStat.residuals(y, fitted).toArray()).toEqual(y.map((value, index) => value - fitted[index]));
     expect(jStat.sst(y, average)).toBeCloseTo(y.reduce((sum, value) => sum + (value - average) ** 2, 0), 12);
     expect(jStat.ssr(fitted, average)).toBeCloseTo(fitted.reduce((sum, value) => sum + (value - average) ** 2, 0), 12);
