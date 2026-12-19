@@ -75,7 +75,17 @@ export interface JStatInstance {
   map(callback: (value: number, row: number, column: number) => number): JStatInstance;
 }
 
-export interface DistributionFacade {
+export interface DistributionInstance {
+  pdf(x?: number | NumericData): number | NumericData;
+  cdf(x?: number | NumericData): number | NumericData;
+  inv?(p?: number | NumericData): number | NumericData;
+  sample?(target?: NumericData): number | NumericData;
+  mean?(): number;
+  median?(): number;
+  mode?(): number;
+  variance?(): number;
+}
+export type DistributionFacade = {
   pdf(x: number, ...parameters: number[]): number;
   cdf(x: number, ...parameters: number[]): number;
   inv?(p: number, ...parameters: number[]): number;
@@ -84,7 +94,7 @@ export interface DistributionFacade {
   median?(...parameters: number[]): number;
   mode?(...parameters: number[]): number;
   variance?(...parameters: number[]): number;
-}
+} & ((a?: number, b?: number, c?: number) => DistributionInstance);
 
 export interface OLSResult {
   coef: number[];
