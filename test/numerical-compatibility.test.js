@@ -36,6 +36,12 @@ describe("additional numerical compatibility", () => {
         expect(reconstructed[i][k]).toBeCloseTo(a[i][k], 9);
       }
     }
+    const b = [[1, 100], [2, 0], [3, 1]];
+    const [qb, rb] = jStat.QR(b);
+    const rebuilt = jStat.multiply(qb, rb);
+    for (let i = 0; i < b.length; i++) for (let k = 0; k < b[0].length; k++) {
+      expect(rebuilt[i][k]).toBeCloseTo(b[i][k], 9);
+    }
   });
 
   it("returns PCA components in jStat's matrix orientation", () => {
