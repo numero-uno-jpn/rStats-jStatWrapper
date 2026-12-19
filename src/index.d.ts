@@ -91,6 +91,9 @@ export interface JStatFacade {
   variance(data: NumericData, sample?: boolean): number;
   stdev(data: NumericData, sample?: boolean): number;
   histogram(data: NumericVector, bins?: number): NumericVector;
+  percentile(data: NumericVector, probability: number, exclusive?: boolean): number | undefined;
+  quartiles(data: NumericVector): Array<number | undefined>;
+  quantiles(data: NumericVector, probabilities: NumericVector): NumericVector;
   percentileOfScore(data: NumericVector, score: number, kind?: "strict" | "weak"): number;
   normalci(mean: number, alpha: number, sd: number, n: number): [number, number];
   normalci(mean: number, alpha: number, data: NumericVector): [number, number];
