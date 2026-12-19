@@ -83,9 +83,9 @@ export interface JStatInstance {
   transpose(): JStatInstance;
   add(other: NumericData | number): JStatInstance;
   subtract(other: NumericData | number): JStatInstance;
-  multiply(other: NumericData | number): JStatInstance;
-  divide(other: NumericData | number): JStatInstance;
-  dot(other: NumericData): number | NumericVector;
+  multiply(other: NumericData | number): JStatInstance | number;
+  divide(other: NumericData | number): JStatInstance | number;
+  dot(other: NumericData): number | JStatInstance;
   norm(p?: number): number;
   outer(other: NumericVector): JStatInstance;
   angle(other: NumericVector): number;
@@ -94,7 +94,7 @@ export interface JStatInstance {
   symmetric(): boolean;
   cholesky(): JStatInstance;
   slice(selection: SliceSpec): JStatInstance | number;
-  sliceAssign(selection: SliceSpec, value: NumericData | number): JStatInstance;
+  sliceAssign(selection: SliceSpec, value: NumericData | number): JStatInstance | number;
   map(callback: (value: number, row: number, column: number) => number): JStatInstance;
 }
 
