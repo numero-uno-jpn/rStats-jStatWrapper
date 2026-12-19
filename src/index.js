@@ -258,14 +258,17 @@ Object.assign(jStat, {
   },
   sum: x => R.sum(flat(x)),
   sumsqrd: x => R.sum(flat(x).map(v => v*v)),
-  sumsqerr: x => R.variance(flat(x)) * (flat(x).length - 1),
+  sumsqerr: x => {
+    const values = flat(x), mean = R.mean(values);
+    return R.sum(values.map(value => (value - mean) ** 2));
+  },
   sumrow: x => R.sum(flat(x)),
   product: x => R.prod(flat(x)),
   min: x => range(x)[0],
   max: x => range(x)[1],
   unique: x => R.unique(flat(x)),
   mean: x => R.mean(flat(x)),
-  meansqerr: x => R.variance(flat(x)) * (flat(x).length - 1) / flat(x).length,
+  meansqerr: x => jStat.sumsqerr(x) / flat(x).length,
   geomean: x => R.geometricMean(flat(x)),
   median: x => R.median(flat(x)),
   cumsum: x => R.cumsum(flat(x)),
@@ -277,7 +280,7 @@ Object.assign(jStat, {
     return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
   },
   range: x => { const r=range(x); return r[1]-r[0]; },
-  variance: (x, sample = false) => { const v=R.variance(flat(x)); return sample ? v : v*(flat(x).length-1)/flat(x).length; },
+  variance: (x, sample = false) => jStat.sumsqerr(x) / (flat(x).length - (sample ? 1 : 0)),
   stdev: (x, sample = false) => Math.sqrt(jStat.variance(x, sample)),
   pooledvariance: groups => R.aovSummary(R.aov(groups)).table[1][2],
   pooledstdev: groups => Math.sqrt(jStat.pooledvariance(groups)),
