@@ -103,6 +103,7 @@ describe("additional numerical compatibility", () => {
     expect(jStat.anovafscore(groups)).toBeCloseTo(reference.anovafscore(groups), 10);
     const correctedPValue = reference.ftest(jStat.anovafscore(groups), groups.length - 1, groups.flat().length - groups.length);
     expect(jStat.anovaftest(groups)).toBeCloseTo(correctedPValue, 10);
+    expect(jStat.anovaftest(...groups)).toBeCloseTo(reference.anovaftest(...groups), 10);
     expect(Number.isNaN(reference.anovaftest(groups))).toBe(true);
     expect(jStat.anovaftest(5.2, 2, 12)).toBeCloseTo(reference.anovaftest(5.2, 2, 12), 10);
     expect(jStat.ftest(5.2, 2, 12)).toBeCloseTo(reference.ftest(5.2, 2, 12), 10);
