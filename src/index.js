@@ -298,8 +298,13 @@ Object.assign(jStat, {
   meddev: x => R.mad(flat(x), { constant: 1 }),
   coeffvar: x => Math.sqrt(jStat.variance(x)) / R.mean(flat(x)),
   quartiles: x => {
-    const values = flat(x);
-    return values.length ? R.quantile(values, [0.25,0.5,0.75], { type: 1 }) : [undefined, undefined, undefined];
+    const values = flat(x).slice().sort((a, b) => a - b);
+    const n = values.length;
+    return [
+      values[Math.round(n / 4) - 1],
+      values[Math.round(n / 2) - 1],
+      values[Math.round(3 * n / 4) - 1],
+    ];
   },
   quantiles: (x, p) => R.quantile(flat(x), p, { type: 9 }),
   percentile: (x, p, exclusive = false) => {
