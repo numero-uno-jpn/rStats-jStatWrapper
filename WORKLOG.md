@@ -86,6 +86,13 @@ See `COMPATIBILITY.md`. In particular, the wrapper intentionally corrects jStat'
 - The full CI run for the matrix-aware implementation passed: 12 test files, 591 tests, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. Both the source fix and the expanded vector/matrix tests are verified.
 - Updated `COMPATIBILITY.md` to describe the exact verified scope and to remove the stale 518-test/10-file count. It now explicitly distinguishes parameter-forwarding coverage from independent proof of the underlying distribution formulas.
 
+## Completed audit step: distribution support boundaries
+
+- Added 46 explicit CDF support-boundary and tail-limit cases covering all 23 distributions: lower/upper support endpoints, values below support, and negative/positive infinity as appropriate.
+- Coverage includes continuous, discrete, bounded, and noncentral distributions; expected endpoint probabilities are asserted directly (0 or 1), rather than comparing only against jStat.
+- CI passed all 637 tests across 12 files, TypeScript typecheck, `npm pack --dry-run`, and benchmark syntax validation. This boundary-test step is verified.
+- Updated `COMPATIBILITY.md` with the precise coverage and current test count. This does not complete invalid-parameter behavior or prove all interior numerical formulas; those remain separate audit work.
+
 ## Remaining work
 
 1. Continue the behavioral audit beyond API-path presence: remaining overloads, mutation, return shapes, edge cases, and instance/prototype behavior.
