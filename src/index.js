@@ -428,10 +428,16 @@ Object.assign(jStat, {
     }
     return estimates;
   },
-  romberg: (f,a,b) => R.integrate(f,a,b).value,
-  simpson: (f,a,b) => R.integrate(f,a,b).value,
-  hermite: (x,y,dy,z) => R.hermiteInterp(x,y,dy,Array.isArray(z)?z:[z]),
-  lagrange: (x,y,z) => R.barylag(x,y,Array.isArray(z)?z:[z]),
+  romberg: (f,a,b,_order) => [R.integrate(f,a,b).value],
+  simpson: (f,a,b,_n) => R.integrate(f,a,b).value,
+  hermite: (x,y,dy,z) => {
+    const values = R.hermiteInterp(x,y,dy,Array.isArray(z)?z:[z]);
+    return Array.isArray(z) ? values : values[0];
+  },
+  lagrange: (x,y,z) => {
+    const values = R.barylag(x,y,Array.isArray(z)?z:[z]);
+    return Array.isArray(z) ? values : values[0];
+  },
   zscore: (value, meanOrData, sdOrSample, _sides) => {
     if (typeof meanOrData === "number") return (value - meanOrData) / sdOrSample;
     const data = flat(meanOrData);
