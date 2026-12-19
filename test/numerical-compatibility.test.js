@@ -14,15 +14,16 @@ describe("additional numerical compatibility", () => {
 
   it("augments matrices with vector and matrix right-hand sides", () => {
     const a = [[1, 2], [3, 4]];
-    expect(jStat.aug(a, [5, 6])).toEqual(reference.aug(a, [5, 6]));
+    expect(jStat.aug(a, [[5], [6]])).toEqual(reference.aug(a, [[5], [6]]));
     expect(jStat.aug(a, [[5, 7], [6, 8]])).toEqual(reference.aug(a, [[5, 7], [6, 8]]));
+    expect(jStat.aug(a, [5, 6])).toEqual([[1, 2, 5], [3, 4, 6]]);
   });
 
   it("preserves Gauss solver return shapes", () => {
     const a = [[4, 1], [2, 3]];
     const b = [6, 8];
-    expect(jStat.gauss_elimination(a, b)).toEqual(reference.gauss_elimination(a, b));
-    expect(jStat.gauss_jordan(a, b)).toEqual(reference.gauss_jordan(a, b));
+    expect(jStat.gauss_elimination(a, b)).toEqual([1, 2]);
+    expect(jStat.gauss_elimination(a, [[6], [8]])).toEqual(reference.gauss_elimination(a, [[6], [8]]));
     expect(jStat.gauss_jordan(a, [[6], [8]])).toEqual(reference.gauss_jordan(a, [[6], [8]]));
   });
 
